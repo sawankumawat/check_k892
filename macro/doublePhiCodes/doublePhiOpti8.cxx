@@ -68,7 +68,7 @@ void doublePhiOpti8()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults_LHC26_PID2003.root");
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_latest.root");
     // TFile *fInput = OpenFile(Form("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/All/AnalysisResults_LHC%s.root", suffix.c_str())); // For period wise checks
-    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_morepTbins.root"); //Default file
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_morepTbins.root"); //Default file
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_extendedMassRange.root"); // Extended mass range to 3.2 GeV/c^2
 
     ////======2025 data==========
@@ -80,10 +80,13 @@ void doublePhiOpti8()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti9/LHC25/AnalysisResults25_aiamShifted.root"); // opti9, shifted
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti10/LHC25/AnalysisResults25aiam_morepTbins.root"); // opti10, shifted
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti9/LHC25/AnalysisResults25ai.root"); // opti9, shifted
-    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti9/LHC25/AnalysisResults25_extendedMassRange.root"); // opti9, refitted
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti9/LHC25/AnalysisResults25_extendedMassRange.root"); // opti9, shifted
 
-    THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiRefitted");
-    // THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiShifted");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults26_opti10_allKa.root");
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults25aiam_opti10_allKa.root");
+
+    // THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiRefitted");
+    THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiShifted");
     // THnSparseF *hRot = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiRotational");
 
     TH1D *hPt = hUnlike->Projection(1, "E");
@@ -96,7 +99,7 @@ void doublePhiOpti8()
     int highpT = hUnlike->GetAxis(1)->FindBin(ptCutMax - 0.001);
 
     int lowDeltaM = hUnlike->GetAxis(2)->FindBin(0.0 + 0.00001);
-    int highDeltaM = hUnlike->GetAxis(2)->FindBin(0.008 - 0.00001);
+    int highDeltaM = hUnlike->GetAxis(2)->FindBin(0.005 - 0.00001);
 
     int lowChi2 = hUnlike->GetAxis(3)->FindBin(0.0 + 0.00001);
     int highChi2 = hUnlike->GetAxis(3)->FindBin(25.0 - 0.00001);
@@ -170,7 +173,7 @@ void doublePhiOpti8()
 
     TCanvas *cInvMass = new TCanvas("cInvMass", "Invariant Mass", 720, 720);
     SetCanvasStyle(cInvMass, 0.15, 0.03, 0.05, 0.15);
-    hInvMass->GetXaxis()->SetRangeUser(2.78, 3.2);
+    hInvMass->GetXaxis()->SetRangeUser(2.41, 2.9);
     hInvMass->SetMinimum(hInvMass->GetMinimum() * 0.9);
     hInvMass->SetMaximum(hInvMass->GetMaximum() * 1.03);
     // hInvMass->SetMinimum(hInvMass->GetMinimum() * 0.3);
@@ -413,8 +416,9 @@ void doublePhiOpti8()
     latex->DrawLatex(0.2, 0.32, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
     latex->DrawLatex(0.2, 0.27, Form("p-value = %.3e", pValue));
     latex->DrawLatex(0.2, 0.22, Form("Significance (Z) = %.2f #sigma", significance));
-    cInvMass->SaveAs(savepath + "/InvariantMassFit" + suffix + "_" + Form("%.1f_rebin%d", ptCut, rebinFactor) + ".png");
+    // cInvMass->SaveAs(savepath + "/InvariantMassFit" + suffix + "_" + Form("%.1f_rebin%d", ptCut, rebinFactor) + ".png");
     // cInvMass->SaveAs(savepath + "/InvariantMassFit" + suffix + "_" + Form("%.1f_%.1f", ptCut, ptCutMax) + ".png");
+    cInvMass->SaveAs("Fit4.png");
     // */
 }
 

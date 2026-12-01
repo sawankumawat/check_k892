@@ -419,14 +419,14 @@ void SpectraRatio_pTDiffKstarPhi2()
         hKstarK0sRatioLM_Uncorr->SetBinError(ibin, ratio_sysUncorr_errLM);
     }
 
-    TCanvas *cRatio = new TCanvas("cRatio", "cRatio", 720, 720);
+    TCanvas *cRatio = new TCanvas("cRatio", "cRatio", 850, 720);
     SetCanvasStyle(cRatio, 0.16, 0.06, 0.06, 0.13);
     double pad1Size, pad2Size, pad3Size;
     canvas_style(cRatio, pad1Size, pad2Size, pad3Size);
     cRatio->cd(1);
 
     SetHistoQA(hKstarK0sRatioHM_stat);
-    hKstarK0sRatioHM_stat->GetYaxis()->SetTitle("K^{*0} / #Phi");
+    hKstarK0sRatioHM_stat->GetYaxis()->SetTitle("K^{*0} / #phi");
     hKstarK0sRatioHM_stat->GetXaxis()->SetTitle("#it{p}_{T} (GeV/#it{c})");
     hKstarK0sRatioHM_stat->SetMarkerStyle(20);
     hKstarK0sRatioHM_stat->SetMarkerSize(1.45);
@@ -632,11 +632,11 @@ void SpectraRatio_pTDiffKstarPhi2()
     }
 
     // TLegend *legendRatio = new TLegend(0.5, 0.02, 0.80, 0.22);
-    TLegend *legendRatio = new TLegend(0.5, 0.09, 0.80, 0.19);
+    TLegend *legendRatio = new TLegend(0.5, 0.06, 0.80, 0.19);
     legendRatio->SetBorderSize(0);
     legendRatio->SetFillStyle(0);
     legendRatio->SetTextFont(42);
-    legendRatio->SetTextSize(0.04);
+    legendRatio->SetTextSize(0.05);
     legendRatio->AddEntry(hKstarK0sRatioHM_stat, "FT0M: 0-1%", "p");
     legendRatio->AddEntry(hKstarK0sRatioLM_stat, "FT0M: 70-100%", "p");
     if (plotEPOS)
@@ -648,10 +648,12 @@ void SpectraRatio_pTDiffKstarPhi2()
     }
     legendRatio->Draw();
 
-    lat.SetTextSize(0.05);
-    lat.DrawLatex(0.66, 0.89, "ALICE");
-    lat.DrawLatex(0.66, 0.83, "|y| < 0.5");
-    lat.DrawLatex(0.66, 0.76, "pp #sqrt{#it{s}} = 13.6 TeV");
+    lat.SetTextSize(0.055);
+    lat.SetTextFont(22);
+    lat.DrawLatex(0.66, 0.88, "ALICE");
+    lat.SetTextFont(42);
+    lat.DrawLatex(0.66, 0.80, "|y| < 0.5");
+    lat.DrawLatex(0.66, 0.72, "pp #sqrt{#it{s}} = 13.6 TeV");
 
     cRatio->cd(2);
     TH1F *hDoubleRatioStat = (TH1F *)hKstarK0sRatioHM_stat->Clone("hDoubleRatioStat");
@@ -786,14 +788,14 @@ void canvas_style(TCanvas *c, double &pad1Size, double &pad2Size, double &pad3Si
     pad3->SetPad(0, 0, 1, pad3Size);
 
     // Right margins
-    pad1->SetRightMargin(0.06);
-    pad2->SetRightMargin(0.06);
-    pad3->SetRightMargin(0.06);
+    pad1->SetRightMargin(0.02);
+    pad2->SetRightMargin(0.02);
+    pad3->SetRightMargin(0.02);
 
     // Left margins
-    pad1->SetLeftMargin(0.16);
-    pad2->SetLeftMargin(0.16);
-    pad3->SetLeftMargin(0.16);
+    pad1->SetLeftMargin(0.14);
+    pad2->SetLeftMargin(0.14);
+    pad3->SetLeftMargin(0.14);
 
     // Top margins
     pad1->SetTopMargin(0.02);

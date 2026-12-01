@@ -53,10 +53,10 @@ void phiFitParameters()
 {
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
-    // TString suffix = "25_aiam";
+    TString suffix = "25_ai";
     // TString suffix = "25_aiamShifted_opti10";
     // TString suffix = "26";
-    TString suffix = "26ai";
+    // TString suffix = "26ai";
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/PhiInvMass";
 
     ////=====New===========
@@ -66,17 +66,21 @@ void phiFitParameters()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti10/LHC25/AnalysisResults25_aiamShifted.root"); // 2025 ai+am Opti10 (Ka momentum shifted)
 
     ////=============Separate files====================
-    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/All/AnalysisResults_LHC26ai.root");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/All/AnalysisResults_LHC26ai.root");
+
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults25ai_opti10_allKa.root.root");
 
     // //=========================================
     // //=======Phi Inv mass fit (1D)=============
     // //=========================================
-
-    TH3F *hPhiMassVsPt = GetHisto<TH3F>(fInput, "doublephimeson/hPhiMass");
+    ////Phi-Phi mass correlation plot
+    // // TH3F *hPhiMassVsPt = GetHisto<TH3F>(fInput, "doublephimeson/hPhiMass");
     // TH3F *hPhiMassVsPt = GetHisto<TH3F>(fInput, "doublephimeson/hPhiMassShifted");
-    TH2F *hPhiPhiMass = (TH2F *)hPhiMassVsPt->Project3D("yx");
-    TH2F *hPhiMassVsPt2D = GetHisto<TH2F>(fInput, "doublephimeson/hPhiMassVsPt");
-    // TH2F *hPhiMassVsPt2D = GetHisto<TH2F>(fInput, "doublephimeson/hPhiMassVsPtShifted");
+    // TH2F *hPhiPhiMass = (TH2F *)hPhiMassVsPt->Project3D("yx");
+
+    ////Phi mass vs pT plots
+    // TH2F *hPhiMassVsPt2D = GetHisto<TH2F>(fInput, "doublephimeson/hPhiMassVsPt2");
+    TH2F *hPhiMassVsPt2D = GetHisto<TH2F>(fInput, "doublephimeson/hPhiMassVsPtShifted2");
 
     TCanvas *cPhiVsPt = new TCanvas("cPhiVsPt", "Phi Mass vs Pt", 1280, 720);
     cPhiVsPt->Divide(4, 4);
@@ -111,7 +115,7 @@ void phiFitParameters()
         fitFcn->SetParameter(0, 5000);          // yield
         fitFcn->SetParLimits(0, 0, 1e6);        // yield
         fitFcn->SetParameter(1, 1.0198);        // mass peak
-        fitFcn->SetParLimits(1, 1.0175, 1.022);  // mass peak
+        fitFcn->SetParLimits(1, 1.0175, 1.022); // mass peak
         fitFcn->SetParameter(2, 0.0012);        //  Gaussian width (Detector resolution)
         fitFcn->SetParLimits(2, 0.0008, 0.006); // Gaussian width.
         // fitFcn->SetParameter(3, 0.0042);   //lorentzian width (Resonance width)
@@ -120,19 +124,21 @@ void phiFitParameters()
         // if (ibin == 3)
         //     fitFcn->SetParLimits(0, 0, 1e3);
 
+        fitFcn->SetParameter(4, 4e4);    // Pol2 p0
+        fitFcn->SetParameter(5, 4.1e5);  // Pol2 p1
+        fitFcn->SetParameter(6, -5.0e6); // Pol2 p2
 
-        fitFcn->SetParameter(4, 4e4);        // Pol2 p0
-        fitFcn->SetParLimits(4, 1e2, 3e6);   // Pol2 p0
-        fitFcn->SetParameter(5, 4.1e5);      // Pol2 p1
-        fitFcn->SetParLimits(5, 1e2, 3e7);   // Pol2 p1
-        fitFcn->SetParameter(6, -5.0e6);     // Pol2 p2
-        fitFcn->SetParLimits(6, -1e9, -1e2); // Pol2 p2
+        if (ibin != 0 && ibin != 13)
+        {
+            fitFcn->SetParLimits(4, 1e2, 3e6);   // Pol2 p0
+            fitFcn->SetParLimits(5, 1e2, 3e7);   // Pol2 p1
+            fitFcn->SetParLimits(6, -1e9, -1e2); // Pol2 p2
+        }
 
         // if (ibin == 12 || ibin == 13)
         // {
         //     hPhi1->Rebin(2);
         // }
-
 
         hPhi1->Fit("fitfunc", "REBMS");
         TVirtualFitter::SetDefaultFitter("Minuit2");
@@ -180,18 +186,18 @@ void phiFitParameters()
     }
     // cPhiVsPt->SaveAs(savepath + "/PhiInvMassVsPt_" + suffix + ".png");
 
-    TCanvas *cPurityVsPt = new TCanvas("cPurityVsPt", "Purity vs Pt", 720, 720);
-    SetCanvasStyle(cPurityVsPt, 0.15, 0.03, 0.05, 0.15);
-    SetGraphErrorStyle(gPurity);
-    gPurity->SetMarkerStyle(20);
-    gPurity->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
-    gPurity->GetYaxis()->SetTitle("Purity (S/(S+B))");
-    gPurity->GetYaxis()->SetRangeUser(0.0, 1.0);
-    gPurity->Draw("AP");
-    latex->SetTextSize(0.035);
-    latex->DrawLatex(0.25, 0.88, "Fit function: Voigtian + Pol2");
-    latex->DrawLatex(0.25, 0.81, "Purity window: #it{M}_{#Phi} #pm 0.005 GeV/#it{c}^{2}");
-    // cPurityVsPt->SaveAs(savepath + "/PhiPurityVsPt_" + suffix + ".png");
+    // TCanvas *cPurityVsPt = new TCanvas("cPurityVsPt", "Purity vs Pt", 720, 720);
+    // SetCanvasStyle(cPurityVsPt, 0.15, 0.03, 0.05, 0.15);
+    // SetGraphErrorStyle(gPurity);
+    // gPurity->SetMarkerStyle(20);
+    // gPurity->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
+    // gPurity->GetYaxis()->SetTitle("Purity (S/(S+B))");
+    // gPurity->GetYaxis()->SetRangeUser(0.0, 1.0);
+    // gPurity->Draw("AP");
+    // latex->SetTextSize(0.035);
+    // latex->DrawLatex(0.25, 0.88, "Fit function: Voigtian + Pol2");
+    // latex->DrawLatex(0.25, 0.81, "Purity window: #it{M}_{#Phi} #pm 0.005 GeV/#it{c}^{2}");
+    // // cPurityVsPt->SaveAs(savepath + "/PhiPurityVsPt_" + suffix + ".png");
 
     TCanvas *cMassVsPt = new TCanvas("cMassVsPt", "Mass vs Pt", 720, 720);
     SetCanvasStyle(cMassVsPt, 0.20, 0.03, 0.05, 0.15);
@@ -204,67 +210,85 @@ void phiFitParameters()
     gMassVsPt->SetMarkerStyle(20);
     gMassVsPt->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
     gMassVsPt->GetYaxis()->SetTitle("M_{#Phi} (GeV/#it{c}^{2})");
-    gMassVsPt->GetYaxis()->SetRangeUser(1.0157, 1.0223);
+    // gMassVsPt->GetYaxis()->SetRangeUser(1.0157, 1.0223);
+    gMassVsPt->GetYaxis()->SetRangeUser(1.0187, 1.0205);
     SetGraphErrorStyle(gMassVsPt);
     gMassVsPt->GetYaxis()->SetTitleOffset(2.1);
     gMassVsPt->Draw("AP");
-    TLine *linePDGMass = new TLine(pTBins[0], 1.019461, pTBins[14], 1.019461);
+
+    TLine *linePDGMass = new TLine(pTBins[0], 1.01946, pTBins[14], 1.01946);
     linePDGMass->SetLineColor(kRed);
     linePDGMass->SetLineStyle(2);
     linePDGMass->SetLineWidth(2);
     linePDGMass->Draw("same");
+
+    TLine *lineGenerated = new TLine(pTBins[0], 1.01963, pTBins[14], 1.01963);
+    lineGenerated->SetLineColor(kBlue);
+    lineGenerated->SetLineStyle(2);
+    lineGenerated->SetLineWidth(2);
+    lineGenerated->Draw("same");
+
+    TLegend *legend = new TLegend(0.28, 0.3, 0.5, 0.4);
+    legend->SetBorderSize(0);
+    legend->SetFillStyle(0);
+    legend->SetTextFont(42);
+    legend->SetTextSize(0.035);
+    legend->AddEntry(linePDGMass, "PDG Mass", "l");
+    legend->AddEntry(lineGenerated, "Generated Mass", "l");
+    legend->Draw("same");
+
     latex->SetTextSize(0.035);
     latex->DrawLatex(0.25, 0.88, "Fit function: Voigtian + Pol2");
     latex->DrawLatex(0.25, 0.81, "Purity window: #it{M}_{#Phi} #pm 0.005 GeV/#it{c}^{2}");
     // cMassVsPt->SaveAs(savepath + "/PhiMassVsPt_" + suffix + ".png");
 
-    TCanvas *cResolutionVsPt = new TCanvas("cResolutionVsPt", "Width vs Pt", 720, 720);
-    SetCanvasStyle(cResolutionVsPt, 0.15, 0.03, 0.05, 0.15);
-    TGraphErrors *gResolutionvsPt = new TGraphErrors(fitResolution.size());
-    for (size_t i = 0; i < fitResolution.size(); i++)
-    {
-        gResolutionvsPt->SetPoint(i, (pTBins[i] + pTBins[i + 1]) / 2.0, fitResolution[i].first);
-        gResolutionvsPt->SetPointError(i, (pTBins[i + 1] - pTBins[i]) / 2.0, fitResolution[i].second);
-    }
-    gResolutionvsPt->SetMarkerStyle(20);
-    gResolutionvsPt->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
-    gResolutionvsPt->GetYaxis()->SetTitle("Resolution (MeV/#it{c}^{2})");
-    SetGraphErrorStyle(gResolutionvsPt);
-    gResolutionvsPt->SetMinimum(0.6);
-    gResolutionvsPt->SetMaximum(4.4);
-    gResolutionvsPt->Draw("AP");
-    latex->DrawLatex(0.25, 0.88, "Fit function: Voigtian + Pol2");
-    latex->DrawLatex(0.25, 0.81, "Purity window: #it{M}_{#Phi} #pm 0.005 GeV/#it{c}^{2}");
-    // cResolutionVsPt->SaveAs(savepath + "/PhiResolutionVsPt_" + suffix + ".png");
+    // TCanvas *cResolutionVsPt = new TCanvas("cResolutionVsPt", "Width vs Pt", 720, 720);
+    // SetCanvasStyle(cResolutionVsPt, 0.15, 0.03, 0.05, 0.15);
+    // TGraphErrors *gResolutionvsPt = new TGraphErrors(fitResolution.size());
+    // for (size_t i = 0; i < fitResolution.size(); i++)
+    // {
+    //     gResolutionvsPt->SetPoint(i, (pTBins[i] + pTBins[i + 1]) / 2.0, fitResolution[i].first);
+    //     gResolutionvsPt->SetPointError(i, (pTBins[i + 1] - pTBins[i]) / 2.0, fitResolution[i].second);
+    // }
+    // gResolutionvsPt->SetMarkerStyle(20);
+    // gResolutionvsPt->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
+    // gResolutionvsPt->GetYaxis()->SetTitle("Resolution (MeV/#it{c}^{2})");
+    // SetGraphErrorStyle(gResolutionvsPt);
+    // gResolutionvsPt->SetMinimum(0.6);
+    // gResolutionvsPt->SetMaximum(4.4);
+    // gResolutionvsPt->Draw("AP");
+    // latex->DrawLatex(0.25, 0.88, "Fit function: Voigtian + Pol2");
+    // latex->DrawLatex(0.25, 0.81, "Purity window: #it{M}_{#Phi} #pm 0.005 GeV/#it{c}^{2}");
+    // // cResolutionVsPt->SaveAs(savepath + "/PhiResolutionVsPt_" + suffix + ".png");
 
-    // Phi mass correlation plot
-    SetHistoQA(hPhiPhiMass);
-    TCanvas *cPhiPhiMassCorr = new TCanvas("cPhiPhiMassCorr", "Phi Mass vs Pt", 720, 720);
-    SetCanvasStyle(cPhiPhiMassCorr, 0.15, 0.15, 0.05, 0.15);
-    SetHistoQA(hPhiPhiMass);
-    hPhiPhiMass->GetXaxis()->SetTitle("M_{#phi1} (GeV/#it{c})");
-    hPhiPhiMass->GetYaxis()->SetTitle("M_{#phi2} (GeV/#it{c})");
-    hPhiPhiMass->GetYaxis()->SetTitleOffset(1.4);
-    hPhiPhiMass->GetYaxis()->SetNdivisions(505);
-    hPhiPhiMass->GetXaxis()->SetNdivisions(505);
-    hPhiPhiMass->GetZaxis()->SetMaxDigits(3);
-    hPhiPhiMass->Draw("colz");
-    TEllipse *circle = new TEllipse(1.0198, 1.0198, 0.005);
-    circle->SetFillStyle(0); // no fill
-    circle->SetLineColor(kRed);
-    circle->SetLineWidth(3);
-    circle->Draw("same");
-    latex->SetTextSize(0.035);
-    latex->SetTextColor(kWhite);
-    latex->DrawLatex(0.2, 0.91, "Red Circle: #DeltaM < 0.005 GeV/#it{c}^{2}");
-    latex->DrawLatex(0.2, 0.85, "#it{p}_{T}^{#phi#phi} > 9 GeV/#it{c}");
-    // cPhiPhiMassCorr->SaveAs(savepath + "/PhiMassCorrelation_" + suffix + ".png");
+    // // Phi mass correlation plot
+    // SetHistoQA(hPhiPhiMass);
+    // TCanvas *cPhiPhiMassCorr = new TCanvas("cPhiPhiMassCorr", "Phi Mass vs Pt", 720, 720);
+    // SetCanvasStyle(cPhiPhiMassCorr, 0.15, 0.15, 0.05, 0.15);
+    // SetHistoQA(hPhiPhiMass);
+    // hPhiPhiMass->GetXaxis()->SetTitle("M_{#phi1} (GeV/#it{c})");
+    // hPhiPhiMass->GetYaxis()->SetTitle("M_{#phi2} (GeV/#it{c})");
+    // hPhiPhiMass->GetYaxis()->SetTitleOffset(1.4);
+    // hPhiPhiMass->GetYaxis()->SetNdivisions(505);
+    // hPhiPhiMass->GetXaxis()->SetNdivisions(505);
+    // hPhiPhiMass->GetZaxis()->SetMaxDigits(3);
+    // hPhiPhiMass->Draw("colz");
+    // TEllipse *circle = new TEllipse(1.0198, 1.0198, 0.005);
+    // circle->SetFillStyle(0); // no fill
+    // circle->SetLineColor(kRed);
+    // circle->SetLineWidth(3);
+    // circle->Draw("same");
+    // latex->SetTextSize(0.035);
+    // latex->SetTextColor(kWhite);
+    // latex->DrawLatex(0.2, 0.91, "Red Circle: #DeltaM < 0.005 GeV/#it{c}^{2}");
+    // latex->DrawLatex(0.2, 0.85, "#it{p}_{T}^{#phi#phi} > 9 GeV/#it{c}");
+    // // cPhiPhiMassCorr->SaveAs(savepath + "/PhiMassCorrelation_" + suffix + ".png");
 
-    TFile *fPhiParams = new TFile(savepath + "/PhiParams" + suffix + ".root", "recreate");
-    gMassVsPt->Write("gMassVsPt");
-    gResolutionvsPt->Write("gResolutionVsPt");
-    gPurity->Write("gPurity");
-    hPhiPhiMass->Write("hPhiPhiMassCorrelation");
+    // TFile *fPhiParams = new TFile(savepath + "/PhiParams" + suffix + ".root", "recreate");
+    // gMassVsPt->Write("gMassVsPt");
+    // gResolutionvsPt->Write("gResolutionVsPt");
+    // gPurity->Write("gPurity");
+    // hPhiPhiMass->Write("hPhiPhiMassCorrelation");
 }
 
 //==============End of the main code==================

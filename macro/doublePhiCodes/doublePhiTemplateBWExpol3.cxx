@@ -71,8 +71,10 @@ void doublePhiTemplateBWExpol3()
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/pTvariation";
     // TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/LHC25";
 
-    double ptCut = 6.0;
-    double ptCutMax = 7.0; // 100 for no upper limit
+    // double ptCut = 6.0;
+    // double ptCutMax = 7.0; // 100 for no upper limit
+    double ptCut = 9.0;
+    double ptCutMax = 100.0; // 100 for no upper limit
     TString suffix = Form("_pt%.1f_%.1f", ptCut, ptCutMax);
     // TString suffix = "_ExtendedFitRange2";
     // TString suffix = "_ExtendedFitRangeLHC25";
@@ -393,7 +395,7 @@ void doublePhiTemplateBWExpol3()
         h2D_Mass->GetYaxis()->SetRangeUser(1.0, 1.04);
         h2D_Mass->Draw("colz");
         f2D->Draw("SAME");
-        c2D->SaveAs(savepath + Form("/2DFits/2D_Mass_bin%d.png", ibin));
+        // c2D->SaveAs(savepath + Form("/2DFits/2D_Mass_bin%d.png", ibin));
 
         delete c2D;
         delete f2D;
@@ -411,7 +413,7 @@ void doublePhiTemplateBWExpol3()
     h_N_SS->SetMaximum(h_N_SS->GetMaximum() * 1.5);
     h_N_SS->SetMinimum(h_N_SS->GetMinimum() * 0.2);
     h_N_SS->Draw("pe");
-    cSS->SaveAs(savepath + "/SS_Template" + suffix + ".png");
+    // cSS->SaveAs(savepath + "/SS_Template" + suffix + ".png");
 
     TCanvas *cNonSS = new TCanvas("cNonSS", "Non-SS Template", 720, 720);
     SetCanvasStyle(cNonSS, 0.15, 0.05, 0.08, 0.12);
@@ -422,7 +424,7 @@ void doublePhiTemplateBWExpol3()
     h_N_nonSS->SetMaximum(h_N_nonSS->GetMaximum() * 1.5);
     h_N_nonSS->SetMinimum(h_N_nonSS->GetMinimum() * 0.2);
     h_N_nonSS->Draw("pe");
-    cNonSS->SaveAs(savepath + "/NonSS_Template" + suffix + ".png");
+    // cNonSS->SaveAs(savepath + "/NonSS_Template" + suffix + ".png");
 
     TCanvas *cTotal = new TCanvas("cTotal", "Total Yield", 720, 720);
     SetCanvasStyle(cTotal, 0.15, 0.05, 0.08, 0.12);
@@ -448,19 +450,19 @@ void doublePhiTemplateBWExpol3()
     legClosure->AddEntry(h_N_Total, "SS + non-SS", "pe");
     legClosure->AddEntry(hInvMass, "Data", "pe");
     legClosure->Draw();
-    cTotal->SaveAs(savepath + "/Total_Yield" + suffix + ".png");
+    // cTotal->SaveAs(savepath + "/Total_Yield" + suffix + ".png");
 
     SetHistoQA(h_N_BBOnly);
     SetHistoQA(h_N_SB);
     SetHistoQA(h_N_SBDirect);
 
-    TFile *fOutput = new TFile(savepath + Form("/PhiPhiBkgTemplate_BW%s.root", suffix.Data()), "RECREATE");
-    h_N_SS->Write("h_N_SS");
-    h_N_nonSS->Write("h_N_nonSS");
-    h_N_BBOnly->Write("h_N_BBOnly");
-    h_N_SB->Write("h_N_SB");
-    // h_N_SBDirect->Write("h_N_SBDirect"); // Exaclty same as h_N_SB, so not saving to avoid redundancy
-    fOutput->Close();
+    // TFile *fOutput = new TFile(savepath + Form("/PhiPhiBkgTemplate_BW%s.root", suffix.Data()), "RECREATE");
+    // h_N_SS->Write("h_N_SS");
+    // h_N_nonSS->Write("h_N_nonSS");
+    // h_N_BBOnly->Write("h_N_BBOnly");
+    // h_N_SB->Write("h_N_SB");
+    // // h_N_SBDirect->Write("h_N_SBDirect"); // Exaclty same as h_N_SB, so not saving to avoid redundancy
+    // fOutput->Close();
 }
 
 TFile *OpenFile(const string &path)

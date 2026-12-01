@@ -31,9 +31,82 @@ void compare_yield_inel2()
     TH1D *hSys = (TH1D *)fSys->Get("hTotalSysSmoothed_0_120");
 
     //==============First lets calculate signal loss for INEL=======================
-    TFile *fSigLoss = new TFile("../../mc/LHC24f3c/801014.root", "READ"); // 2024 MC INEL lf-mc-centrality
+    TFile *fSigLoss = new TFile("../../mc/LHC24f3c/801014.root", "READ");                      // 2024 MC INEL lf-mc-centrality
+    TFile *fData = new TFile("../../data/kstar/LHC22o_pass7/788987.root", "READ");             // Raw data file
+    TFile *fEventSigLoss = new TFile((path1 + "/efficiency/INEL/EventSignalLoss.root").c_str(), "READ"); // Already claculated from efficiency.cxx code
+    TH1D *hSignalLoss = (TH1D *)fEventSigLoss->Get("hSignalLoss_0");
 
-    double eventLoss;
+    TH1F *hEventsMC = (TH1F *)fSigLoss->Get("kstarqa/eventSelection/hEventCut");
+    TH1F *hEventsData = (TH1F *)fData->Get("kstarqa/eventSelection/hEventCut");
+
+    if (hEventsMC == nullptr || hEventsData == nullptr)
+    {
+        cout << "Error: Event selection histograms not found in the MC or Data files." << endl;
+        return;
+    }
+
+    TCanvas *cEventLoss = new TCanvas("cEventLoss", "cEventLoss", 800, 600);
+    SetCanvasStyle(cEventLoss, 0.15, 0.005, 0.05, 0.15);
+    double pad1Size, pad2Size;
+    canvas_style(cEventLoss, pad1Size, pad2Size);
+    cEventLoss->cd(1);
+    SetHistoQA(hEventsMC);
+    SetHistoQA(hEventsData);
+    hEventsMC->Scale(1.0 / hEventsMC->GetBinContent(1));
+    hEventsData->Scale(1.0 / hEventsData->GetBinContent(1));
+    hEventsMC->SetLineColor(kRed + 1);
+    hEventsMC->SetLineWidth(2);
+    hEventsData->SetLineColor(kBlue + 1);
+    hEventsData->SetLineWidth(2);
+    hEventsMC->GetXaxis()->SetRangeUser(0, 6.0);
+    hEventsMC->GetYaxis()->SetRangeUser(0.43, 1.07);
+    hEventsMC->GetYaxis()->SetTitle("Fraction of events (%)");
+    hEventsMC->GetXaxis()->SetTitleSize(0.04 / pad1Size);
+    hEventsMC->GetYaxis()->SetTitleSize(0.04 / pad1Size);
+    hEventsMC->GetXaxis()->SetLabelSize(0.035 / pad1Size);
+    hEventsMC->GetYaxis()->SetLabelSize(0.035 / pad1Size);
+    hEventsMC->GetYaxis()->SetTitleOffset(1.60 * pad1Size);
+    hEventsMC->Draw("HIST");
+    hEventsData->Draw("HIST SAME");
+
+    TLegend *legend = new TLegend(0.65, 0.8, 0.85, 0.90);
+    legend->SetBorderSize(0);
+    legend->SetFillStyle(0);
+    legend->SetTextFont(42);
+    legend->SetTextSize(0.03);
+    legend->AddEntry(hEventsMC, "MC", "l");
+    legend->AddEntry(hEventsData, "Data", "l");
+    legend->Draw();
+
+    cEventLoss->cd(2);
+    TH1D *hRatioMCbyData = (TH1D *)hEventsMC->Clone("hRatioMCbyData");
+    hRatioMCbyData->Divide(hEventsData);
+    SetHistoQA(hRatioMCbyData);
+    hRatioMCbyData->GetYaxis()->SetTitle("MC / Data");
+    hRatioMCbyData->GetXaxis()->SetTitleSize(0.04 / pad2Size);
+    hRatioMCbyData->GetYaxis()->SetTitleSize(0.04 / pad2Size);
+    hRatioMCbyData->GetXaxis()->SetLabelSize(0.035 / pad2Size);
+    hRatioMCbyData->GetYaxis()->SetLabelSize(0.035 / pad2Size);
+    hRatioMCbyData->GetYaxis()->SetTitleOffset(1.60 * pad2Size);
+    hRatioMCbyData->GetYaxis()->SetRangeUser(0.89, 1.08);
+    hRatioMCbyData->GetYaxis()->SetNdivisions(505);
+    hRatioMCbyData->Draw("HIST");
+
+    for (int i = 1; i <= 6; i++)
+    {
+        double binCenter = hRatioMCbyData->GetXaxis()->GetBinCenter(i);
+        double binContent = hRatioMCbyData->GetBinContent(i);
+        cout << "Bin " << i << ", MC/Data Ratio = " << binContent << ", Data/MC Ratio = " << 1.0 / binContent << endl;
+    }
+
+    TLine *lineUnity = new TLine(0, 1, 6, 1);
+    lineUnity->SetLineColor(kGreen + 2);
+    lineUnity->SetLineStyle(2);
+    lineUnity->Draw("SAME");
+    cEventLoss->SaveAs((outputPath + "/Events_DatavsMC_INEL.png"));
+
+    double dataToMCEventRatio = 1.0 / hRatioMCbyData->GetBinContent(6);
+    // cout << "Data to MC event ratio (INEL): " << dataToMCEventRatio << endl;
 
     TFile *fspectra1 = new TFile((path1 + "/corrected_spectra_0_120.root").c_str(), "read");
 
@@ -62,6 +135,7 @@ void compare_yield_inel2()
     TH1F *hNum = (TH1F *)fSigLoss->Get("kstarqa/hInvMass/MCcorrections/MultiplicityRec");
     TH1F *hNumExcludingTVX = (TH1F *)fSigLoss->Get("kstarqa/hInvMass/MCcorrections/MultiplicityRecINEL");
 
+    double eventLoss;
     double eventLossNum = hNum->Integral();
     double eventLossDen = hDen->Integral();
     double eventLossNumExcludingTVX = hNumExcludingTVX->Integral();
@@ -115,8 +189,16 @@ void compare_yield_inel2()
 
     for (int i = 1; i <= hSys->GetNbinsX(); i++)
     {
-        double err1 = hSys->GetBinContent(i) * hDataCorr->GetBinContent(i);
+        // Additional correction for different event loss in the data and MC
+        double signalLoss = hSignalLoss->GetBinContent(i);
+        double eventLossCorrection = (1-signalLoss) - (1 - signalLoss) * dataToMCEventRatio;
+        // cout << "Additional correction "<< eventLossCorrection << endl;
+
+        // double err1 = hSys->GetBinContent(i) * hDataCorr->GetBinContent(i);
+        double err1 = sqrt(pow(hSys->GetBinContent(i) * hDataCorr->GetBinContent(i),2) + pow(eventLossCorrection * hDataCorr->GetBinContent(i),2));
         hDataCorr_sys->SetBinError(i, err1);
+
+        // cout << "Bin " << i << ": Error without event loss correction = " << hSys->GetBinContent(i) * hDataCorr->GetBinContent(i) << ", Error with event loss correction = " << err1 << endl;
 
         double err2 = hSys->GetBinContent(i) * hMCCorr->GetBinContent(i);
         hMCCorr_sys->SetBinError(i, err2);
@@ -252,7 +334,6 @@ void compare_yield_inel2()
     // --- Plotting Canvas 1: Spectra and Ratios vs Published 13 TeV ---
     TCanvas *c1 = new TCanvas("c1", "c1", 720, 720);
     SetCanvasStyle(c1, 0.25, 0.03, 0.03, 0.15);
-    double pad1Size, pad2Size;
     canvas_style(c1, pad1Size, pad2Size);
 
     // --- Pad 1: Spectra Comparison ---

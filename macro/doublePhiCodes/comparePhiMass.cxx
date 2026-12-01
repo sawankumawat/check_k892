@@ -56,16 +56,23 @@ void comparePhiMass()
     // gMassVsPt3->SetLineColor(kGreen + 2);
     // gMassVsPt3->Draw("pe same");
 
-    TLine *linePDG = new TLine(0.5, 1.019460, 30, 1.019460);
+    TLine *linePDG = new TLine(0.5, 1.019460, 22, 1.019460);
     linePDG->SetLineColor(kBlack);
-    linePDG->SetLineStyle(7);
+    linePDG->SetLineStyle(2);
+    linePDG->SetLineWidth(2);
     linePDG->Draw();
-    TBox *boxPDG = new TBox(0.5, 1.019460 - 0.000016, 30, 1.019460 + 0.000016);
+    TBox *boxPDG = new TBox(0.5, 1.019460 - 0.000016, 22, 1.019460 + 0.000016);
     boxPDG->SetFillColor(kGray);
     boxPDG->SetFillStyle(3001);
     boxPDG->Draw();
 
-    TLegend *legend = new TLegend(0.22, 0.75, 0.85, 0.85);
+    TLine *lineTheory = new TLine(0.5, 1.021, 22, 1.021);
+    lineTheory->SetLineColor(kGreen + 2);
+    lineTheory->SetLineStyle(7);
+    lineTheory->SetLineWidth(2);
+    lineTheory->Draw();
+
+    TLegend *legend = new TLegend(0.25, 0.20, 0.85, 0.40);
     // legend->SetNColumns(2);
     // legend->AddEntry((TObject *)0, "Sawan code", "");
     // legend->AddEntry((TObject *)0, "Sourav Bhaiya code", "");
@@ -78,13 +85,22 @@ void comparePhiMass()
     legend->AddEntry(gMassVsPt1, "LHC26_skimmed", "p");
     legend->AddEntry(gMassVsPt2, "LHC25_skimmed", "p");
     // legend->AddEntry(gMassVsPt3, "LHC25_skimmed (Kaon momentum shifted)", "p");
-    legend->AddEntry(linePDG, "PDG Mass", "l");
+    legend->AddEntry(linePDG, "PDG Mass (1.01946 GeV/#it{c}^{2})", "l");
+    legend->AddEntry(lineTheory, "Theoretical Mass (1.021 GeV/#it{c}^{2})", "l");
 
     legend->SetTextFont(42);
     legend->SetTextSize(0.03);
     legend->SetBorderSize(0);
     legend->Draw();
-    cMassVsPt->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/PhiMassShift/PhiMassVsPt_Compare.png");
+    // cMassVsPt->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/PhiMassShift/PhiMassVsPt_Compare.png");
+
+    TFile *fOutput = new TFile("PhiMassVsPt.root", "recreate");
+    fOutput->cd();
+    gMassVsPt1->Write("gMassVsPt2026");
+    gMassVsPt2->Write("gMassVsPt2025");
+    linePDG->Write("linePDG");
+    lineTheory->Write("lineTheory");
+
 
     TGraphErrors *gMassShift = new TGraphErrors(gMassVsPt1->GetN());
     for (int i = 0; i < gMassVsPt1->GetN(); i++)

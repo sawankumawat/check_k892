@@ -268,7 +268,7 @@ void doublePhiOpti8_pol3()
     latex->DrawLatex(0.2, 0.32, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
     latex->DrawLatex(0.2, 0.27, Form("p-value = %.3e", pValue));
     latex->DrawLatex(0.2, 0.22, Form("Significance (Z) = %.2f #sigma", significance));
-    cInvMass->SaveAs(savepath + "/InvariantMassWithFit_pol3.png");
+    // cInvMass->SaveAs(savepath + "/InvariantMassWithFit_pol3.png");
 }
 
 //==============End of the main code==================

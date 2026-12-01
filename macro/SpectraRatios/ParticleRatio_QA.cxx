@@ -949,13 +949,13 @@ void ParticleRatio_QA()
     legNormYield->Draw();
 
     latex.DrawLatex(0.22, 0.9, "ALICE");
-    latex.SetTextFont(22);
-    latex.DrawLatex(0.22, 0.84, "K* (892)^{0}");
     latex.SetTextFont(42);
-    latex.DrawLatex(0.22, 0.78, "|y| < 0.5");
+    latex.DrawLatex(0.22, 0.84, "|y| < 0.5");
+    latex.SetTextFont(22);
+    latex.DrawLatex(0.22, 0.78, "K* (892)^{0}");
 
     if (isSavePlots)
-        cNormYieldKstar->SaveAs("Plots/NormalizedYield_Kstar.png");
+        cNormYieldKstar->SaveAs("Plots/NormalizedYield_Kstar.pdf");
 
     //=========================================================
     // ===== dN/dy normalized to MB vs dNch/deta normalized MB
@@ -1277,11 +1277,12 @@ void ParticleRatio_QA()
     legNormYieldMB->AddEntry(fitNormYieldRun2, "Run 2 linear fit", "L");
     legNormYieldMB->Draw();
 
-    latex.DrawLatex(0.22, 0.9, "ALICE");
-    latex.SetTextFont(22);
-    latex.DrawLatex(0.22, 0.84, "K* (892)^{0}");
+    latex.SetTextSize(0.05);
     latex.SetTextFont(42);
-    latex.DrawLatex(0.22, 0.78, "|y| < 0.5");
+    latex.DrawLatex(0.22, 0.88, "ALICE");
+    latex.DrawLatex(0.22, 0.81, "|y| < 0.5");
+    latex.SetTextFont(22);
+    latex.DrawLatex(0.22, 0.74, "K* (892)^{0}");
 
     padNormBottom->cd();
     gRatioNormYieldRun3Run2_stat->SetTitle("");
@@ -1316,7 +1317,7 @@ void ParticleRatio_QA()
 
     cNormYieldKstarToMB->cd();
     if (isSavePlots)
-        cNormYieldKstarToMB->SaveAs("Plots/NormalizedYieldToMB_Kstar_Run3Run2.png");
+        cNormYieldKstarToMB->SaveAs("Plots/NormalizedYieldToMB_Kstar_Run3Run2.pdf");
 
     //===================================================
     // Normalized dN/dy Kstar with MB, without ratio panel

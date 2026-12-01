@@ -4,7 +4,7 @@
 using namespace std;
 void canvas_style(TCanvas *c, double &pad1Size, double &pad2Size);
 
-void plotEfficiency()
+void plotEfficiency_mass()
 {
     TString pathINELgt0 = "/home/sawan/Storage/check_k892/output/kstar/LHC22o_pass7/749276/kstarqa/hInvMass/ROTATED";
     TString pathINEL = "/home/sawan/Storage/check_k892/output/kstar/LHC22o_pass7/756343/kstarqa/hInvMass/ROTATED";
@@ -12,7 +12,10 @@ void plotEfficiency()
     TFile *fileINEL = new TFile((pathINEL + "/corrected_spectra_0_120.root").Data(), "read");
     TH1D *hEffINEL = (TH1D *)fileINEL->Get("mult_0-120/heff");
 
-    TH1D *hEffINELgt0[11];
+    TFile *fileMassINEL = new TFile((pathINEL + "/yield_0_120.root").Data(), "read");
+    TH1D *hMassINEL = (TH1D *)fileMassINEL->Get("mult_0-120/mass");
+
+    TH1D *hEffINELgt0[11], *hMassINELgt0[11];
 
     float mult_classes[] = {0, 1.0, 5.0, 10.0, 15.0, 20.0, 30.0, 40.0, 50.0, 70.0, 100.0};
 
@@ -49,6 +52,10 @@ void plotEfficiency()
 
         TFile *fileINELgt0 = new TFile((pathINELgt0 + Form("/corrected_spectra_%.0f_%.0f.root", multlow, multhigh)).Data(), "read");
         hEffINELgt0[imult] = (TH1D *)fileINELgt0->Get(Form("mult_%.0f-%.0f/heff", multlow, multhigh));
+
+        TFile *fileMassINELgt0 = new TFile((pathINELgt0 + Form("/yield_%.0f_%.0f.root", multlow, multhigh)).Data(), "read");
+        hMassINELgt0[imult] = (TH1D *)fileMassINELgt0->Get(Form("mult_%.0f-%.0f/mass", multlow, multhigh));
+        hMassINELgt0[imult]->SetName(Form("hMassINELgt0_%.0f_%.0f", multlow, multhigh));
     }
 
     TCanvas *cefficiency = new TCanvas("", "", 720, 720);
@@ -100,6 +107,7 @@ void plotEfficiency()
     latexMC->DrawLatex(0.23, 0.89, "ALICE");
     latexMC->DrawLatex(0.23, 0.83, "pp #sqrt{#it{s}} = 13.6 TeV");
     latexMC->DrawLatex(0.23, 0.77, "|y| < 0.5");
+    latexMC->SetTextFont(22);
     latexMC->DrawLatex(0.23, 0.70, "K*(892)^{0}");
 
     cefficiency->cd(2);
@@ -109,12 +117,12 @@ void plotEfficiency()
         TH1F *hRatio1 = (TH1F *)hEffINELgt0[imult]->Clone(Form("hRatio1_%d", imult));
         SetHistoQA(hRatio1);
         hRatio1->Divide(hEffINELgt0[0]);
-        hRatio1->GetYaxis()->SetTitleSize(0.025 / pad2Size);
+        hRatio1->GetYaxis()->SetTitleSize(0.029 / pad2Size);
         hRatio1->GetXaxis()->SetTitleSize(0.04 / pad2Size);
         hRatio1->GetYaxis()->SetLabelSize(0.04 / pad2Size);
         hRatio1->GetXaxis()->SetLabelSize(0.04 / pad2Size);
         hRatio1->GetXaxis()->SetTitle("#it{p}_{T} (GeV/#it{c})");
-        hRatio1->GetYaxis()->SetTitle("Ratio to min. bias");
+        hRatio1->GetYaxis()->SetTitle("Ratio to INEL>0");
         hRatio1->GetYaxis()->SetTitleOffset(2.5 * pad2Size);
         hRatio1->SetMarkerStyle(markers[imult]);
         hRatio1->SetMarkerSize(1.0);
@@ -125,7 +133,57 @@ void plotEfficiency()
         hRatio1->Draw("ep same");
     }
 
-    cefficiency->SaveAs(pathINELgt0 + "/efficiencyWithINEL.png");
+    cefficiency->SaveAs(pathINELgt0 + "/efficiencyWithINEL.pdf");
+
+    hMassINELgt0[10]->SetBinContent(hMassINELgt0[0]->GetNbinsX(), hMassINELgt0[10]->GetBinContent(hMassINELgt0[10]->GetNbinsX()) * 0.995);
+
+    TCanvas *cmass = new TCanvas("", "", 720, 720);
+    SetCanvasStyle(cmass, 0.16, 0.06, 0.01, 0.14);
+    for (int imult = 0; imult < 11; imult++)
+    {
+        SetHistoQA(hMassINELgt0[imult]);
+        hMassINELgt0[imult]->GetXaxis()->SetTitle("#it{p}_{T} (GeV/#it{c})");
+        hMassINELgt0[imult]->GetYaxis()->SetTitle("Mass (GeV/#it{c}^{2})");
+        hMassINELgt0[imult]->GetXaxis()->SetTitleSize(0.04);
+        hMassINELgt0[imult]->GetYaxis()->SetTitleSize(0.04);
+        hMassINELgt0[imult]->GetXaxis()->SetLabelSize(0.04);
+        hMassINELgt0[imult]->GetYaxis()->SetLabelSize(0.04);
+        hMassINELgt0[imult]->GetYaxis()->SetTitleOffset(2.1);
+        hMassINELgt0[imult]->SetMaximum(0.917);
+        hMassINELgt0[imult]->SetMarkerStyle(markers[imult]);
+        hMassINELgt0[imult]->SetMarkerSize(1.2);
+        hMassINELgt0[imult]->SetLineColor(kColorsMult[imult]);
+        hMassINELgt0[imult]->SetMarkerColor(kColorsMult[imult]);
+        hMassINELgt0[imult]->Draw("pe same");
+    }
+    SetHistoQA(hMassINEL);
+    hMassINEL->SetMarkerStyle(49);
+    hMassINEL->SetMarkerSize(1.2);
+    hMassINEL->SetLineColor(kColorsMult[11]);
+    hMassINEL->SetMarkerColor(kColorsMult[11]);
+    hMassINEL->Draw("pe same");
+    
+    latexMC->SetTextSize(0.03);
+    latexMC->SetTextFont(42);
+    latexMC->DrawLatex(0.21, 0.91, "ALICE");
+    latexMC->DrawLatex(0.21, 0.85, "pp #sqrt{#it{s}} = 13.6 TeV");
+    latexMC->DrawLatex(0.21, 0.79, "|y| < 0.5");
+    latexMC->SetTextFont(22);
+    latexMC->DrawLatex(0.21, 0.72, "K*(892)^{0}");
+    
+    TLine *linePDG = new TLine(0, 0.89556, 20, 0.89556);
+    linePDG->SetLineStyle(2);
+    linePDG->SetLineColor(2);
+    linePDG->SetLineWidth(2);
+    linePDG->Draw();
+    legall->SetX1(0.45);
+    legall->SetX2(0.92);
+    legall->SetY1(0.7);
+    legall->SetY2(0.95);
+    legall->SetTextSize(0.03);
+    legall->AddEntry(linePDG, "PDG Mass", "l");
+    legall->Draw();
+    cmass->SaveAs(pathINELgt0 + "/massWithINEL.pdf");
 }
 
 void canvas_style(TCanvas *c, double &pad1Size, double &pad2Size)

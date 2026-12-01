@@ -1,17 +1,18 @@
 #include <iostream>
-#include "../src/style.h"
+#include "../../src/style.h"
 
-double pTBins[] = {0.0, 0.5, 0.8, 1.2, 1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0, 20.0};
+double pTBins[] = {0.0, 0.5, 0.8, 1.2, 1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0};
 
 void PlotMassShift(TH2 *h25ac, TH2 *h25ai, TH2 *h26, bool momentumOnX = true, TString particle = "Phi", TString whichShift = "Mass", TString xAxis = "#it{p}_{T} (GeV/#it{c})", double maxPlotRange = 15.0);
 
-void momentumShiftMC()
+void momentumShiftMCvspT()
 {
     gStyle->SetOptStat(0);
+    int nBins = sizeof(pTBins) / sizeof(pTBins[0]) - 1;
 
-    TFile *file25ac = TFile::Open("/home/sawan/Storage/check_k892/mc/PhiPhi/PhiMomentumShift/AnalysisResults_LHC25ac.root");
-    TFile *file25ai = TFile::Open("/home/sawan/Storage/check_k892/mc/PhiPhi/PhiMomentumShift/AnalysisResults_LHC25ai.root");
-    TFile *file26 = TFile::Open("/home/sawan/Storage/check_k892/mc/PhiPhi/PhiMomentumShift/AnalysisResults_LHC26.root");
+    TFile *file25ac = TFile::Open("/home/sawan/Storage/check_k892/mc/PhiPhi/PhiMomentumShift/pT/AnalysisResults_LHC25ac.root");
+    TFile *file25ai = TFile::Open("/home/sawan/Storage/check_k892/mc/PhiPhi/PhiMomentumShift/pT/AnalysisResults_LHC25ai.root");
+    TFile *file26 = TFile::Open("/home/sawan/Storage/check_k892/mc/PhiPhi/PhiMomentumShift/pT/AnalysisResults_LHC26.root");
 
     if (!file25ac || !file25ai || !file26 || file25ac->IsZombie() || file25ai->IsZombie() || file26->IsZombie())
     {
@@ -19,88 +20,109 @@ void momentumShiftMC()
         return;
     }
 
-    TH1D *hGenMass25ac = (TH1D *)file25ac->Get("kstarqa/hShift/h1D_MassPhiGen");
-    TH1D *hGenMass25ai = (TH1D *)file25ai->Get("kstarqa/hShift/h1D_MassPhiGen");
-    TH1D *hGenMass26 = (TH1D *)file26->Get("kstarqa/hShift/h1D_MassPhiGen");
+    TH2D *hGenMass25ac = (TH2D *)file25ac->Get("kstarqa/hShift/h2D_MassPhiGenVsPt");
+    TH2D *hGenMass25ai = (TH2D *)file25ai->Get("kstarqa/hShift/h2D_MassPhiGenVsPt");
+    TH2D *hGenMass26 = (TH2D *)file26->Get("kstarqa/hShift/h2D_MassPhiGenVsPt");
 
-    TH1D *hRecMass25ac = (TH1D *)file25ac->Get("kstarqa/hShift/h1D_MassPhiRec");
-    TH1D *hRecMass25ai = (TH1D *)file25ai->Get("kstarqa/hShift/h1D_MassPhiRec");
-    TH1D *hRecMass26 = (TH1D *)file26->Get("kstarqa/hShift/h1D_MassPhiRec");
+    TH2D *hRecMass25ac = (TH2D *)file25ac->Get("kstarqa/hShift/h2D_MassPhiRecVsPt");
+    TH2D *hRecMass25ai = (TH2D *)file25ai->Get("kstarqa/hShift/h2D_MassPhiRecVsPt");
+    TH2D *hRecMass26 = (TH2D *)file26->Get("kstarqa/hShift/h2D_MassPhiRecVsPt");
 
-    TCanvas *cGenMassPhi = new TCanvas("cGenMassPhi", "Generated Mass Distribution", 720, 720);
+    TCanvas *cGenMassPhi = new TCanvas("cGenMassPhi", "Generated Mass Distribution", 1440, 1080);
     SetCanvasStyle(cGenMassPhi, 0.16, 0.06, 0.06, 0.13);
-    SetHistoQA(hGenMass25ac);
-    SetHistoQA(hGenMass25ai);
-    SetHistoQA(hGenMass26);
-    hGenMass25ac->Scale(1.0 / hGenMass25ac->Integral());
-    hGenMass25ai->Scale(1.0 / hGenMass25ai->Integral());
-    hGenMass26->Scale(1.0 / hGenMass26->Integral());
-    hGenMass25ac->SetLineColor(kBlue);
-    hGenMass25ai->SetLineColor(kRed);
-    hGenMass26->SetLineColor(kGreen + 2);
-    hGenMass25ac->SetMarkerColor(kBlue);
-    hGenMass25ai->SetMarkerColor(kRed);
-    hGenMass26->SetMarkerColor(kGreen + 2);
-    hGenMass25ac->SetLineWidth(2);
-    hGenMass25ai->SetLineWidth(2);
-    hGenMass26->SetLineWidth(2);
-    hGenMass25ac->GetXaxis()->SetTitle("#it{M}_{#phi} (GeV/#it{c}^{2})");
-    hGenMass25ac->GetYaxis()->SetTitle("Counts");
-    hGenMass25ac->Draw("pe");
-    hGenMass25ai->Draw("pe same");
-    hGenMass26->Draw("pe same");
+    cGenMassPhi->Divide(4, 4);
+
+    TCanvas *cRecMassPhi = new TCanvas("cRecMassPhi", "Reconstructed Mass Distribution", 1440, 1080);
+    SetCanvasStyle(cRecMassPhi, 0.16, 0.06, 0.06, 0.13);
+    cRecMassPhi->Divide(4, 4);
 
     TLegend *legendGenMass = new TLegend(0.5, 0.7, 0.88, 0.88);
     legendGenMass->SetBorderSize(0);
     legendGenMass->SetFillStyle(0);
     legendGenMass->SetTextFont(42);
     legendGenMass->SetTextSize(0.025);
-    legendGenMass->AddEntry(hGenMass25ac, Form("LHC25ac: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hGenMass25ac->GetMean() * 1000), "pe");
-    legendGenMass->AddEntry(hGenMass25ai, Form("LHC25ai: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hGenMass25ai->GetMean() * 1000), "pe");
-    legendGenMass->AddEntry(hGenMass26, Form("LHC26: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hGenMass26->GetMean() * 1000), "pe");
-    legendGenMass->Draw();
-    cGenMassPhi->SaveAs("MomentumShift/GeneratedMassPhi.png");
 
-    TCanvas *cRecMassPhi = new TCanvas("cRecMassPhi", "Reconstructed Mass Distribution", 720, 720);
-    SetCanvasStyle(cRecMassPhi, 0.16, 0.06, 0.06, 0.13);
-    SetHistoQA(hRecMass25ac);
-    SetHistoQA(hRecMass25ai);
-    SetHistoQA(hRecMass26);
-    hRecMass25ac->Scale(1.0 / hRecMass25ac->Integral());
-    hRecMass25ai->Scale(1.0 / hRecMass25ai->Integral());
-    hRecMass26->Scale(1.0 / hRecMass26->Integral());
-    hRecMass25ac->SetLineColor(kBlue);
-    hRecMass25ai->SetLineColor(kRed);
-    hRecMass26->SetLineColor(kGreen + 2);
-    hRecMass25ac->SetMarkerColor(kBlue);
-    hRecMass25ai->SetMarkerColor(kRed);
-    hRecMass26->SetMarkerColor(kGreen + 2);
-    hRecMass25ac->SetLineWidth(2);
-    hRecMass25ai->SetLineWidth(2);
-    hRecMass26->SetLineWidth(2);
-    hRecMass25ac->GetXaxis()->SetTitle("#it{M}_{#phi} (GeV/#it{c}^{2})");
-    hRecMass25ac->GetYaxis()->SetTitle("Counts");
-    hRecMass25ac->Draw("pe");
-    hRecMass25ai->Draw("pe same");
-    hRecMass26->Draw("pe same");
+    for (int ibin = 0; ibin < nBins; ++ibin)
+    {
+        cGenMassPhi->cd(ibin + 1);
 
-    TLegend *legendRecMass = new TLegend(0.5, 0.7, 0.88, 0.88);
-    legendRecMass->SetBorderSize(0);
-    legendRecMass->SetFillStyle(0);
-    legendRecMass->SetTextFont(42);
-    legendRecMass->SetTextSize(0.025);
-    legendRecMass->AddEntry(hRecMass25ac, Form("LHC25ac: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hRecMass25ac->GetMean() * 1000), "pe");
-    legendRecMass->AddEntry(hRecMass25ai, Form("LHC25ai: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hRecMass25ai->GetMean() * 1000), "pe");
-    legendRecMass->AddEntry(hRecMass26, Form("LHC26: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hRecMass26->GetMean() * 1000), "pe");
-    legendRecMass->Draw();
-    cRecMassPhi->SaveAs("MomentumShift/ReconstructedMassPhi.png");
+        double lowpT = pTBins[ibin];
+        double highpT = pTBins[ibin + 1];
+
+        int lowpTbin = hGenMass25ac->GetYaxis()->FindBin(lowpT);
+        int highpTbin = hGenMass25ac->GetYaxis()->FindBin(highpT);
+
+        TH1D *hGenMass25acProj = hGenMass25ac->ProjectionX(Form("hGenMass25acProj_pt%.1f_%.1f", lowpT, highpT), lowpTbin, highpTbin);
+        TH1D *hGenMass25aiProj = hGenMass25ai->ProjectionX(Form("hGenMass25aiProj_pt%.1f_%.1f", lowpT, highpT), lowpTbin, highpTbin);
+        TH1D *hGenMass26Proj = hGenMass26->ProjectionX(Form("hGenMass26Proj_pt%.1f_%.1f", lowpT, highpT), lowpTbin, highpTbin);
+        SetHistoQA(hGenMass25acProj);
+        SetHistoQA(hGenMass25aiProj);
+        SetHistoQA(hGenMass26Proj);
+
+        hGenMass25acProj->GetXaxis()->SetTitle("#it{M}_{#phi} (GeV/#it{c}^{2})");
+        hGenMass25acProj->GetYaxis()->SetTitle("Counts");
+
+        hGenMass25acProj->SetLineColor(kBlue);
+        hGenMass25aiProj->SetLineColor(kRed);
+        hGenMass26Proj->SetLineColor(kGreen + 2);
+        hGenMass25acProj->SetMarkerColor(kBlue);
+        hGenMass25aiProj->SetMarkerColor(kRed);
+        hGenMass26Proj->SetMarkerColor(kGreen + 2);
+        hGenMass25acProj->Scale(1.0 / hGenMass25acProj->Integral());
+        hGenMass25aiProj->Scale(1.0 / hGenMass25aiProj->Integral());
+        hGenMass26Proj->Scale(1.0 / hGenMass26Proj->Integral());
+
+        hGenMass25acProj->Draw("colz");
+        hGenMass25aiProj->Draw("colz same");
+        hGenMass26Proj->Draw("colz same");
+
+        if (ibin == 0)
+        {
+            legendGenMass->AddEntry(hGenMass25acProj, Form("LHC25ac: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hGenMass25acProj->GetMean() * 1000), "pe");
+            legendGenMass->AddEntry(hGenMass25aiProj, Form("LHC25ai: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hGenMass25aiProj->GetMean() * 1000), "pe");
+            legendGenMass->AddEntry(hGenMass26Proj, Form("LHC26: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hGenMass26Proj->GetMean() * 1000), "pe");
+            legendGenMass->Draw();
+        }
+
+        cRecMassPhi->cd(ibin + 1);
+
+        TH1D *hRecMass25acProj = hRecMass25ac->ProjectionX(Form("hRecMass25acProj_pt%.1f_%.1f", lowpT, highpT), lowpTbin, highpTbin);
+        TH1D *hRecMass25aiProj = hRecMass25ai->ProjectionX(Form("hRecMass25aiProj_pt%.1f_%.1f", lowpT, highpT), lowpTbin, highpTbin);
+        TH1D *hRecMass26Proj = hRecMass26->ProjectionX(Form("hRecMass26Proj_pt%.1f_%.1f", lowpT, highpT), lowpTbin, highpTbin);
+        SetHistoQA(hRecMass25acProj);
+        SetHistoQA(hRecMass25aiProj);
+        SetHistoQA(hRecMass26Proj);
+
+        hRecMass25acProj->GetXaxis()->SetTitle("#it{M}_{#phi} (GeV/#it{c}^{2})");
+        hRecMass25acProj->GetYaxis()->SetTitle("Counts");
+
+        hRecMass25acProj->SetLineColor(kBlue);
+        hRecMass25aiProj->SetLineColor(kRed);
+        hRecMass26Proj->SetLineColor(kGreen + 2);
+        hRecMass25acProj->SetMarkerColor(kBlue);
+        hRecMass25aiProj->SetMarkerColor(kRed);
+        hRecMass26Proj->SetMarkerColor(kGreen + 2);
+        hRecMass25acProj->Scale(1.0 / hRecMass25acProj->Integral());
+        hRecMass25aiProj->Scale(1.0 / hRecMass25aiProj->Integral());
+        hRecMass26Proj->Scale(1.0 / hRecMass26Proj->Integral());
+        hRecMass25acProj->Draw("colz");
+        hRecMass25aiProj->Draw("colz same");
+        hRecMass26Proj->Draw("colz same");
+
+        if (ibin == 0)
+        {
+            legendGenMass->Draw();
+        }
+    }
+
+    cGenMassPhi->SaveAs("VspT/GeneratedMassPhi.pdf");
+    cRecMassPhi->SaveAs("VspT/ReconstructedMassPhi.pdf");
 
     // Phi reconstructed mass vs pT (without fitting)
     TH2D *hRecMassVsPt25ac = (TH2D *)file25ac->Get("kstarqa/hShift/h2D_pt_massShiftPhi");
     TH2D *hRecMassVsPt25ai = (TH2D *)file25ai->Get("kstarqa/hShift/h2D_pt_massShiftPhi");
     TH2D *hRecMassVsPt26 = (TH2D *)file26->Get("kstarqa/hShift/h2D_pt_massShiftPhi");
 
-    int nBins = sizeof(pTBins) / sizeof(pTBins[0]) - 1;
     TH1D *hRecMassVspT25ac = new TH1D("hRecMassVspT25ac", "Reconstructed Mass vs pT (LHC25ac)", nBins, pTBins);
     TH1D *hRecMassVspT25ai = new TH1D("hRecMassVspT25ai", "Reconstructed Mass vs pT (LHC25ai)", nBins, pTBins);
     TH1D *hRecMassVspT26 = new TH1D("hRecMassVspT26", "Reconstructed Mass vs pT (LHC26)", nBins, pTBins);
@@ -169,9 +191,17 @@ void momentumShiftMC()
     lineGen->SetLineWidth(2);
     lineGen->Draw("same");
 
+    TLegend *legendRecMass = new TLegend(0.5, 0.7, 0.88, 0.88);
+    legendRecMass->SetBorderSize(0);
+    legendRecMass->SetFillStyle(0);
+    legendRecMass->SetTextFont(42);
+    legendRecMass->SetTextSize(0.025);
+    legendRecMass->AddEntry(hRecMassVspT25ac, Form("LHC25ac: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hRecMass25ac->GetMean() * 1000), "pe");
+    legendRecMass->AddEntry(hRecMassVspT25ai, Form("LHC25ai: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hRecMass25ai->GetMean() * 1000), "pe");
+    legendRecMass->AddEntry(hRecMassVspT26, Form("LHC26: #it{M}_{#phi} = %.2f MeV/#it{c}^{2}", hRecMass26->GetMean() * 1000), "pe");
     legendRecMass->AddEntry(lineGen, "Gen. Mass #it{M}_{#phi} = 1019.6 MeV/#it{c}^{2}", "l");
     legendRecMass->Draw();
-    cRecMassVspT->SaveAs("MomentumShift/ReconstructedMassVsPt.png");
+    cRecMassVspT->SaveAs("ReconstructedMassVsPt.png");
 
     // Phi mass shift: pT on X-axis
     PlotMassShift(
@@ -189,24 +219,24 @@ void momentumShiftMC()
 
     // Phi px shift
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpx_vs_px_Phi"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpx_vs_px_Phi"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpx_vs_px_Phi"),
-        false, "Phi", "p_{x}", "p_{x} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpx_vs_pt_Phi"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpx_vs_pt_Phi"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpx_vs_pt_Phi"),
+        false, "Phi", "p_{x}", "p_{T} (GeV/#it{c})", 10.0);
 
     // Phi py shift
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpy_vs_py_Phi"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpy_vs_py_Phi"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpy_vs_py_Phi"),
-        false, "Phi", "p_{y}", "p_{y} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpy_vs_pt_Phi"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpy_vs_pt_Phi"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpy_vs_pt_Phi"),
+        false, "Phi", "p_{y}", "p_{T} (GeV/#it{c})", 10.0);
 
     // Phi pz shift
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpz_vs_pz_Phi"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpz_vs_pz_Phi"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpz_vs_pz_Phi"),
-        false, "Phi", "p_{z}", "p_{z} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpz_vs_pt_Phi"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpz_vs_pt_Phi"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpz_vs_pt_Phi"),
+        false, "Phi", "p_{z}", "p_{T} (GeV/#it{c})", 10.0);
 
     // Kaon pT shift (All kaons)
     PlotMassShift(
@@ -217,52 +247,52 @@ void momentumShiftMC()
 
     // Kaon px shift (All kaons)
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpx_vs_px_AllKaons"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpx_vs_px_AllKaons"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpx_vs_px_AllKaons"),
-        false, "Kaon", "p_{x}", "p_{x} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpx_vs_pt_AllKaons"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpx_vs_pt_AllKaons"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpx_vs_pt_AllKaons"),
+        false, "Kaon", "p_{x}", "p_{T} (GeV/#it{c})", 10.0);
 
     // Kaon py shift (All kaons)
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpy_vs_py_AllKaons"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpy_vs_py_AllKaons"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpy_vs_py_AllKaons"),
-        false, "Kaon", "p_{y}", "p_{y} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpy_vs_pt_AllKaons"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpy_vs_pt_AllKaons"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpy_vs_pt_AllKaons"),
+        false, "Kaon", "p_{y}", "p_{T} (GeV/#it{c})", 10.0);
 
     // Kaon pz shift (All kaons)
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpz_vs_pz_AllKaons"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpz_vs_pz_AllKaons"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpz_vs_pz_AllKaons"),
-        false, "Kaon", "p_{z}", "p_{z} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpz_vs_pt_AllKaons"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpz_vs_pt_AllKaons"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpz_vs_pt_AllKaons"),
+        false, "Kaon", "p_{z}", "p_{T} (GeV/#it{c})", 10.0);
 
     // kaon pT shift (Kaons from Phi)
     PlotMassShift(
         (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpt_vs_pt_KaonFromPhi"),
         (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpt_vs_pt_KaonFromPhi"),
         (TH2 *)file26->Get("kstarqa/hShift/h2D_dpt_vs_pt_KaonFromPhi"),
-        false, "Kaon (#phi daughters)", "p_{T}", "p_{T} (GeV/#it{c})", 10.0);
+        false, "Kaon (#phi daughters)", "p_{T}", "p_{T} (GeV/#it{c})", 5.0);
 
     // kaon px shift (Kaons from Phi)
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpx_vs_px_KaonFromPhi"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpx_vs_px_KaonFromPhi"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpx_vs_px_KaonFromPhi"),
-        false, "Kaon (#phi daughters)", "p_{x}", "p_{x} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpx_vs_pt_KaonFromPhi"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpx_vs_pt_KaonFromPhi"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpx_vs_pt_KaonFromPhi"),
+        false, "Kaon (#phi daughters)", "p_{x}", "p_{T} (GeV/#it{c})", 5.0);
 
     // kaon py shift (Kaons from Phi)
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpy_vs_py_KaonFromPhi"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpy_vs_py_KaonFromPhi"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpy_vs_py_KaonFromPhi"),
-        false, "Kaon (#phi daughters)", "p_{y}", "p_{y} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpy_vs_pt_KaonFromPhi"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpy_vs_pt_KaonFromPhi"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpy_vs_pt_KaonFromPhi"),
+        false, "Kaon (#phi daughters)", "p_{y}", "p_{T} (GeV/#it{c})", 5.0);
 
     // kaon pz shift (Kaons from Phi)
     PlotMassShift(
-        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpz_vs_pz_KaonFromPhi"),
-        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpz_vs_pz_KaonFromPhi"),
-        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpz_vs_pz_KaonFromPhi"),
-        false, "Kaon (#phi daughters)", "p_{z}", "p_{z} (GeV/#it{c})", 10.0);
+        (TH2 *)file25ac->Get("kstarqa/hShift/h2D_dpz_vs_pt_KaonFromPhi"),
+        (TH2 *)file25ai->Get("kstarqa/hShift/h2D_dpz_vs_pt_KaonFromPhi"),
+        (TH2 *)file26->Get("kstarqa/hShift/h2D_dpz_vs_pt_KaonFromPhi"),
+        false, "Kaon (#phi daughters)", "p_{z}", "p_{T} (GeV/#it{c})", 5.0);
 }
 
 void PlotMassShift(TH2 *h25ac, TH2 *h25ai, TH2 *h26, bool momentumOnX = true, TString particle = "Phi", TString whichShift = "Mass", TString xLabel = "#it{p}_{T} (GeV/#it{c})", double maxPlotRange = 15.0)
@@ -408,6 +438,6 @@ void PlotMassShift(TH2 *h25ac, TH2 *h25ai, TH2 *h26, bool momentumOnX = true, TS
     cMassShift->Update();
     cMean->Update();
 
-    cMassShift->SaveAs(Form("MomentumShift/GaussianDistributions/MomentumShift_%s_%s.png", particle.Data(), whichShift.Data()));
-    cMean->SaveAs(Form("MomentumShift/MeanShifts/MeanMomentumShift_%s_%s.png", particle.Data(), whichShift.Data()));
+    cMassShift->SaveAs(Form("VspT/GaussianDistributions/MomentumShift_%s_%s.png", particle.Data(), whichShift.Data()));
+    cMean->SaveAs(Form("VspT/MeanShifts/MeanMomentumShift_%s_%s.png", particle.Data(), whichShift.Data()));
 }

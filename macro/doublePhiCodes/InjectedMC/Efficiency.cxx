@@ -26,7 +26,7 @@ void Efficiency()
     TH1D *h1Rec = hPhiPhiRec->Projection(1);                         // Projecting onto the second axis (pt)
     TH1D *h1RecOnlyInjected = hPhiPhiRecOnlyInjected->Projection(1); // Projecting onto the second axis (pt)
 
-    double pTbins[] = {0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0};
+    double pTbins[] = {0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.4, 1.8, 2.2, 2.6, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0};
     int nPtBins = sizeof(pTbins) / sizeof(pTbins[0]) - 1;
 
     TH1D *hEfficiency = new TH1D("hEfficiency", "Reconstruction Efficiency vs pT;#it{p}_{T} (GeV/#it{c});Efficiency", nPtBins, pTbins);
@@ -73,4 +73,9 @@ void Efficiency()
     legend->AddEntry(hEfficiencyOnlyInjected, "Only Injected Reconstructed", "lep");
     legend->Draw();
     cEfficiency->SaveAs("Reconstruction_Efficiency.png");
+
+    TFile *fOutput = new TFile("EfficiencyT4s.root", "RECREATE");
+    hEfficiency->Write("Eff");
+    hEfficiencyOnlyInjected->Write("EffOnlyInjected");
+    fOutput->Close();
 }

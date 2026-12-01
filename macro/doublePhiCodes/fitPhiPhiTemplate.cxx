@@ -18,8 +18,8 @@ void fitPhiPhiTemplate()
     gStyle->SetOptStat(0);
 
     // Paths
-    // TString inFilePath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/PhiPhiBkgTemplate_BW_ExtendedFitRange2.root";
-    // TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template";
+    TString inFilePath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/PhiPhiBkgTemplate_BW_ExtendedFitRange2.root";
+    TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template";
 
     // TString inFilePath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/LHC25/PhiPhiBkgTemplate_BW_ExtendedFitRangeLHC25.root";
     // // TString inFilePath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/LHC25/PhiPhiBkgTemplate_Voigt_25.root";
@@ -31,20 +31,20 @@ void fitPhiPhiTemplate()
     TString suffix = Form("_pt%.1f", ptCut);
     // TString suffix = Form("_pt%.1f_%.1f", ptCut, ptCutMax);
 
-    TString inFilePath = Form("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/pTvariation2025/PhiPhiBkgTemplate_BW%s.root", suffix.Data());
-    TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/pTvariation2025";
+    // TString inFilePath = Form("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/pTvariation2025/PhiPhiBkgTemplate_BW%s.root", suffix.Data());
+    // TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/pTvariation2025";
 
-    // //========2026 data========
-    // TFile *fInputData = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults_WithPhiMasses.root");
-    // THnSparseF *hUnlike = GetHisto<THnSparseF>(fInputData, "doublephimeson/SEMassPhiPhiRefitted");
+    //========2026 data========
+    TFile *fInputData = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults_WithPhiMasses.root");
+    THnSparseF *hUnlike = GetHisto<THnSparseF>(fInputData, "doublephimeson/SEMassPhiPhiRefitted");
 
     // // Write this output in a .txt file
     // std::ofstream outFile;
     // outFile.open(Form("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/pTvariation/YieldRatios_pt%.1f.txt", ptCut));
 
-    ////============2025 data========
-    TFile *fInputData = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti9/LHC25/AnalysisResults25_aiamShifted.root");
-    THnSparseF *hUnlike = GetHisto<THnSparseF>(fInputData, "doublephimeson/SEMassPhiPhiShifted");
+    // ////============2025 data========
+    // TFile *fInputData = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti9/LHC25/AnalysisResults25_aiamShifted.root");
+    // THnSparseF *hUnlike = GetHisto<THnSparseF>(fInputData, "doublephimeson/SEMassPhiPhiShifted");
 
     std::ofstream outFile;
     outFile.open(Form("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/Template/pTvariation2025/YieldRatios_pt%.1f.txt", ptCut));
@@ -208,7 +208,7 @@ void fitPhiPhiTemplate()
     leg3->AddEntry(h_N_nonSS, "Extracted N_{non-SS}", "p");
     leg3->Draw();
 
-    cTemplates->SaveAs(savepath + "/Bkg_Templates=" + suffix + ".png");
+    // cTemplates->SaveAs(savepath + "/Bkg_Templates=" + suffix + ".png");
 
     // =========================================================================
     // STEP 2: Combine Templates to Form Total Background Fit
@@ -347,15 +347,15 @@ void fitPhiPhiTemplate()
     leg2->SetFillStyle(0);
     leg2->Draw();
 
-    cBkgFit->SaveAs(savepath + "/Bkg_Fit=" + suffix + ".png");
+    // cBkgFit->SaveAs(savepath + "/Bkg_Fit=" + suffix + ".png");
 
-    // Save fitted background models for Step 3 signal extraction
-    TFile *fOut = new TFile(savepath + Form("/FitResults%s.root", suffix.Data()), "RECREATE");
-    f_TotalBkg_Full->Write("f_TotalBkg_Full");
-    f_SS_Component->Write("f_SS_Component");
-    f_nonSS_Component->Write("f_nonSS_Component");
-    h_Data->Write("h_Data_1D");
-    fOut->Close();
+    // // Save fitted background models for Step 3 signal extraction
+    // TFile *fOut = new TFile(savepath + Form("/FitResults%s.root", suffix.Data()), "RECREATE");
+    // f_TotalBkg_Full->Write("f_TotalBkg_Full");
+    // f_SS_Component->Write("f_SS_Component");
+    // f_nonSS_Component->Write("f_nonSS_Component");
+    // h_Data->Write("h_Data_1D");
+    // fOut->Close();
 
     // =========================================================================
     // STEP 3: Background Subtraction & Signal Extraction
@@ -463,7 +463,7 @@ void fitPhiPhiTemplate()
     legSig2->AddEntry(f_Signal, "Breit-Wigner Fit", "l");
     legSig2->Draw();
 
-    cSignal->SaveAs(savepath + "/TetraquarkPeakFit=" + suffix + ".png");
+    // cSignal->SaveAs(savepath + "/TetraquarkPeakFit=" + suffix + ".png");
 
     // Output values to terminal
     std::cout << "\n========== STEP 3 FIT RESULTS ==========" << std::endl;

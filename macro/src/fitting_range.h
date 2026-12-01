@@ -2,7 +2,7 @@
 
 // Projection of signal in different pT bins *************************************
 
-// #define Default
+#define Default
 // #define Default2
 // #define DefaultForWidthFree5
 // #define Norm1
@@ -29,13 +29,13 @@
 // #define LikeSign_INEL
 // #define Pol2_INEL
 // #define TPC1p5_INEL
-#define TPC2p5_INEL
+// #define TPC2p5_INEL
 // #define DCAvar_INEL
 // #define PVContributor_INEL
 // #define MCClosure_INEL
 
-// #define INELgt0
-#define INEL
+#define INELgt0
+// #define INEL 
 
 #if defined(INELgt0)
 const Int_t Npt = 23;                                                                                                                                   // Finalized pT bins for INEL>0 (with higher bins)

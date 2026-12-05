@@ -176,6 +176,7 @@ void DrawFitLegend(TH1F *hist, const char *particle, TF1 *fitFcn, double x1 = 0.
 
 void fitEVC()
 {
+    bool showEVC_Validationfits = false;
     gStyle->SetOptFit(1110);
     gStyle->SetOptStat(0);
     string pathHEPdat = "/home/sawan/Storage/check_k892/macro/SpectraRatios/HEP_data";
@@ -243,30 +244,6 @@ void fitEVC()
 
     cout << "Total Yield (integrated over pT) for phi meson: " << TotalYield << endl;
 
-    // TH1F *h1 = (TH1F *)hPhiSpectraStat->Clone("h1");
-    // TH1F *h2 = (TH1F *)hPhiSpectraSyst->Clone("h2");
-
-    // Double_t min = 0.0;
-    // Double_t max = 11.0;
-    // Double_t loprecision = 0.01;
-    // Double_t hiprecision = 0.5;
-    // Option_t *opt = "RI0+";
-    // TString logfilename = "log_fit.root";
-    // Double_t minfit = 0.4;
-    // Double_t maxfit = 11.0;
-
-    // TF1 *fitFcn = new TF1("fitFcn", LevyTsallisFit, 0.0, 11.0, 3);
-    // fitFcn->SetParameters(10.0, 0.5, 0.1);
-    // fitFcn->FixParameter(3, 1.01946); // Fixing the mass of phi meson
-    // fitFcn->SetParNames("n", "T", "Amplitude");
-    // fitFcn->SetLineColor(kRed);
-
-    // TH1 *hout = YieldMean(h1, h2, fitFcn, min, max, loprecision, hiprecision, opt, logfilename, minfit, maxfit);
-    // cPhiSpectra->cd(1);
-    // fitFcn->SetLineColor(kRed);
-    // fitFcn->SetLineStyle(2);
-    // fitFcn->Draw("same");
-
     TVirtualFitter::SetDefaultFitter("Minuit2");
     TVirtualFitter::SetMaxIterations(20000);
     ROOT::Math::MinimizerOptions::SetDefaultMinimizer("Minuit2", "Migrad");
@@ -275,8 +252,8 @@ void fitEVC()
     fitFcn->SetParameters(10.0, 0.5, 0.1);
     fitFcn->FixParameter(3, 1.01946); // Fixing the mass of phi meson
     fitFcn->SetParNames("n", "T", "Amplitude");
-    hPhiSpectraSyst->Fit(fitFcn, "Q0ERN");
-    hPhiSpectraSyst->Fit(fitFcn, "ERSN");
+    hPhiSpectraStat->Fit(fitFcn, "Q0ERN");
+    hPhiSpectraStat->Fit(fitFcn, "ERSN");
     fitFcn->SetLineColor(kRed);
     fitFcn->Draw("same");
 
@@ -334,25 +311,25 @@ void fitEVC()
     line->Draw("same");
     cPhiSpectra->SaveAs("PhiSpectraLevy_Fit.png");
 
-    // Plotting spectral shape of strange meson
-    TCanvas *cSpectralShape = new TCanvas("cSpectralShape", "Spectral Shape", 720, 720);
-    SetCanvasStyle(cSpectralShape, 0.16, 0.06, 0.06, 0.13);
-    gPad->SetLogy();
+    // // Plotting spectral shape of strange meson
+    // TCanvas *cSpectralShape = new TCanvas("cSpectralShape", "Spectral Shape", 720, 720);
+    // SetCanvasStyle(cSpectralShape, 0.16, 0.06, 0.06, 0.13);
+    // gPad->SetLogy();
 
-    TF1 *spectralShapeStrangeQuark = new TF1("spectralShapeStrangeQuark", spectralShapeFromMeson, 0.0, 15.0, 4);
+    TF1 *spectralShapeStrangeQuark = new TF1("spectralShapeStrangeQuark", spectralShapeFromMeson, 0.0, 30.0, 4);
     spectralShapeStrangeQuark->SetParameter(0, fitFcn->GetParameter(0));
     spectralShapeStrangeQuark->SetParameter(1, fitFcn->GetParameter(1));
     spectralShapeStrangeQuark->SetParameter(2, 1.01946); // Fixing the mass of phi meson
     spectralShapeStrangeQuark->SetParameter(3, 1.0);     // Normalization factor
-    double integral = spectralShapeStrangeQuark->Integral(0, 15);
+    double integral = spectralShapeStrangeQuark->Integral(0, 30.0);
     spectralShapeStrangeQuark->SetParameter(3, 1.0 / integral); // Normalization factor to make the integral equal to 1
     spectralShapeStrangeQuark->SetLineColor(kBlue);
     spectralShapeStrangeQuark->SetLineWidth(2);
     spectralShapeStrangeQuark->SetNpx(5000);
     spectralShapeStrangeQuark->GetXaxis()->SetTitle("#it{p}_{T} (GeV/#it{c})");
     spectralShapeStrangeQuark->GetYaxis()->SetTitle("Normalized Spectral Shape");
-    spectralShapeStrangeQuark->Draw();
-    cSpectralShape->SaveAs("SpectralShape_s_quark.png");
+    // spectralShapeStrangeQuark->Draw();
+    // cSpectralShape->SaveAs("SpectralShape_s_quark.png");
 
     // Plotting spectral shape for ssss tetraquark
     TCanvas *cSpectralShapeTetraquark = new TCanvas("cSpectralShapeTetraquark", "Spectral Shape Tetraquark", 720, 720);
@@ -364,8 +341,9 @@ void fitEVC()
     spectralShapeTetraquark->SetParameter(2, 1.01946); // Fixing the mass of phi meson
     spectralShapeTetraquark->SetParameter(3, 1.0);     // Normalization factor
     spectralShapeTetraquark->SetParameter(4, 4);       // Number of quarks in the tetra
-    double integralTetraquark = spectralShapeTetraquark->Integral(0, 30);
-    spectralShapeTetraquark->SetParameter(3, 1.15e-5 / integralTetraquark); // Normalization factor to make the integral equal to SHM yield
+    double integralTetraquark = spectralShapeTetraquark->Integral(0, 30.0);
+    // spectralShapeTetraquark->SetParameter(3, (1.0266e-5 * 1.6) / integralTetraquark); // Normalization factor to make the integral equal to SHM yield and correction for rapidity in |y| < 0.5 range
+    spectralShapeTetraquark->SetParameter(3, 1.0 / integralTetraquark); // Normalization factor to make the integral equal to SHM yield
 
     spectralShapeTetraquark->SetLineColor(kRed);
     spectralShapeTetraquark->SetLineWidth(2);
@@ -382,12 +360,11 @@ void fitEVC()
 
     // Efficiency correction
     TFile *fEfficiency = OpenFile("../InjectedMC/EfficiencyT4s.root");
-    TH1D *hEff = GetHisto<TH1D>(fEfficiency, "Eff");
     TH1D *hEffOnlyInjected = GetHisto<TH1D>(fEfficiency, "EffOnlyInjected");
 
-    TH1D *hCorrectedSpectra = (TH1D *)hEff->Clone("hCorrectedSpectra");
+    TH1D *hCorrectedSpectra = (TH1D *)hEffOnlyInjected->Clone("hCorrectedSpectra");
 
-    int totalEffBins = hEff->GetNbinsX();
+    int totalEffBins = hEffOnlyInjected->GetNbinsX();
     for (int i = 1; i <= totalEffBins; ++i)
     {
         double ptLow = hEffOnlyInjected->GetBinLowEdge(i);
@@ -397,12 +374,12 @@ void fitEVC()
         double effError = hEffOnlyInjected->GetBinError(i);
 
         double spectrum = spectralShapeTetraquark->Integral(ptLow, ptHigh) / (ptHigh - ptLow); // Average value in the bin
-        double correctedValue = spectrum / efficiency;
+        double correctedValue = spectrum * efficiency;
         double correctedError = correctedValue * (effError / efficiency); // Propagate the error
 
-        // cout << "Bin " << i << ": pT [" << ptLow << ", " << ptHigh << "], Eff = " << efficiency
-        //      << ", Spectrum = " << spectrum << ", Corrected Value = " << correctedValue
-        //      << endl;
+        cout << "Bin " << i << ": pT [" << ptLow << ", " << ptHigh << "], Eff = " << efficiency
+             << ", Spectrum = " << spectrum << ", Corrected Value = " << correctedValue
+             << endl;
 
         hCorrectedSpectra->SetBinContent(i, correctedValue);
         hCorrectedSpectra->SetBinError(i, correctedError);
@@ -436,70 +413,68 @@ void fitEVC()
         }
     }
     cout << "Yield from pT >= 9 GeV/c: " << yield << endl;
+    double yieldDirectly = hCorrectedSpectra->Integral(hCorrectedSpectra->GetXaxis()->FindBin(9.0), hCorrectedSpectra->GetNbinsX(), "width");
+    cout << "Yield from pT >= 9 GeV/c (using TH1::Integral): " << yieldDirectly << endl;
 
-    TCanvas *cPionSpectra = new TCanvas("cPionSpectra", "Pion Spectra", 720, 720);
-    SetCanvasStyle(cPionSpectra, 0.16, 0.06, 0.06, 0.13);
-    canvas_style(cPionSpectra, pad1Size, pad2Size);
-    cPionSpectra->cd(1);
-    gPad->SetLogy();
-    setStyleTopPanel(hPionSpectraStat, hPionSpectraStat, hPionSpectraSyst, pad1Size, 5e-7, 35);
-    hPionSpectraStat->GetXaxis()->SetRangeUser(-1, 21);
-    hPionSpectraStat->Draw("pe");
-    hPionSpectraSyst->Draw("e2 same");
-
-    TF1 *fitFcnPion = new TF1("fitFcnPion", LevyTsallisFit, 0.0, 20.0, 4);
-    fitFcnPion->SetParameters(7.0, 0.26, 0.7);
-    fitFcnPion->FixParameter(3, 0.13957); // Fixing the mass of pion
-    fitFcnPion->SetParNames("n", "T", "Amplitude");
-    fitFcnPion->SetNpx(5000);
-    hPionSpectraSyst->Fit(fitFcnPion, "Q0ERN");
-    hPionSpectraSyst->Fit(fitFcnPion, "ERSN");
-    fitFcnPion->SetLineColor(kRed);
-    fitFcnPion->Draw("same"); // Does not fit the data well in low pT region.
-
-    TLegend *lFitParametersPion = new TLegend(0.52, 0.65, 0.85, 0.9);
-    lFitParametersPion->SetBorderSize(0);
-    lFitParametersPion->SetFillStyle(0);
-    lFitParametersPion->SetTextSize(0.035);
-    lFitParametersPion->AddEntry(hPionSpectraStat, "#pi^{#pm}", "p");
-    lFitParametersPion->AddEntry((TObject *)0, ("#Chi^{2}/NDF = " + std::to_string(fitFcnPion->GetChisquare() / fitFcnPion->GetNDF())).c_str(), "");
-    lFitParametersPion->AddEntry((TObject *)0, Form("n = %.2f #pm %.2f", fitFcnPion->GetParameter(0), fitFcnPion->GetParError(0)), "");
-    lFitParametersPion->AddEntry((TObject *)0, Form("T = %.2f #pm %.2f GeV", fitFcnPion->GetParameter(1), fitFcnPion->GetParError(1)), "");
-    lFitParametersPion->AddEntry((TObject *)0, Form("Amplitude = %.1e #pm %.1e", fitFcnPion->GetParameter(2), fitFcnPion->GetParError(2)), "");
-    lFitParametersPion->Draw();
-
-    cPionSpectra->cd(2);
-    TH1F *hRatioPion = (TH1F *)hPionSpectraStat->Clone("hRatioPion");
-    hRatioPion->GetXaxis()->SetRangeUser(-1, 21);
-    for (int i = 1; i <= hPionSpectraStat->GetNbinsX(); ++i)
-    {
-        double binContent = hPionSpectraStat->GetBinContent(i);
-        double binError = hPionSpectraSyst->GetBinError(i);
-        double xValue = hPionSpectraStat->GetBinCenter(i);
-        double fitValue = fitFcnPion->Eval(xValue);
-        hRatioPion->SetBinContent(i, binContent / fitValue);
-        hRatioPion->SetBinError(i, binError / fitValue);
-    }
-    setStyleBottomPanel(hRatioPion, pad2Size, 0.5, 1.5);
-    hRatioPion->Draw("pe");
-    TLine *linePion = new TLine(0, 1, 21, 1);
-    linePion->SetLineColor(kBlack);
-    linePion->SetLineStyle(2);
-    linePion->Draw("same");
-    cPionSpectra->SaveAs("PionSpectraLevy_Fit.png");
-
-    TF1 *spectralShapeLightQuarkFromPion = new TF1("spectralShapeLightQuarkFromPion", spectralShapeFromMeson, 0.0, 15.0, 4);
-    spectralShapeLightQuarkFromPion->SetParameter(0, fitFcnPion->GetParameter(0));
-    spectralShapeLightQuarkFromPion->SetParameter(1, fitFcnPion->GetParameter(1));
-    spectralShapeLightQuarkFromPion->SetParameter(2, 0.13957); // Fixing the mass of pion
-    spectralShapeLightQuarkFromPion->SetParameter(3, 1.0);   // Normalization factor
-    double integralLightQuarkFromPion = spectralShapeLightQuarkFromPion->Integral(0, 15.0);
-    spectralShapeLightQuarkFromPion->SetParameter(3, 1.0 / integralLightQuarkFromPion); // Normalization factor to make the integral equal to 1
-    spectralShapeLightQuarkFromPion->SetLineColor(kMagenta);
-    spectralShapeLightQuarkFromPion->SetLineWidth(2);
-    spectralShapeLightQuarkFromPion->SetNpx(5000);
-    spectralShapeLightQuarkFromPion->GetXaxis()->SetTitle("#it{p}_{T} (GeV/#it{c})");
-    spectralShapeLightQuarkFromPion->GetYaxis()->SetTitle("Normalized Spectral Shape");
+    // TCanvas *cPionSpectra = new TCanvas("cPionSpectra", "Pion Spectra", 720, 720);
+    // SetCanvasStyle(cPionSpectra, 0.16, 0.06, 0.06, 0.13);
+    // canvas_style(cPionSpectra, pad1Size, pad2Size);
+    // cPionSpectra->cd(1);
+    // gPad->SetLogy();
+    // setStyleTopPanel(hPionSpectraStat, hPionSpectraStat, hPionSpectraSyst, pad1Size, 5e-7, 35);
+    // hPionSpectraStat->GetXaxis()->SetRangeUser(-1, 21);
+    // hPionSpectraStat->Draw("pe");
+    // hPionSpectraSyst->Draw("e2 same");
+    // TF1 *fitFcnPion = new TF1("fitFcnPion", LevyTsallisFit, 0.0, 20.0, 4);
+    // fitFcnPion->SetParameters(7.0, 0.26, 0.7);
+    // fitFcnPion->FixParameter(3, 0.13957); // Fixing the mass of pion
+    // fitFcnPion->SetParNames("n", "T", "Amplitude");
+    // fitFcnPion->SetNpx(5000);
+    // hPionSpectraSyst->Fit(fitFcnPion, "Q0ERN");
+    // hPionSpectraSyst->Fit(fitFcnPion, "ERSN");
+    // fitFcnPion->SetLineColor(kRed);
+    // fitFcnPion->Draw("same"); // Does not fit the data well in low pT region.
+    // TLegend *lFitParametersPion = new TLegend(0.52, 0.65, 0.85, 0.9);
+    // lFitParametersPion->SetBorderSize(0);
+    // lFitParametersPion->SetFillStyle(0);
+    // lFitParametersPion->SetTextSize(0.035);
+    // lFitParametersPion->AddEntry(hPionSpectraStat, "#pi^{#pm}", "p");
+    // lFitParametersPion->AddEntry((TObject *)0, ("#Chi^{2}/NDF = " + std::to_string(fitFcnPion->GetChisquare() / fitFcnPion->GetNDF())).c_str(), "");
+    // lFitParametersPion->AddEntry((TObject *)0, Form("n = %.2f #pm %.2f", fitFcnPion->GetParameter(0), fitFcnPion->GetParError(0)), "");
+    // lFitParametersPion->AddEntry((TObject *)0, Form("T = %.2f #pm %.2f GeV", fitFcnPion->GetParameter(1), fitFcnPion->GetParError(1)), "");
+    // lFitParametersPion->AddEntry((TObject *)0, Form("Amplitude = %.1e #pm %.1e", fitFcnPion->GetParameter(2), fitFcnPion->GetParError(2)), "");
+    // lFitParametersPion->Draw();
+    // cPionSpectra->cd(2);
+    // TH1F *hRatioPion = (TH1F *)hPionSpectraStat->Clone("hRatioPion");
+    // hRatioPion->GetXaxis()->SetRangeUser(-1, 21);
+    // for (int i = 1; i <= hPionSpectraStat->GetNbinsX(); ++i)
+    // {
+    //     double binContent = hPionSpectraStat->GetBinContent(i);
+    //     double binError = hPionSpectraSyst->GetBinError(i);
+    //     double xValue = hPionSpectraStat->GetBinCenter(i);
+    //     double fitValue = fitFcnPion->Eval(xValue);
+    //     hRatioPion->SetBinContent(i, binContent / fitValue);
+    //     hRatioPion->SetBinError(i, binError / fitValue);
+    // }
+    // setStyleBottomPanel(hRatioPion, pad2Size, 0.5, 1.5);
+    // hRatioPion->Draw("pe");
+    // TLine *linePion = new TLine(0, 1, 21, 1);
+    // linePion->SetLineColor(kBlack);
+    // linePion->SetLineStyle(2);
+    // linePion->Draw("same");
+    // cPionSpectra->SaveAs("PionSpectraLevy_Fit.png");
+    // TF1 *spectralShapeLightQuarkFromPion = new TF1("spectralShapeLightQuarkFromPion", spectralShapeFromMeson, 0.0, 15.0, 4);
+    // spectralShapeLightQuarkFromPion->SetParameter(0, fitFcnPion->GetParameter(0));
+    // spectralShapeLightQuarkFromPion->SetParameter(1, fitFcnPion->GetParameter(1));
+    // spectralShapeLightQuarkFromPion->SetParameter(2, 0.13957); // Fixing the mass of pion
+    // spectralShapeLightQuarkFromPion->SetParameter(3, 1.0);     // Normalization factor
+    // double integralLightQuarkFromPion = spectralShapeLightQuarkFromPion->Integral(0, 15.0);
+    // spectralShapeLightQuarkFromPion->SetParameter(3, 1.0 / integralLightQuarkFromPion); // Normalization factor to make the integral equal to 1
+    // spectralShapeLightQuarkFromPion->SetLineColor(kMagenta);
+    // spectralShapeLightQuarkFromPion->SetLineWidth(2);
+    // spectralShapeLightQuarkFromPion->SetNpx(5000);
+    // spectralShapeLightQuarkFromPion->GetXaxis()->SetTitle("#it{p}_{T} (GeV/#it{c})");
+    // spectralShapeLightQuarkFromPion->GetYaxis()->SetTitle("Normalized Spectral Shape");
 
     TCanvas *cOmegaSpectraLevy = new TCanvas("cOmegaSpectraLevy", "Omega Spectra", 720, 720);
     SetCanvasStyle(cOmegaSpectraLevy, 0.16, 0.06, 0.06, 0.13);
@@ -615,7 +590,7 @@ void fitEVC()
     cProtonSpectra->SaveAs("ProtonSpectraLevy_Fit.png");
 
     // Plotting spectral shape of light quark (u/d)
-    TCanvas *cSpectralShapeLightQuark = new TCanvas("cSpectralShapeLightQuark", "Spectral Shape Light Quark", 720, 720);
+    TCanvas *cSpectralShapeLightQuark = new TCanvas("cSpectralShapeLightQuark", "Spectral Shape Quarks comparison", 720, 720);
     SetCanvasStyle(cSpectralShapeLightQuark, 0.16, 0.06, 0.06, 0.13);
     TF1 *spectralShapeLightQuarkFromProton = new TF1("", spectralShapeFromBaryon, 0.0, 15.0, 4);
     spectralShapeLightQuarkFromProton->SetParameter(0, fitFcnProton->GetParameter(0));
@@ -633,8 +608,7 @@ void fitEVC()
     spectralShapeLightQuarkFromProton->Draw();
     gPad->SetLogy();
     spectralShapeStrangeQuark->Draw("same");
-    // spectralShapeLightQuarkFromPion->Draw("same"); // Does not fit the data well in low pT region, therefore we take the spectral shape of u/d quarks from proton spectra.
-    
+
     TLegend *lSpectralShape = new TLegend(0.52, 0.65, 0.85, 0.9);
     lSpectralShape->SetBorderSize(0);
     lSpectralShape->SetFillStyle(0);
@@ -643,345 +617,348 @@ void fitEVC()
     lSpectralShape->AddEntry(spectralShapeStrangeQuark, "F_{s} (#it{p}_{T}) from #Phi", "l");
     lSpectralShape->Draw();
     cSpectralShapeLightQuark->SaveAs("SpectralShape_quarks.png");
-    
+
     cSpectralShapeLightQuark->cd();
     gPad->SetLogy(0);
     spectralShapeLightQuarkFromProton->GetXaxis()->SetRangeUser(0, 5);
     spectralShapeStrangeQuarkFromOmega->Draw("same");
     lSpectralShape->AddEntry(spectralShapeStrangeQuarkFromOmega, "F_{s} (#it{p}_{T}) from #Omega", "l");
-    spectralShapeLightQuarkFromPion->SetLineColor(kBrown);
-    spectralShapeLightQuarkFromPion->Draw("same");
+    // spectralShapeLightQuarkFromPion->SetLineColor(kBrown);
+    // spectralShapeLightQuarkFromPion->Draw("same");
     cSpectralShapeLightQuark->SaveAs("SpectralShape_quarks_WithSfromOmega.png");
-    
+
     ////Validation of EVC
-    TCanvas *cKstarSpectra = new TCanvas("cKstarSpectra", "Kstar Spectra", 720, 720);
-    SetCanvasStyle(cKstarSpectra, 0.16, 0.06, 0.06, 0.13);
-    canvas_style(cKstarSpectra, pad1Size, pad2Size);
-    cKstarSpectra->cd(1);
-    gPad->SetLogy();
-    setStyleTopPanel(hKstarSpectraStat, hKstarSpectraStat, hKstarSpectraSyst, pad1Size, 3e-7, 8e-1);
-    hKstarSpectraStat->GetXaxis()->SetRangeUser(-1, 15);
-    hKstarSpectraStat->Draw("pe");
-    hKstarSpectraSyst->Draw("e2 same");
-
-    TF1 *fitFcnKstar = new TF1("fitFcnKstar", ResonanceShapeGeneralized, 0.0, 15.0, 7);
-
-    fitFcnKstar->FixParameter(0, fitFcn->GetParameter(0));
-    fitFcnKstar->FixParameter(1, fitFcn->GetParameter(1));
-    fitFcnKstar->FixParameter(2, fitFcnProton->GetParameter(0));
-    fitFcnKstar->FixParameter(3, fitFcnProton->GetParameter(1));
-
-    fitFcnKstar->FixParameter(4, 1.0); // One strange quark
-    fitFcnKstar->FixParameter(5, 1.0); // One light quark
-    fitFcnKstar->SetParameter(6, 1.0); // Normalization
-
-    hKstarSpectraSyst->Fit(fitFcnKstar, "Q0ERN");
-    hKstarSpectraSyst->Fit(fitFcnKstar, "ERSN");
-
-    fitFcnKstar->SetLineColor(kRed);
-    fitFcnKstar->Draw("SAME");
-    DrawFitLegend(hKstarSpectraStat, "K*^{0} (q#bar{s})", fitFcnKstar);
-
-    cKstarSpectra->cd(2);
-    TH1F *hRatioKstar = (TH1F *)hKstarSpectraStat->Clone("hRatioKstar");
-    hRatioKstar->GetXaxis()->SetRangeUser(-1, 15);
-    for (int i = 1; i <= hKstarSpectraStat->GetNbinsX(); ++i)
+    if (showEVC_Validationfits)
     {
-        double binContent = hKstarSpectraStat->GetBinContent(i);
-        double binError = hKstarSpectraSyst->GetBinError(i);
-        double xValue = hKstarSpectraStat->GetBinCenter(i);
-        double fitValue = fitFcnKstar->Eval(xValue);
-        hRatioKstar->SetBinContent(i, binContent / fitValue);
-        hRatioKstar->SetBinError(i, binError / fitValue);
+        TCanvas *cKstarSpectra = new TCanvas("cKstarSpectra", "Kstar Spectra", 720, 720);
+        SetCanvasStyle(cKstarSpectra, 0.16, 0.06, 0.06, 0.13);
+        canvas_style(cKstarSpectra, pad1Size, pad2Size);
+        cKstarSpectra->cd(1);
+        gPad->SetLogy();
+        setStyleTopPanel(hKstarSpectraStat, hKstarSpectraStat, hKstarSpectraSyst, pad1Size, 3e-7, 8e-1);
+        hKstarSpectraStat->GetXaxis()->SetRangeUser(-1, 15);
+        hKstarSpectraStat->Draw("pe");
+        hKstarSpectraSyst->Draw("e2 same");
+
+        TF1 *fitFcnKstar = new TF1("fitFcnKstar", ResonanceShapeGeneralized, 0.0, 15.0, 7);
+
+        fitFcnKstar->FixParameter(0, fitFcn->GetParameter(0));
+        fitFcnKstar->FixParameter(1, fitFcn->GetParameter(1));
+        fitFcnKstar->FixParameter(2, fitFcnProton->GetParameter(0));
+        fitFcnKstar->FixParameter(3, fitFcnProton->GetParameter(1));
+
+        fitFcnKstar->FixParameter(4, 1.0); // One strange quark
+        fitFcnKstar->FixParameter(5, 1.0); // One light quark
+        fitFcnKstar->SetParameter(6, 1.0); // Normalization
+
+        hKstarSpectraSyst->Fit(fitFcnKstar, "Q0ERN");
+        hKstarSpectraSyst->Fit(fitFcnKstar, "ERSN");
+
+        fitFcnKstar->SetLineColor(kRed);
+        fitFcnKstar->Draw("SAME");
+        DrawFitLegend(hKstarSpectraStat, "K*^{0} (q#bar{s})", fitFcnKstar);
+
+        cKstarSpectra->cd(2);
+        TH1F *hRatioKstar = (TH1F *)hKstarSpectraStat->Clone("hRatioKstar");
+        hRatioKstar->GetXaxis()->SetRangeUser(-1, 15);
+        for (int i = 1; i <= hKstarSpectraStat->GetNbinsX(); ++i)
+        {
+            double binContent = hKstarSpectraStat->GetBinContent(i);
+            double binError = hKstarSpectraSyst->GetBinError(i);
+            double xValue = hKstarSpectraStat->GetBinCenter(i);
+            double fitValue = fitFcnKstar->Eval(xValue);
+            hRatioKstar->SetBinContent(i, binContent / fitValue);
+            hRatioKstar->SetBinError(i, binError / fitValue);
+        }
+        setStyleBottomPanel(hRatioKstar, pad2Size, 0.0, 2.15);
+        hRatioKstar->Draw("pe");
+
+        TLine *lineKstar = new TLine(0, 1, 15, 1);
+        lineKstar->SetLineColor(kBlack);
+        lineKstar->SetLineStyle(2);
+        lineKstar->Draw("same");
+        cKstarSpectra->SaveAs("KstarSpectraEVC_Fit.png");
+
+        TCanvas *cLambdaSpectra = new TCanvas("cLambdaSpectra", "Lambda Spectra", 720, 720);
+        SetCanvasStyle(cLambdaSpectra, 0.16, 0.06, 0.06, 0.13);
+        canvas_style(cLambdaSpectra, pad1Size, pad2Size);
+        cLambdaSpectra->cd(1);
+        gPad->SetLogy();
+        TH1F *hLambdaFrame = new TH1F("hLambdaFrame", "Lambda Spectra", 100, 0, 11);
+        setStyleTopPanel(hLambdaFrame, hLambdaSpectraStat, hLambdaSpectraSyst, pad1Size, 2e-6, 8e-1);
+        hLambdaFrame->Draw();
+        hLambdaSpectraStat->Draw("pe same");
+        hLambdaSpectraSyst->Draw("e2 same");
+
+        TF1 *fitFcnLambda = new TF1("fitFcnLambda", ResonanceShapeGeneralized, 0, 10.0, 7);
+        fitFcnLambda->FixParameter(0, fitFcn->GetParameter(0));
+        fitFcnLambda->FixParameter(1, fitFcn->GetParameter(1));
+        fitFcnLambda->FixParameter(2, fitFcnProton->GetParameter(0));
+        fitFcnLambda->FixParameter(3, fitFcnProton->GetParameter(1));
+
+        fitFcnLambda->FixParameter(4, 1.0); // One strange quark
+        fitFcnLambda->FixParameter(5, 2.0); // two light quarks
+        fitFcnLambda->SetParameter(6, 1.0); // Normalization
+        hLambdaSpectraSyst->Fit(fitFcnLambda, "Q0ERN");
+        hLambdaSpectraSyst->Fit(fitFcnLambda, "ERSN");
+        fitFcnLambda->SetLineColor(kRed);
+        fitFcnLambda->Draw("same");
+        DrawFitLegend(hLambdaSpectraStat, "#Lambda (qqs)", fitFcnLambda);
+
+        cLambdaSpectra->cd(2);
+        TH1F *hRatioLambda = (TH1F *)hLambdaSpectraStat->Clone("hRatioLambda");
+        hRatioLambda->GetXaxis()->SetRangeUser(0, 11);
+        for (int i = 1; i <= hLambdaSpectraStat->GetNbinsX(); ++i)
+        {
+            double binContent = hLambdaSpectraStat->GetBinContent(i);
+            double binError = hLambdaSpectraSyst->GetBinError(i);
+            double xValue = hLambdaSpectraStat->GetBinCenter(i);
+            double fitValue = fitFcnLambda->Eval(xValue);
+            hRatioLambda->SetBinContent(i, binContent / fitValue);
+            hRatioLambda->SetBinError(i, binError / fitValue);
+        }
+        setStyleBottomPanel(hRatioLambda, pad2Size, 0.0, 2.15);
+        hRatioLambda->Draw("pe");
+
+        TLine *lineLambda = new TLine(0, 1, 11, 1);
+        lineLambda->SetLineColor(kBlack);
+        lineLambda->SetLineStyle(2);
+        lineLambda->Draw("same");
+        cLambdaSpectra->SaveAs("LambdaSpectraEVC_Fit.png");
+
+        TCanvas *cXiSpectra = new TCanvas("cXiSpectra", "Xi Spectra", 720, 720);
+        SetCanvasStyle(cXiSpectra, 0.16, 0.06, 0.06, 0.13);
+        canvas_style(cXiSpectra, pad1Size, pad2Size);
+        cXiSpectra->cd(1);
+        gPad->SetLogy();
+        TH1F *hXiFrame = new TH1F("hXiFrame", "Xi Spectra", 100, 0, 8);
+        setStyleTopPanel(hXiFrame, hXiSpectraStat, hXiSpectraSyst, pad1Size, 2e-6, 9e-2);
+        hXiFrame->Draw();
+        hXiSpectraStat->Draw("pe same");
+        hXiSpectraSyst->Draw("e2 same");
+
+        TF1 *fitFcnXi = new TF1("fitFcnXi", ResonanceShapeGeneralized, 0, 7.0, 9);
+        fitFcnXi->FixParameter(0, fitFcn->GetParameter(0));
+        fitFcnXi->FixParameter(1, fitFcn->GetParameter(1));
+        fitFcnXi->FixParameter(2, fitFcnProton->GetParameter(0));
+        fitFcnXi->FixParameter(3, fitFcnProton->GetParameter(1));
+
+        fitFcnXi->FixParameter(4, 2.0); // Two strange quarks
+        fitFcnXi->FixParameter(5, 1.0); // One light quark
+        fitFcnXi->SetParameter(6, 1.0); // Normalization
+        hXiSpectraSyst->Fit(fitFcnXi, "Q0ERN");
+        hXiSpectraSyst->Fit(fitFcnXi, "ERSN");
+        fitFcnXi->SetLineColor(kRed);
+        fitFcnXi->Draw("same");
+        DrawFitLegend(hXiSpectraStat, "#Xi (qss)", fitFcnXi);
+
+        cXiSpectra->cd(2);
+        TH1F *hRatioXi = (TH1F *)hXiSpectraStat->Clone("hRatioXi");
+        hRatioXi->GetXaxis()->SetRangeUser(0, 8);
+        for (int i = 1; i <= hXiSpectraStat->GetNbinsX(); ++i)
+        {
+            double binContent = hXiSpectraStat->GetBinContent(i);
+            double binError = hXiSpectraSyst->GetBinError(i);
+            double xValue = hXiSpectraStat->GetBinCenter(i);
+            double fitValue = fitFcnXi->Eval(xValue);
+            hRatioXi->SetBinContent(i, binContent / fitValue);
+            hRatioXi->SetBinError(i, binError / fitValue);
+        }
+        setStyleBottomPanel(hRatioXi, pad2Size, 0.0, 2.15);
+        hRatioXi->Draw("pe");
+
+        TLine *lineXi = new TLine(0, 1, 8, 1);
+        lineXi->SetLineColor(kBlack);
+        lineXi->SetLineStyle(2);
+        lineXi->Draw("same");
+        cXiSpectra->SaveAs("XiSpectraEVC_Fit.png");
+
+        TCanvas *cOmegaSpectra = new TCanvas("cOmegaSpectra", "Omega Spectra", 720, 720);
+        SetCanvasStyle(cOmegaSpectra, 0.16, 0.06, 0.06, 0.13);
+        canvas_style(cOmegaSpectra, pad1Size, pad2Size);
+        cOmegaSpectra->cd(1);
+        gPad->SetLogy();
+        TH1D *hFrameOmega = new TH1D("hFrameOmega", "hFrameOmega", 100, 0, 10);
+        setStyleTopPanel(hFrameOmega, hOmegaSpectraStat, hOmegaSpectraSyst, pad1Size, 7e-7, 8e-3);
+        hFrameOmega->GetXaxis()->SetRangeUser(0, 6);
+        hFrameOmega->Draw();
+        hOmegaSpectraStat->Draw("pe same");
+        hOmegaSpectraSyst->Draw("e2 same");
+
+        TF1 *fitFcnOmega = new TF1("fitFcnOmega", ResonanceShapeFromMeson, 0.0, 6.0, 5);
+        double parametersOmega[] = {fitFcn->GetParameter(0), fitFcn->GetParameter(1), 0.892, 1.0, 3};
+        fitFcnOmega->FixParameter(0, parametersOmega[0]);
+        fitFcnOmega->FixParameter(1, parametersOmega[1]);
+        fitFcnOmega->FixParameter(2, parametersOmega[2]);
+        fitFcnOmega->SetParameter(3, 1.0); // Normalization factor
+        fitFcnOmega->FixParameter(4, parametersOmega[4]);
+        fitFcnOmega->SetNpx(5000);
+        hOmegaSpectraSyst->Fit(fitFcnOmega, "Q0ERN");
+        hOmegaSpectraSyst->Fit(fitFcnOmega, "ERSN");
+        fitFcnOmega->SetLineColor(kRed);
+        fitFcnOmega->Draw("same");
+        DrawFitLegend(hOmegaSpectraStat, "#Omega (sss)", fitFcnOmega);
+
+        cOmegaSpectra->cd(2);
+        TH1F *hRatioOmega = (TH1F *)hOmegaSpectraStat->Clone("hRatioOmega");
+        for (int i = 1; i <= hOmegaSpectraStat->GetNbinsX(); ++i)
+        {
+            double binContent = hOmegaSpectraStat->GetBinContent(i);
+            double binError = hOmegaSpectraSyst->GetBinError(i);
+            double xValue = hOmegaSpectraStat->GetBinCenter(i);
+            double fitValue = fitFcnOmega->Eval(xValue);
+            hRatioOmega->SetBinContent(i, binContent / fitValue);
+            hRatioOmega->SetBinError(i, binError / fitValue);
+        }
+        TH1D *hFrameRatioOmega = new TH1D("hFrameRatioOmega", "hFrameRatioOmega", 100, 0, 10);
+        setStyleBottomPanel(hFrameRatioOmega, pad2Size, 0, 2.15);
+        hFrameRatioOmega->GetXaxis()->SetRangeUser(0, 6);
+        hFrameRatioOmega->Draw();
+        hRatioOmega->Draw("pe same");
+
+        TLine *lineOmega = new TLine(0, 1, 6.0, 1);
+        lineOmega->SetLineColor(kBlack);
+        lineOmega->SetLineStyle(2);
+        lineOmega->Draw("same");
+        cOmegaSpectra->SaveAs("OmegaSpectraEVC_Fit.png");
+
+        TFile *fXiStarSigmaRun2 = OpenFile(pathHEPdat + "/pp13TeV_XiStar_Sigma.root");
+        TH1F *hSigma = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385plus pT spectrum in VII+VIII V0M mult class/Hist1D_y1");
+        TH1F *hSigmaStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385plus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e1");
+        TH1F *hSigmaSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385plus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e2");
+        TH1F *SigmaMinus = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385minus pT spectrum in VII+VIII V0M mult class/Hist1D_y1");
+        TH1F *SigmaMinusStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385minus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e1");
+        TH1F *SigmaMinusSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385minus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e2");
+        hSigma->Add(SigmaMinus);
+        hSigmaStat->Add(SigmaMinusStat);
+        hSigmaSyst->Add(SigmaMinusSyst);
+        SetSpectrumErrors(hSigma, hSigmaStat, hSigmaSyst);
+
+        TH1F *hSigmaRatioToMB = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385p pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1");
+        TH1F *hSigmaRatioToMBStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385p pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e1");
+        TH1F *hSigmaRatioToMBSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385p pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e2");
+        TH1F *SigmaMinusRatioToMB = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385n pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1");
+        TH1F *SigmaMinusRatioToMBStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385n pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e1");
+        TH1F *SigmaMinusRatioToMBSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385n pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e2");
+        hSigmaRatioToMB->Add(SigmaMinusRatioToMB);
+        hSigmaRatioToMBStat->Add(SigmaMinusRatioToMBStat);
+        hSigmaRatioToMBSyst->Add(SigmaMinusRatioToMBSyst);
+        SetSpectrumErrors(hSigmaRatioToMB, hSigmaRatioToMBStat, hSigmaRatioToMBSyst);
+
+        hSigmaStat->Divide(hSigmaRatioToMBStat);
+        hSigmaSyst->Divide(hSigmaRatioToMBSyst);
+
+        TH1F *hXiStar = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum in VII+VIII V0M mult class/Hist1D_y1");
+        TH1F *hXiStarStat = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e1");
+        TH1F *hXiStarSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e2");
+        SetSpectrumErrors(hXiStar, hXiStarStat, hXiStarSyst);
+
+        TH1F *hXiStarRatioToMB = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1");
+        TH1F *hXiStarRatioToMBStat = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e1");
+        TH1F *hXiStarRatioToMBSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e2");
+        SetSpectrumErrors(hXiStarRatioToMB, hXiStarRatioToMBStat, hXiStarRatioToMBSyst);
+
+        hXiStarStat->Divide(hXiStarRatioToMBStat);
+        hXiStarSyst->Divide(hXiStarRatioToMBSyst);
+
+        TCanvas *cSigmaSpectra = new TCanvas("cSigmaSpectra", "Sigma Spectra", 720, 720);
+        SetCanvasStyle(cSigmaSpectra, 0.16, 0.06, 0.06, 0.13);
+        canvas_style(cSigmaSpectra, pad1Size, pad2Size);
+        cSigmaSpectra->cd(1);
+        gPad->SetLogy();
+        TH1F *hSigmaFrame = new TH1F("hSigmaFrame", "Sigma Spectra", 100, 0, 10);
+        setStyleTopPanel(hSigmaFrame, hSigmaStat, hSigmaSyst, pad1Size, 3e-7, 8e-1);
+        hSigmaFrame->GetXaxis()->SetRangeUser(0, 8);
+        hSigmaFrame->Draw();
+        hSigmaFrame->Draw("pe same");
+        hSigmaSyst->Draw("e2 same");
+
+        TF1 *fitFcnSigma = new TF1("fitFcnSigma", ResonanceShapeGeneralized, 0.0, 10.0, 7);
+        fitFcnSigma->FixParameter(0, fitFcn->GetParameter(0));
+        fitFcnSigma->FixParameter(1, fitFcn->GetParameter(1));
+        fitFcnSigma->FixParameter(2, fitFcnProton->GetParameter(0));
+        fitFcnSigma->FixParameter(3, fitFcnProton->GetParameter(1));
+        fitFcnSigma->FixParameter(4, 1.0); // One strange quark
+        fitFcnSigma->FixParameter(5, 2.0); // two light quarks
+        fitFcnSigma->SetParameter(6, 1.0); // Normalization
+        hSigmaSyst->Fit(fitFcnSigma, "Q0ERN");
+        hSigmaSyst->Fit(fitFcnSigma, "ERSN");
+        fitFcnSigma->SetLineColor(kRed);
+        fitFcnSigma->Draw("SAME");
+        DrawFitLegend(hSigmaStat, "#Sigma (1385) (qqs)", fitFcnSigma);
+
+        cSigmaSpectra->cd(2);
+        TH1F *hRatioSigma = (TH1F *)hSigmaStat->Clone("hRatioSigma");
+        for (int i = 1; i <= hSigmaStat->GetNbinsX(); ++i)
+        {
+            double binContent = hSigmaStat->GetBinContent(i);
+            double binError = hSigmaSyst->GetBinError(i);
+            double xValue = hSigmaStat->GetBinCenter(i);
+            double fitValue = fitFcnSigma->Eval(xValue);
+            hRatioSigma->SetBinContent(i, binContent / fitValue);
+            hRatioSigma->SetBinError(i, binError / fitValue);
+        }
+        TH1F *hFrameRatioSigma = new TH1F("hFrameRatioSigma", "hFrameRatioSigma", 100, 0, 10);
+        setStyleBottomPanel(hFrameRatioSigma, pad2Size, 0, 2.15);
+        hFrameRatioSigma->GetXaxis()->SetRangeUser(0, 8);
+        hFrameRatioSigma->Draw();
+        hRatioSigma->Draw("pe same");
+
+        TLine *lineSigma = new TLine(0, 1, 8, 1);
+        lineSigma->SetLineColor(kBlack);
+        lineSigma->SetLineStyle(2);
+        lineSigma->Draw("same");
+        cSigmaSpectra->SaveAs("SigmaSpectraEVC_Fit.png");
+
+        TCanvas *cXiStarSpectra = new TCanvas("cXiStarSpectra", "XiStar Spectra", 720, 720);
+        SetCanvasStyle(cXiStarSpectra, 0.16, 0.06, 0.06, 0.13);
+        canvas_style(cXiStarSpectra, pad1Size, pad2Size);
+        cXiStarSpectra->cd(1);
+        gPad->SetLogy();
+        TH1F *hXiStarFrame = new TH1F("hXiStarFrame", "XiStar Spectra", 100, 0, 10);
+        setStyleTopPanel(hXiStarFrame, hXiStarStat, hXiStarSyst, pad1Size, 3e-7, 8e-1);
+        hXiStarFrame->GetXaxis()->SetRangeUser(0, 10);
+        hXiStarFrame->Draw();
+        hXiStarStat->Draw("pe same");
+        hXiStarSyst->Draw("e2 same");
+
+        TF1 *fitFcnXiStar = new TF1("fitFcnXiStar", ResonanceShapeGeneralized, 0.0, 9.0, 7);
+        fitFcnXiStar->FixParameter(0, fitFcn->GetParameter(0));
+        fitFcnXiStar->FixParameter(1, fitFcn->GetParameter(1));
+        fitFcnXiStar->FixParameter(2, fitFcnProton->GetParameter(0));
+        fitFcnXiStar->FixParameter(3, fitFcnProton->GetParameter(1));
+        fitFcnXiStar->FixParameter(4, 2.0); // Two strange quarks
+        fitFcnXiStar->FixParameter(5, 1.0); // One light quark
+        fitFcnXiStar->SetParameter(6, 1.0); // Normalization
+        hXiStarSyst->Fit(fitFcnXiStar, "Q0ERN");
+        hXiStarSyst->Fit(fitFcnXiStar, "ERSN");
+        fitFcnXiStar->SetLineColor(kRed);
+        fitFcnXiStar->Draw("SAME");
+        DrawFitLegend(hXiStarStat, "#Xi^{*}(1530)^{0} (qss)", fitFcnXiStar);
+
+        cXiStarSpectra->cd(2);
+        TH1F *hRatioXiStar = (TH1F *)hXiStarStat->Clone("hRatioXiStar");
+        for (int i = 1; i <= hXiStarStat->GetNbinsX(); ++i)
+        {
+            double binContent = hXiStarStat->GetBinContent(i);
+            double binError = hXiStarSyst->GetBinError(i);
+            double xValue = hXiStarStat->GetBinCenter(i);
+            double fitValue = fitFcnXiStar->Eval(xValue);
+            hRatioXiStar->SetBinContent(i, binContent / fitValue);
+            hRatioXiStar->SetBinError(i, binError / fitValue);
+        }
+        TH1F *hFrameRatioXiStar = new TH1F("hFrameRatioXiStar", "hFrameRatioXiStar", 100, 0, 10);
+        setStyleBottomPanel(hFrameRatioXiStar, pad2Size, 0, 2.15);
+        hFrameRatioXiStar->GetXaxis()->SetRangeUser(0, 8);
+        hFrameRatioXiStar->Draw();
+        hRatioXiStar->Draw("pe same");
+
+        TLine *lineXiStar = new TLine(0, 1, 8, 1);
+        lineXiStar->SetLineColor(kBlack);
+        lineXiStar->SetLineStyle(2);
+        lineXiStar->Draw("same");
+        cXiStarSpectra->SaveAs("XiStarSpectraEVC_Fit.png");
     }
-    setStyleBottomPanel(hRatioKstar, pad2Size, 0.0, 2.15);
-    hRatioKstar->Draw("pe");
-
-    TLine *lineKstar = new TLine(0, 1, 15, 1);
-    lineKstar->SetLineColor(kBlack);
-    lineKstar->SetLineStyle(2);
-    lineKstar->Draw("same");
-    cKstarSpectra->SaveAs("KstarSpectraEVC_Fit.png");
-
-    TCanvas *cLambdaSpectra = new TCanvas("cLambdaSpectra", "Lambda Spectra", 720, 720);
-    SetCanvasStyle(cLambdaSpectra, 0.16, 0.06, 0.06, 0.13);
-    canvas_style(cLambdaSpectra, pad1Size, pad2Size);
-    cLambdaSpectra->cd(1);
-    gPad->SetLogy();
-    TH1F *hLambdaFrame = new TH1F("hLambdaFrame", "Lambda Spectra", 100, 0, 11);
-    setStyleTopPanel(hLambdaFrame, hLambdaSpectraStat, hLambdaSpectraSyst, pad1Size, 2e-6, 8e-1);
-    hLambdaFrame->Draw();
-    hLambdaSpectraStat->Draw("pe same");
-    hLambdaSpectraSyst->Draw("e2 same");
-
-    TF1 *fitFcnLambda = new TF1("fitFcnLambda", ResonanceShapeGeneralized, 0, 10.0, 7);
-    fitFcnLambda->FixParameter(0, fitFcn->GetParameter(0));
-    fitFcnLambda->FixParameter(1, fitFcn->GetParameter(1));
-    fitFcnLambda->FixParameter(2, fitFcnProton->GetParameter(0));
-    fitFcnLambda->FixParameter(3, fitFcnProton->GetParameter(1));
-
-    fitFcnLambda->FixParameter(4, 1.0); // One strange quark
-    fitFcnLambda->FixParameter(5, 2.0); // two light quarks
-    fitFcnLambda->SetParameter(6, 1.0); // Normalization
-    hLambdaSpectraSyst->Fit(fitFcnLambda, "Q0ERN");
-    hLambdaSpectraSyst->Fit(fitFcnLambda, "ERSN");
-    fitFcnLambda->SetLineColor(kRed);
-    fitFcnLambda->Draw("same");
-    DrawFitLegend(hLambdaSpectraStat, "#Lambda (qqs)", fitFcnLambda);
-
-    cLambdaSpectra->cd(2);
-    TH1F *hRatioLambda = (TH1F *)hLambdaSpectraStat->Clone("hRatioLambda");
-    hRatioLambda->GetXaxis()->SetRangeUser(0, 11);
-    for (int i = 1; i <= hLambdaSpectraStat->GetNbinsX(); ++i)
-    {
-        double binContent = hLambdaSpectraStat->GetBinContent(i);
-        double binError = hLambdaSpectraSyst->GetBinError(i);
-        double xValue = hLambdaSpectraStat->GetBinCenter(i);
-        double fitValue = fitFcnLambda->Eval(xValue);
-        hRatioLambda->SetBinContent(i, binContent / fitValue);
-        hRatioLambda->SetBinError(i, binError / fitValue);
-    }
-    setStyleBottomPanel(hRatioLambda, pad2Size, 0.0, 2.15);
-    hRatioLambda->Draw("pe");
-
-    TLine *lineLambda = new TLine(0, 1, 11, 1);
-    lineLambda->SetLineColor(kBlack);
-    lineLambda->SetLineStyle(2);
-    lineLambda->Draw("same");
-    cLambdaSpectra->SaveAs("LambdaSpectraEVC_Fit.png");
-
-    TCanvas *cXiSpectra = new TCanvas("cXiSpectra", "Xi Spectra", 720, 720);
-    SetCanvasStyle(cXiSpectra, 0.16, 0.06, 0.06, 0.13);
-    canvas_style(cXiSpectra, pad1Size, pad2Size);
-    cXiSpectra->cd(1);
-    gPad->SetLogy();
-    TH1F *hXiFrame = new TH1F("hXiFrame", "Xi Spectra", 100, 0, 8);
-    setStyleTopPanel(hXiFrame, hXiSpectraStat, hXiSpectraSyst, pad1Size, 2e-6, 9e-2);
-    hXiFrame->Draw();
-    hXiSpectraStat->Draw("pe same");
-    hXiSpectraSyst->Draw("e2 same");
-
-    TF1 *fitFcnXi = new TF1("fitFcnXi", ResonanceShapeGeneralized, 0, 7.0, 9);
-    fitFcnXi->FixParameter(0, fitFcn->GetParameter(0));
-    fitFcnXi->FixParameter(1, fitFcn->GetParameter(1));
-    fitFcnXi->FixParameter(2, fitFcnProton->GetParameter(0));
-    fitFcnXi->FixParameter(3, fitFcnProton->GetParameter(1));
-
-    fitFcnXi->FixParameter(4, 2.0); // Two strange quarks
-    fitFcnXi->FixParameter(5, 1.0); // One light quark
-    fitFcnXi->SetParameter(6, 1.0); // Normalization
-    hXiSpectraSyst->Fit(fitFcnXi, "Q0ERN");
-    hXiSpectraSyst->Fit(fitFcnXi, "ERSN");
-    fitFcnXi->SetLineColor(kRed);
-    fitFcnXi->Draw("same");
-    DrawFitLegend(hXiSpectraStat, "#Xi (qss)", fitFcnXi);
-
-    cXiSpectra->cd(2);
-    TH1F *hRatioXi = (TH1F *)hXiSpectraStat->Clone("hRatioXi");
-    hRatioXi->GetXaxis()->SetRangeUser(0, 8);
-    for (int i = 1; i <= hXiSpectraStat->GetNbinsX(); ++i)
-    {
-        double binContent = hXiSpectraStat->GetBinContent(i);
-        double binError = hXiSpectraSyst->GetBinError(i);
-        double xValue = hXiSpectraStat->GetBinCenter(i);
-        double fitValue = fitFcnXi->Eval(xValue);
-        hRatioXi->SetBinContent(i, binContent / fitValue);
-        hRatioXi->SetBinError(i, binError / fitValue);
-    }
-    setStyleBottomPanel(hRatioXi, pad2Size, 0.0, 2.15);
-    hRatioXi->Draw("pe");
-
-    TLine *lineXi = new TLine(0, 1, 8, 1);
-    lineXi->SetLineColor(kBlack);
-    lineXi->SetLineStyle(2);
-    lineXi->Draw("same");
-    cXiSpectra->SaveAs("XiSpectraEVC_Fit.png");
-
-    TCanvas *cOmegaSpectra = new TCanvas("cOmegaSpectra", "Omega Spectra", 720, 720);
-    SetCanvasStyle(cOmegaSpectra, 0.16, 0.06, 0.06, 0.13);
-    canvas_style(cOmegaSpectra, pad1Size, pad2Size);
-    cOmegaSpectra->cd(1);
-    gPad->SetLogy();
-    TH1D *hFrameOmega = new TH1D("hFrameOmega", "hFrameOmega", 100, 0, 10);
-    setStyleTopPanel(hFrameOmega, hOmegaSpectraStat, hOmegaSpectraSyst, pad1Size, 7e-7, 8e-3);
-    hFrameOmega->GetXaxis()->SetRangeUser(0, 6);
-    hFrameOmega->Draw();
-    hOmegaSpectraStat->Draw("pe same");
-    hOmegaSpectraSyst->Draw("e2 same");
-
-    TF1 *fitFcnOmega = new TF1("fitFcnOmega", ResonanceShapeFromMeson, 0.0, 6.0, 5);
-    double parametersOmega[] = {fitFcn->GetParameter(0), fitFcn->GetParameter(1), 0.892, 1.0, 3};
-    fitFcnOmega->FixParameter(0, parametersOmega[0]);
-    fitFcnOmega->FixParameter(1, parametersOmega[1]);
-    fitFcnOmega->FixParameter(2, parametersOmega[2]);
-    fitFcnOmega->SetParameter(3, 1.0); // Normalization factor
-    fitFcnOmega->FixParameter(4, parametersOmega[4]);
-    fitFcnOmega->SetNpx(5000);
-    hOmegaSpectraSyst->Fit(fitFcnOmega, "Q0ERN");
-    hOmegaSpectraSyst->Fit(fitFcnOmega, "ERSN");
-    fitFcnOmega->SetLineColor(kRed);
-    fitFcnOmega->Draw("same");
-    DrawFitLegend(hOmegaSpectraStat, "#Omega (sss)", fitFcnOmega);
-
-    cOmegaSpectra->cd(2);
-    TH1F *hRatioOmega = (TH1F *)hOmegaSpectraStat->Clone("hRatioOmega");
-    for (int i = 1; i <= hOmegaSpectraStat->GetNbinsX(); ++i)
-    {
-        double binContent = hOmegaSpectraStat->GetBinContent(i);
-        double binError = hOmegaSpectraSyst->GetBinError(i);
-        double xValue = hOmegaSpectraStat->GetBinCenter(i);
-        double fitValue = fitFcnOmega->Eval(xValue);
-        hRatioOmega->SetBinContent(i, binContent / fitValue);
-        hRatioOmega->SetBinError(i, binError / fitValue);
-    }
-    TH1D *hFrameRatioOmega = new TH1D("hFrameRatioOmega", "hFrameRatioOmega", 100, 0, 10);
-    setStyleBottomPanel(hFrameRatioOmega, pad2Size, 0, 2.15);
-    hFrameRatioOmega->GetXaxis()->SetRangeUser(0, 6);
-    hFrameRatioOmega->Draw();
-    hRatioOmega->Draw("pe same");
-
-    TLine *lineOmega = new TLine(0, 1, 6.0, 1);
-    lineOmega->SetLineColor(kBlack);
-    lineOmega->SetLineStyle(2);
-    lineOmega->Draw("same");
-    cOmegaSpectra->SaveAs("OmegaSpectraEVC_Fit.png");
-
-    TFile *fXiStarSigmaRun2 = OpenFile(pathHEPdat + "/pp13TeV_XiStar_Sigma.root");
-    TH1F *hSigma = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385plus pT spectrum in VII+VIII V0M mult class/Hist1D_y1");
-    TH1F *hSigmaStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385plus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e1");
-    TH1F *hSigmaSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385plus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e2");
-    TH1F *SigmaMinus = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385minus pT spectrum in VII+VIII V0M mult class/Hist1D_y1");
-    TH1F *SigmaMinusStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385minus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e1");
-    TH1F *SigmaMinusSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385minus pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e2");
-    hSigma->Add(SigmaMinus);
-    hSigmaStat->Add(SigmaMinusStat);
-    hSigmaSyst->Add(SigmaMinusSyst);
-    SetSpectrumErrors(hSigma, hSigmaStat, hSigmaSyst);
-
-    TH1F *hSigmaRatioToMB = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385p pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1");
-    TH1F *hSigmaRatioToMBStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385p pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e1");
-    TH1F *hSigmaRatioToMBSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385p pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e2");
-    TH1F *SigmaMinusRatioToMB = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385n pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1");
-    TH1F *SigmaMinusRatioToMBStat = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385n pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e1");
-    TH1F *SigmaMinusRatioToMBSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "sigma1385n pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e2");
-    hSigmaRatioToMB->Add(SigmaMinusRatioToMB);
-    hSigmaRatioToMBStat->Add(SigmaMinusRatioToMBStat);
-    hSigmaRatioToMBSyst->Add(SigmaMinusRatioToMBSyst);
-    SetSpectrumErrors(hSigmaRatioToMB, hSigmaRatioToMBStat, hSigmaRatioToMBSyst);
-
-    hSigmaStat->Divide(hSigmaRatioToMBStat);
-    hSigmaSyst->Divide(hSigmaRatioToMBSyst);
-
-    TH1F *hXiStar = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum in VII+VIII V0M mult class/Hist1D_y1");
-    TH1F *hXiStarStat = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e1");
-    TH1F *hXiStarSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum in VII+VIII V0M mult class/Hist1D_y1_e2");
-    SetSpectrumErrors(hXiStar, hXiStarStat, hXiStarSyst);
-
-    TH1F *hXiStarRatioToMB = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1");
-    TH1F *hXiStarRatioToMBStat = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e1");
-    TH1F *hXiStarRatioToMBSyst = GetHisto<TH1F>(fXiStarSigmaRun2, "xi1530zero pT spectrum ratio to MB in VII+VIII V0M mult class/Hist1D_y1_e2");
-    SetSpectrumErrors(hXiStarRatioToMB, hXiStarRatioToMBStat, hXiStarRatioToMBSyst);
-
-    hXiStarStat->Divide(hXiStarRatioToMBStat);
-    hXiStarSyst->Divide(hXiStarRatioToMBSyst);
-
-    TCanvas *cSigmaSpectra = new TCanvas("cSigmaSpectra", "Sigma Spectra", 720, 720);
-    SetCanvasStyle(cSigmaSpectra, 0.16, 0.06, 0.06, 0.13);
-    canvas_style(cSigmaSpectra, pad1Size, pad2Size);
-    cSigmaSpectra->cd(1);
-    gPad->SetLogy();
-    TH1F *hSigmaFrame = new TH1F("hSigmaFrame", "Sigma Spectra", 100, 0, 10);
-    setStyleTopPanel(hSigmaFrame, hSigmaStat, hSigmaSyst, pad1Size, 3e-7, 8e-1);
-    hSigmaFrame->GetXaxis()->SetRangeUser(0, 8);
-    hSigmaFrame->Draw();
-    hSigmaFrame->Draw("pe same");
-    hSigmaSyst->Draw("e2 same");
-
-    TF1 *fitFcnSigma = new TF1("fitFcnSigma", ResonanceShapeGeneralized, 0.0, 10.0, 7);
-    fitFcnSigma->FixParameter(0, fitFcn->GetParameter(0));
-    fitFcnSigma->FixParameter(1, fitFcn->GetParameter(1));
-    fitFcnSigma->FixParameter(2, fitFcnProton->GetParameter(0));
-    fitFcnSigma->FixParameter(3, fitFcnProton->GetParameter(1));
-    fitFcnSigma->FixParameter(4, 1.0); // One strange quark
-    fitFcnSigma->FixParameter(5, 2.0); // two light quarks
-    fitFcnSigma->SetParameter(6, 1.0); // Normalization
-    hSigmaSyst->Fit(fitFcnSigma, "Q0ERN");
-    hSigmaSyst->Fit(fitFcnSigma, "ERSN");
-    fitFcnSigma->SetLineColor(kRed);
-    fitFcnSigma->Draw("SAME");
-    DrawFitLegend(hSigmaStat, "#Sigma (1385) (qqs)", fitFcnSigma);
-
-    cSigmaSpectra->cd(2);
-    TH1F *hRatioSigma = (TH1F *)hSigmaStat->Clone("hRatioSigma");
-    for (int i = 1; i <= hSigmaStat->GetNbinsX(); ++i)
-    {
-        double binContent = hSigmaStat->GetBinContent(i);
-        double binError = hSigmaSyst->GetBinError(i);
-        double xValue = hSigmaStat->GetBinCenter(i);
-        double fitValue = fitFcnSigma->Eval(xValue);
-        hRatioSigma->SetBinContent(i, binContent / fitValue);
-        hRatioSigma->SetBinError(i, binError / fitValue);
-    }
-    TH1F *hFrameRatioSigma = new TH1F("hFrameRatioSigma", "hFrameRatioSigma", 100, 0, 10);
-    setStyleBottomPanel(hFrameRatioSigma, pad2Size, 0, 2.15);
-    hFrameRatioSigma->GetXaxis()->SetRangeUser(0, 8);
-    hFrameRatioSigma->Draw();
-    hRatioSigma->Draw("pe same");
-
-    TLine *lineSigma = new TLine(0, 1, 8, 1);
-    lineSigma->SetLineColor(kBlack);
-    lineSigma->SetLineStyle(2);
-    lineSigma->Draw("same");
-    cSigmaSpectra->SaveAs("SigmaSpectraEVC_Fit.png");
-
-    TCanvas *cXiStarSpectra = new TCanvas("cXiStarSpectra", "XiStar Spectra", 720, 720);
-    SetCanvasStyle(cXiStarSpectra, 0.16, 0.06, 0.06, 0.13);
-    canvas_style(cXiStarSpectra, pad1Size, pad2Size);
-    cXiStarSpectra->cd(1);
-    gPad->SetLogy();
-    TH1F *hXiStarFrame = new TH1F("hXiStarFrame", "XiStar Spectra", 100, 0, 10);
-    setStyleTopPanel(hXiStarFrame, hXiStarStat, hXiStarSyst, pad1Size, 3e-7, 8e-1);
-    hXiStarFrame->GetXaxis()->SetRangeUser(0, 10);
-    hXiStarFrame->Draw();
-    hXiStarStat->Draw("pe same");
-    hXiStarSyst->Draw("e2 same");
-
-    TF1 *fitFcnXiStar = new TF1("fitFcnXiStar", ResonanceShapeGeneralized, 0.0, 9.0, 7);
-    fitFcnXiStar->FixParameter(0, fitFcn->GetParameter(0));
-    fitFcnXiStar->FixParameter(1, fitFcn->GetParameter(1));
-    fitFcnXiStar->FixParameter(2, fitFcnProton->GetParameter(0));
-    fitFcnXiStar->FixParameter(3, fitFcnProton->GetParameter(1));
-    fitFcnXiStar->FixParameter(4, 2.0); // Two strange quarks
-    fitFcnXiStar->FixParameter(5, 1.0); // One light quark
-    fitFcnXiStar->SetParameter(6, 1.0); // Normalization
-    hXiStarSyst->Fit(fitFcnXiStar, "Q0ERN");
-    hXiStarSyst->Fit(fitFcnXiStar, "ERSN");
-    fitFcnXiStar->SetLineColor(kRed);
-    fitFcnXiStar->Draw("SAME");
-    DrawFitLegend(hXiStarStat, "#Xi^{*}(1530)^{0} (qss)", fitFcnXiStar);
-
-    cXiStarSpectra->cd(2);
-    TH1F *hRatioXiStar = (TH1F *)hXiStarStat->Clone("hRatioXiStar");
-    for (int i = 1; i <= hXiStarStat->GetNbinsX(); ++i)
-    {
-        double binContent = hXiStarStat->GetBinContent(i);
-        double binError = hXiStarSyst->GetBinError(i);
-        double xValue = hXiStarStat->GetBinCenter(i);
-        double fitValue = fitFcnXiStar->Eval(xValue);
-        hRatioXiStar->SetBinContent(i, binContent / fitValue);
-        hRatioXiStar->SetBinError(i, binError / fitValue);
-    }
-    TH1F *hFrameRatioXiStar = new TH1F("hFrameRatioXiStar", "hFrameRatioXiStar", 100, 0, 10);
-    setStyleBottomPanel(hFrameRatioXiStar, pad2Size, 0, 2.15);
-    hFrameRatioXiStar->GetXaxis()->SetRangeUser(0, 8);
-    hFrameRatioXiStar->Draw();
-    hRatioXiStar->Draw("pe same");
-
-    TLine *lineXiStar = new TLine(0, 1, 8, 1);
-    lineXiStar->SetLineColor(kBlack);
-    lineXiStar->SetLineStyle(2);
-    lineXiStar->Draw("same");
-    cXiStarSpectra->SaveAs("XiStarSpectraEVC_Fit.png");
 }
 
 //==============End of the main code==================

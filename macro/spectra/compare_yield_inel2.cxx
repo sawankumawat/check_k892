@@ -20,7 +20,7 @@ void compare_yield_inel2()
     gStyle->SetOptFit(0);
     bool isSameBins = false;
 
-    double f_norm_run3 = 0.677; //(52.8 / 77.904)
+    double f_norm_run3 = 0.688; //(53.6 / 77.904)
 
     string path1 = "../../output/kstar/LHC22o_pass7/788987/kstarqa/hInvMass/ROTATED";
     string pathSys = "/home/sawan/Storage/check_k892/output/kstar/LHC22o_pass7/756343/kstarqa/hInvMass/SystematicsPlots";

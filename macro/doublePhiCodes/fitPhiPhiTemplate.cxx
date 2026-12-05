@@ -53,8 +53,8 @@ void fitPhiPhiTemplate()
     // TString suffix = "Voigt";
     // TString suffix = "pol2";
 
-    double fitLow = 2.41;
-    double fitHigh = 2.95;
+    double fitLow = 2.40; // For PAG presentation 2.41 was taken
+    double fitHigh = 2.90; // For PAG presentation 2.95 was taken
 
     // Open template input ROOT file
     TFile *fInput = OpenFile(inFilePath.Data());
@@ -66,8 +66,8 @@ void fitPhiPhiTemplate()
     TH1D *h_N_SB = GetHisto<TH1D>(fInput, "h_N_SB");
 
     // Exclusion region bounds for the signal window
-    double excLow = 2.650;
-    double excHigh = 2.730;
+    double excLow = 2.640; // For PAG presentation 2.65 was taken
+    double excHigh = 2.730; // For PAG presentation 2.73 was taken
 
     // =========================================================================
     // STEP 1: Fit Sideband Regions with Chebyshev-3 Polynomials
@@ -513,19 +513,19 @@ void fitPhiPhiTemplate()
     std::cout << "======================================================================\n"
               << std::endl;
 
-    outFile << "\n========== YIELDS & RATIOS IN [" << ratioLow << " - " << ratioHigh << " GeV] ==========" << std::endl;
-    outFile << "pT Cut                             : " << ptCut << " GeV/c" << std::endl;
-    outFile << "Signal Yield                       : " << signalYield << std::endl;
-    outFile << "Total Background (SS + non-SS)     : " << totalBkgYield << std::endl;
-    outFile << "Uncorrelated Background (non-SS)   : " << uncorrelatedYield << std::endl;
-    outFile << "Correlated Background (SS)         : " << correlatedYield << std::endl;
-    outFile << "----------------------------------------------------------------------" << std::endl;
-    outFile << "Signal / Total Background          : " << ratio_Sig_TotalBkg << std::endl;
-    outFile << "Signal / Uncorrelated Background   : " << ratio_Sig_UncorrelatedBkg << std::endl;
-    outFile << "Signal / Correlated Background     : " << ratio_Sig_CorrelatedBkg << std::endl;
-    outFile << "======================================================================\n"
-            << std::endl;
-    outFile.close();
+    // outFile << "\n========== YIELDS & RATIOS IN [" << ratioLow << " - " << ratioHigh << " GeV] ==========" << std::endl;
+    // outFile << "pT Cut                             : " << ptCut << " GeV/c" << std::endl;
+    // outFile << "Signal Yield                       : " << signalYield << std::endl;
+    // outFile << "Total Background (SS + non-SS)     : " << totalBkgYield << std::endl;
+    // outFile << "Uncorrelated Background (non-SS)   : " << uncorrelatedYield << std::endl;
+    // outFile << "Correlated Background (SS)         : " << correlatedYield << std::endl;
+    // outFile << "----------------------------------------------------------------------" << std::endl;
+    // outFile << "Signal / Total Background          : " << ratio_Sig_TotalBkg << std::endl;
+    // outFile << "Signal / Uncorrelated Background   : " << ratio_Sig_UncorrelatedBkg << std::endl;
+    // outFile << "Signal / Correlated Background     : " << ratio_Sig_CorrelatedBkg << std::endl;
+    // outFile << "======================================================================\n"
+    //         << std::endl;
+    // outFile.close();
 
     // // 2. Continuous Integrals of Fit Functions for Total Bkg, SS Bkg, and non-SS Bkg
     // double binWidthData = h_Data->GetBinWidth(1);

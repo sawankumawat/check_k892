@@ -69,7 +69,7 @@ void doublePhiOpti8()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_latest.root");
     // TFile *fInput = OpenFile(Form("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/All/AnalysisResults_LHC%s.root", suffix.c_str())); // For period wise checks
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_morepTbins.root"); //Default file
-    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_extendedMassRange.root"); // Extended mass range to 3.2 GeV/c^2
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/AnalysisResults26_extendedMassRange.root"); // Extended mass range to 3.2 GeV/c^2
 
     ////======2025 data==========
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti8/LHC25/AnalysisResultsLHC25.root");
@@ -83,10 +83,10 @@ void doublePhiOpti8()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti9/LHC25/AnalysisResults25_extendedMassRange.root"); // opti9, shifted
 
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults26_opti10_allKa.root");
-    TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults25aiam_opti10_allKa.root");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults25aiam_opti10_allKa.root");
 
-    // THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiRefitted");
-    THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiShifted");
+    THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiRefitted");
+    // THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiShifted");
     // THnSparseF *hRot = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassPhiPhiRotational");
 
     TH1D *hPt = hUnlike->Projection(1, "E");
@@ -109,8 +109,8 @@ void doublePhiOpti8()
 
     hUnlike->GetAxis(1)->SetRange(lowpT, highpT);
     hUnlike->GetAxis(2)->SetRange(lowDeltaM, highDeltaM);
-    hUnlike->GetAxis(3)->SetRange(lowChi2, highChi2);
-    hUnlike->GetAxis(4)->SetRange(lowFitProb, highFitProb);
+    // hUnlike->GetAxis(3)->SetRange(lowChi2, highChi2);
+    // hUnlike->GetAxis(4)->SetRange(lowFitProb, highFitProb);
 
     // hRot->GetAxis(1)->SetRange(lowpT, highpT);
 

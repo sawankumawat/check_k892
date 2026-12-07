@@ -84,7 +84,7 @@ void doublePhiOpti5()
     int highPhi2Mass = hUnlike->GetAxis(5)->FindBin(1.04 - 0.0001);
 
     int lowDeltaM = hUnlike->GetAxis(6)->FindBin(0.0 + 0.00001);
-    int highDeltaM = hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
+    int highDeltaM = hUnlike->GetAxis(6)->FindBin(0.008 - 0.00001);
 
     int lownKaonTOF = hUnlike->GetAxis(7)->FindBin(0.0 + 0.0001);
     int highnKaonTOF = hUnlike->GetAxis(7)->FindBin(4.0 - 0.0001);
@@ -142,6 +142,7 @@ void doublePhiOpti5()
 
     TCanvas *cInitialFit = new TCanvas("cInitialFit", "Initial Fit", 720, 720);
     SetCanvasStyle(cInitialFit, 0.15, 0.03, 0.05, 0.15);
+    hInvMass->GetXaxis()->SetRangeUser(2.42, 2.9);
     hInvMass->Draw("pe");
 
     // //print the statistical uncertainty in each mass bin
@@ -369,7 +370,7 @@ void doublePhiOpti5()
     // latex->DrawLatex(0.30, 0.88, "LHC26_pass1_skimmed");
     latex->DrawLatex(0.30, 0.88, "LHC23_pass4_thin");
     latex->DrawLatex(0.30, 0.83, "#it{p}_{T}^{#phi#phi} > 9 GeV/#it{c}");
-    latex->DrawLatex(0.30, 0.78, "#Delta#it{M}_{#phi} < 0.005");
+    latex->DrawLatex(0.30, 0.78, "#Delta#it{M}_{#phi} < 0.008");
 
     // cInvMass->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/LHC26ThinDataset/InvMass26Skimmed.png");
 }

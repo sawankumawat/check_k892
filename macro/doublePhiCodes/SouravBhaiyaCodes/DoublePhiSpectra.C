@@ -84,6 +84,8 @@
 
 using namespace RooFit;
 
+int rebinFactor = 8;
+
 namespace
 {
 
@@ -772,7 +774,7 @@ namespace
     const char *label;
     int lo, hi, width, model;
   }; // masses in MeV
-  const Choice choices[] = {{"Chebyshev-3", 2420, 2900, 8, 1}, {"Exp(pol3)", 2420, 2900, 8, 0}, {"Exp(pol4)", 2420, 2900, 8, 4}, {"Pol3", 2420, 2900, 8, 3}, {"6 MeV bins", 2420, 2900, 6, 1}, {"12 MeV bins", 2420, 2900, 12, 1}};
+  const Choice choices[] = {{"Chebyshev-3", 2420, 2900, rebinFactor, 1}, {"Exp(pol3)", 2420, 2900, rebinFactor, 0}, {"Exp(pol4)", 2420, 2900, rebinFactor, 4}, {"Pol3", 2420, 2900, rebinFactor, 3}, {"6 MeV bins", 2420, 2900, 6, 1}, {"12 MeV bins", 2420, 2900, 12, 1}};
 
   void label(double x, double y, const char *s, double size = .042)
   {
@@ -1037,7 +1039,7 @@ namespace
   // yields to counts in the full plane, including overlap with selected entries.
   struct Selected
   {
-    double ss = 0, other = 0, varSS = 0, varOther = 0;
+    double ss = 0, other = 0, varSS = 0, varOther = 0, covSSOther = 0;
   };
   Selected selectedYields(const TH2D &full, const TH2D &cut, const Fit2DResult &r)
   {
@@ -1093,6 +1095,7 @@ namespace
       double rest = (cell.count - cell.selected) * change * change;
       result.varSS += rest + cell.selected * std::pow(cell.weight + change, 2);
       result.varOther += rest + cell.selected * std::pow(1 - cell.weight - change, 2);
+      result.covSSOther += -rest + cell.selected * (cell.weight + change) * (1 - cell.weight - change);
     }
     return result;
   }
@@ -1240,7 +1243,7 @@ std::vector<double> massEdges(int lo, int hi, int width)
   e.push_back(.001 * hi);
   return e;
 }
-void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_MorePhiBins.root", const char *output = "paper5", double ptMax = 200.)
+void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper2", double ptMax = 200.)
 {
   const auto start = std::chrono::steady_clock::now();
 
@@ -1279,9 +1282,12 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
   RooMsgService::instance().setGlobalKillBelow(RooFit::ERROR);
   TFile out(dir + "/results.root", "CREATE");
   require(!out.IsZombie(), "cannot create results.root");
-  auto edges = massEdges(2420, 2900, 8);
+  auto edges = massEdges(2420, 2900, rebinFactor);
   int nb = edges.size() - 1;
   TH1D native("native", "", 480, 2.42, 2.90), ss("twoPhi", "", nb, edges.data()), other("background", "", nb, edges.data());
+  TH1D hSigPur("sig_x_purity", "", nb, edges.data());
+  std::ofstream spCsv(dir + "/sig_x_purity.csv");
+  spCsv << "lo,hi,S,B,significance,purity,sig_x_purity,sig_x_purity_err\n";
   TH2D all("all", "", 39, 1., 1.039, 39, 1., 1.039);
   std::vector<std::unique_ptr<TH2D>> planes;
   for (int i = 0; i < nb; ++i)
@@ -1357,11 +1363,35 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     ss.SetBinError(i + 1, std::sqrt(y.varSS));
     other.SetBinContent(i + 1, y.other);
     other.SetBinError(i + 1, std::sqrt(y.varOther));
+
+    const double S = y.ss;
+    const double B = y.other; // SB + BS + BB inside DeltaR < 0.005
+    const double tot = S + B;
+    if (tot > 0.0 && S > 0.0)
+    {
+      const double sig = S / std::sqrt(tot);
+      const double pur = S / tot;
+      const double spVal = sig * pur; // S^2 / (S + B)^(3/2)
+
+      // Error propagation: dF/dS = S(S + 4B) / (2*(S+B)^(5/2)), dF/dB = -3*S^2 / (2*(S+B)^(5/2))
+      const double denom = 2.0 * std::pow(tot, 2.5);
+      const double dFdS = S * (S + 4.0 * B) / denom;
+      const double dFdB = -3.0 * S * S / denom;
+      const double varSP = dFdS * dFdS * y.varSS + dFdB * dFdB * y.varOther + 2.0 * dFdS * dFdB * y.covSSOther;
+
+      hSigPur.SetBinContent(i + 1, spVal);
+      hSigPur.SetBinError(i + 1, std::sqrt(std::max(0.0, varSP)));
+      spCsv << ss.GetBinLowEdge(i + 1) << ',' << ss.GetBinLowEdge(i + 2) << ','
+            << S << ',' << B << ',' << sig << ',' << pur << ','
+            << spVal << ',' << std::sqrt(std::max(0.0, varSP)) << '\n';
+    }
+
     comp << ss.GetBinLowEdge(i + 1) << ',' << ss.GetBinLowEdge(i + 2) << ',' << r.nSS << ',' << r.nSSErr << ',' << r.nSB << ',' << r.nBS << ',' << r.nBB << ',' << y.ss << ',' << std::sqrt(y.varSS) << ',' << y.other << ',' << std::sqrt(y.varOther) << '\n';
   }
   native.Write();
   ss.Write();
   other.Write();
+  hSigPur.Write();
   planes[peak]->Write("example2D");
 
   TGaxis::SetMaxDigits(3);
@@ -1463,7 +1493,7 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
   {
     for (int i = 1; i <= nb; ++i)
     {
-      double scale = .008 / h->GetBinWidth(i);
+      double scale = rebinFactor / (h->GetBinWidth(i) * 1000.0); // Convert to candidates per 8 MeV/c^2
       h->SetBinContent(i, h->GetBinContent(i) * scale);
       h->SetBinError(i, h->GetBinError(i) * scale);
     }
@@ -1496,7 +1526,7 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     c3.cd(col);
     h->GetXaxis()->SetRangeUser(2.420, 2.900);
     h->GetXaxis()->SetNdivisions(505);
-    h->SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Fitted pairs / (8 MeV/#it{c}^{2})");
+    h->SetTitle(Form(";#it{M}_{4K} (GeV/#it{c}^{2});Fitted pairs / (%d MeV/#it{c}^{2})", rebinFactor));
     h->SetMarkerStyle(20);
     h->SetMarkerSize(.75);
     h->SetMaximum(1.35 * h->GetMaximum());
@@ -1625,7 +1655,7 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       fit.frame->GetXaxis()->CenterTitle(true);
       fit.frame->GetXaxis()->SetNdivisions(505);
 
-      fit.frame->GetYaxis()->SetTitle("Candidates / (8 MeV/#it{c}^{2})");
+      fit.frame->GetYaxis()->SetTitle(Form("Candidates / (%d MeV/#it{c}^{2})", (rebinFactor)));
       fit.frame->GetYaxis()->SetLabelSize(labelSz2);
       fit.frame->GetYaxis()->SetTitleSize(titleSz2);
       fit.frame->GetYaxis()->SetTitleOffset(1.10);
@@ -1726,6 +1756,132 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     label(0.17, 0.935, Form("Nominal Chebyshev-3, #Gamma = %.1f MeV/#it{c}^{2}", 1000 * fixedWidth), labelSz2);
 
   save(c2, out, dir, "Fig2_spectrum_local");
+  // Figure 4: Significance x Purity vs DeltaR cut and vs M_4K
+  TCanvas c4("sig_purity", "", 1150, 520);
+  c4.Divide(2, 1, 0.001, 0.001);
+
+  // Panel 1: Significance x Purity as a function of circular selection radius DeltaR
+  c4.cd(1);
+  gPad->SetMargin(0.16, 0.04, 0.15, 0.08);
+  auto gSigPurDR = new TGraph();
+  if (common.ok)
+  {
+    const double m0 = 1.019461;
+    const int nGrid = 200;
+    const double mMin = 1.0, mMax = 1.039;
+    const double dm = (mMax - mMin) / nGrid;
+    const double dA = dm * dm;
+
+    const int nRadii = 38;
+    for (int ir = 1; ir <= nRadii; ++ir)
+    {
+      const double rCut = 0.0005 * ir; // 0.5 MeV to 19.0 MeV
+      double intSS = 0.0, intBkg = 0.0;
+      for (int ix = 0; ix < nGrid; ++ix)
+      {
+        const double m1 = mMin + (ix + 0.5) * dm;
+        const double s1 = BWPdf(m1, mMin, mMax, common.mean, common.gamma);
+        const double b1 = ChebPdf(m1, mMin, mMax, common.c1m1, common.c2m1, common.c3m1, common.chebOrder);
+        for (int iy = 0; iy < nGrid; ++iy)
+        {
+          const double m2 = mMin + (iy + 0.5) * dm;
+          if (std::hypot(m1 - m0, m2 - m0) >= rCut)
+            continue;
+          const double s2 = BWPdf(m2, mMin, mMax, common.mean, common.gamma);
+          const double b2 = ChebPdf(m2, mMin, mMax, common.c1m2, common.c2m2, common.c3m2, common.chebOrder);
+
+          intSS += common.nSS * s1 * s2 * dA;
+          intBkg += (common.nSB * s1 * b2 + common.nBS * b1 * s2 + common.nBB * b1 * b2) * dA;
+        }
+      }
+      if (intSS + intBkg > 0.0)
+      {
+        const double spDR = (intSS * intSS) / std::pow(intSS + intBkg, 1.5);
+        gSigPurDR->SetPoint(gSigPurDR->GetN(), rCut * 1000.0, spDR); // radius in MeV/c^2
+      }
+    }
+  }
+
+  if (gSigPurDR->GetN() > 0)
+  {
+    double yMaxDR = 0.0;
+    double xMaxDR = 0.0;
+    for (int k = 0; k < gSigPurDR->GetN(); ++k)
+    {
+      if (gSigPurDR->GetPointY(k) > yMaxDR)
+      {
+        yMaxDR = gSigPurDR->GetPointY(k);
+        xMaxDR = gSigPurDR->GetPointX(k);
+      }
+    }
+
+    auto fDR = gPad->DrawFrame(0.0, 0.0, 19.5, 1.25 * yMaxDR);
+    fDR->SetTitle(";#Delta#it{R} cut radius (MeV/#it{c}^{2});Significance #times Purity");
+    fDR->GetXaxis()->SetLabelSize(labelSz2);
+    fDR->GetXaxis()->SetTitleSize(titleSz2);
+    fDR->GetXaxis()->SetTitleOffset(1.10);
+    fDR->GetXaxis()->CenterTitle(true);
+    fDR->GetXaxis()->SetNdivisions(505);
+
+    fDR->GetYaxis()->SetLabelSize(labelSz2);
+    fDR->GetYaxis()->SetTitleSize(titleSz2);
+    fDR->GetYaxis()->SetTitleOffset(1.25);
+    fDR->GetYaxis()->CenterTitle(true);
+    fDR->GetYaxis()->SetNdivisions(505);
+
+    gSigPurDR->SetLineColor(kBlue + 2);
+    gSigPurDR->SetLineWidth(2);
+    gSigPurDR->Draw("L SAME");
+
+    auto cutLine = new TLine(xMaxDR, 0.0, xMaxDR, 1.12 * yMaxDR);
+    cutLine->SetLineColor(kRed + 1);
+    cutLine->SetLineStyle(2);
+    cutLine->SetLineWidth(2);
+    cutLine->Draw("SAME");
+
+    label(0.20, 0.83, "#bf{ALICE}", 0.058);
+    label(0.20, 0.75, ptLabel, 0.045);
+
+    auto legDR = legend(0.42, 0.22, 0.92, 0.36);
+    legDR->SetTextSize(0.042);
+    legDR->AddEntry(gSigPurDR, "#frac{S}{#sqrt{S+B}} #times #frac{S}{S+B}", "l");
+    legDR->AddEntry(cutLine, Form("Max at #Delta#it{R} = %.1f MeV/#it{c}^{2}", xMaxDR), "l");
+    legDR->Draw();
+
+    out.cd();
+    gSigPurDR->Write("sigPurVsDeltaR");
+  }
+
+  // Panel 2: Significance x Purity vs M_4K for selected pairs (DeltaR < 0.005 GeV/c^2)
+  c4.cd(2);
+  gPad->SetMargin(0.16, 0.04, 0.15, 0.08);
+  hSigPur.GetXaxis()->SetRangeUser(2.420, 2.900);
+  hSigPur.GetXaxis()->SetTitle("#it{M}_{4K} (GeV/#it{c}^{2})");
+  hSigPur.GetXaxis()->SetLabelSize(labelSz2);
+  hSigPur.GetXaxis()->SetTitleSize(titleSz2);
+  hSigPur.GetXaxis()->SetTitleOffset(1.10);
+  hSigPur.GetXaxis()->CenterTitle(true);
+  hSigPur.GetXaxis()->SetNdivisions(505);
+
+  hSigPur.GetYaxis()->SetTitle(Form("Significance #times Purity / (%d MeV/#it{c}^{2})", rebinFactor));
+  hSigPur.GetYaxis()->SetLabelSize(labelSz2);
+  hSigPur.GetYaxis()->SetTitleSize(titleSz2);
+  hSigPur.GetYaxis()->SetTitleOffset(1.25);
+  hSigPur.GetYaxis()->CenterTitle(true);
+  hSigPur.GetYaxis()->SetNdivisions(505);
+
+  hSigPur.SetMarkerStyle(20);
+  hSigPur.SetMarkerSize(0.85);
+  hSigPur.SetMarkerColor(kBlack);
+  hSigPur.SetLineColor(kBlack);
+  hSigPur.SetMinimum(0.0);
+  hSigPur.SetMaximum(1.30 * hSigPur.GetMaximum());
+  hSigPur.Draw("E1");
+
+  label(0.20, 0.83, "#Delta#it{R} < 0.005 GeV/#it{c}^{2}", 0.046);
+  label(0.20, 0.75, "S = #phi_{1}#phi_{2}, B = #phi_{1}B_{2} + B_{1}#phi_{2} + B_{1}B_{2}", 0.040);
+
+  save(c4, out, dir, "Fig4_sig_x_purity");
   out.Close();
 
   const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();

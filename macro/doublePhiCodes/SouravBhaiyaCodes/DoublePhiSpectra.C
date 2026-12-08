@@ -1480,20 +1480,27 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
 
   save(c1, out, dir, "Fig1_daughter_masses");
 
-  TCanvas c3("composition", "", 1000, 1000);
-  c3.SetCanvasSize(1000, 1000);
-  c3.Divide(2, 2, .001, .001);
+  TGaxis::SetMaxDigits(3);
+
+  TCanvas c3("composition", "", 1050, 950);
+  c3.SetCanvasSize(1050, 950);
+  c3.Divide(2, 2, 0.001, 0.001);
+
+  const double labelSz3 = 0.052;
+  const double titleSz3 = 0.058;
+
   for (int panel = 1; panel <= 4; ++panel)
   {
     c3.cd(panel);
-    gPad->SetMargin(.17, .06, .15, .08);
+    gPad->SetMargin(0.18, 0.04, 0.15, 0.07);
   }
+
   int col = 0;
   for (auto h : {&ss, &other})
   {
     for (int i = 1; i <= nb; ++i)
     {
-      double scale = rebinFactor / (h->GetBinWidth(i) * 1000.0); // Convert to candidates per 8 MeV/c^2
+      double scale = rebinFactor / (h->GetBinWidth(i) * 1000.0); // Convert to candidates per rebinFactor MeV/c^2
       h->SetBinContent(i, h->GetBinContent(i) * scale);
       h->SetBinError(i, h->GetBinError(i) * scale);
     }
@@ -1502,9 +1509,10 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
                      { return v; }))
     {
       c3.cd(col);
-      label(.2, .6, "Component fit unavailable");
+      label(0.22, 0.55, "Component fit unavailable", labelSz3);
       continue;
     }
+
     auto side = new TGraphErrors;
     for (int i = 1; i <= nb; ++i)
     {
@@ -1517,20 +1525,38 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       side->SetPoint(k, x, h->GetBinContent(i));
       side->SetPointError(k, 0, h->GetBinError(i));
     }
+
     auto f = new TF1(Form("side_%d", col), [](double *x, double *p)
-                     {double t=(x[0]-2.66)/.24;return p[0]+p[1]*t+p[2]*(2*t*t-1)+p[3]*(4*t*t*t-3*t); }, 2.42, 2.90, 4);
+                     {
+                       double t = (x[0] - 2.66) / 0.24;
+                       return p[0] + p[1] * t + p[2] * (2 * t * t - 1) + p[3] * (4 * t * t * t - 3 * t); }, 2.42, 2.90, 4);
     TFitResultPtr fit(-1);
     if (side->GetN() > 4)
       fit = side->Fit(f, "ERMBSQN");
     f->SetNpx(5000);
+
+    // Top panels: Component spectra
     c3.cd(col);
     h->GetXaxis()->SetRangeUser(2.420, 2.900);
     h->GetXaxis()->SetNdivisions(505);
+    h->GetXaxis()->SetLabelSize(labelSz3);
+    h->GetXaxis()->SetTitleSize(titleSz3);
+    h->GetXaxis()->SetTitleOffset(1.10);
+    h->GetXaxis()->CenterTitle(true);
+
+    h->GetYaxis()->SetNdivisions(505);
+    h->GetYaxis()->SetLabelSize(labelSz3);
+    h->GetYaxis()->SetTitleSize(titleSz3);
+    h->GetYaxis()->SetTitleOffset(1.30);
+    h->GetYaxis()->CenterTitle(true);
+
     h->SetTitle(Form(";#it{M}_{4K} (GeV/#it{c}^{2});Fitted pairs / (%d MeV/#it{c}^{2})", rebinFactor));
     h->SetMarkerStyle(20);
-    h->SetMarkerSize(.75);
-    h->SetMaximum(1.35 * h->GetMaximum());
+    h->SetMarkerSize(0.85);
+    h->SetMinimum(0.0);
+    h->SetMaximum(1.42 * h->GetMaximum());
     h->Draw("E1");
+
     if (fit.Get())
       std::cout << "Sideband status " << int(fit) << " valid " << fit->IsValid() << " covariance " << fit->CovMatrixStatus() << std::endl;
     if (!fit.Get() || !fit->IsValid() || fit->CovMatrixStatus() != 3)
@@ -1538,7 +1564,9 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       failures << "sideband," << col << std::endl;
       continue;
     }
+
     f->SetLineColor(kBlue + 2);
+    f->SetLineWidth(2);
     f->SetRange(2.42, 2.63);
     f->DrawCopy("same");
     f->SetRange(2.75, 2.90);
@@ -1548,19 +1576,23 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     auto extrap = f->DrawCopy("same");
     f->SetLineStyle(1);
     f->SetRange(2.42, 2.90);
+
     if (col == 1)
     {
-      label(.18, .83, "#bf{ALICE}", .055);
-      label(.18, .75, ptLabel, .04);
+      label(0.21, 0.83, "#bf{ALICE}", 0.058);
+      label(0.21, 0.75, ptLabel, 0.045);
     }
-    auto l = legend(.37, .63, .84, .76);
-    l->SetTextSize(.032);
-    l->SetMargin(.17);
+
+    auto l = legend(col == 1 ? 0.45 : 0.22, 0.65, col == 1 ? 0.93 : 0.78, 0.87);
+    l->SetTextSize(0.042);
+    l->SetMargin(0.18);
     l->AddEntry(h, col == 1 ? "True #phi#phi" : "#phi B + BB", "pe");
     l->AddEntry(f, "Continuum: Chebyshev-3", "l");
     l->AddEntry(extrap, "Interpolation", "l");
     h->Draw("E1 SAME");
     l->Draw();
+
+    // Bottom panels: Continuum-subtracted residuals
     c3.cd(col + 2);
     auto residual = (TH1D *)h->Clone(Form("residual_%d", col));
     auto band = new TGraphErrors;
@@ -1572,7 +1604,7 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
         residual->SetBinError(i, 0);
         continue;
       }
-      double x = h->GetBinCenter(i), t = (x - 2.66) / .24;
+      double x = h->GetBinCenter(i), t = (x - 2.66) / 0.24;
       double var = 0;
       const double basis[] = {1, t, 2 * t * t - 1, 4 * t * t * t - 3 * t};
       for (int j = 0; j < 4; ++j)
@@ -1581,14 +1613,38 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       residual->SetBinContent(i, h->GetBinContent(i) - f->Eval(x));
       int pt = band->GetN();
       band->SetPoint(pt, x, 0);
-      band->SetPointError(pt, h->GetBinWidth(i) / 2, std::sqrt(std::max(0., var)));
+      band->SetPointError(pt, h->GetBinWidth(i) / 2, std::sqrt(std::max(0.0, var)));
     }
+
     residual->SetMaximum(-1111);
+    residual->GetXaxis()->SetRangeUser(2.420, 2.900);
+    residual->GetXaxis()->SetNdivisions(505);
+    residual->GetXaxis()->SetLabelSize(labelSz3);
+    residual->GetXaxis()->SetTitleSize(titleSz3);
+    residual->GetXaxis()->SetTitleOffset(1.10);
+    residual->GetXaxis()->CenterTitle(true);
+
+    residual->GetYaxis()->SetNdivisions(505);
+    residual->GetYaxis()->SetLabelSize(labelSz3);
+    residual->GetYaxis()->SetTitleSize(titleSz3);
+    residual->GetYaxis()->SetTitleOffset(1.30);
+    residual->GetYaxis()->CenterTitle(true);
+
+    residual->SetMarkerStyle(20);
+    residual->SetMarkerSize(0.85);
     residual->SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Pairs minus continuum");
     residual->Draw("E1");
+
     band->SetFillColor(kAzure - 9);
     band->Draw("2 SAME");
+
+    auto zeroLine = new TLine(2.420, 0.0, 2.900, 0.0);
+    zeroLine->SetLineColor(kGray + 2);
+    zeroLine->SetLineStyle(2);
+    zeroLine->Draw("SAME");
+
     residual->Draw("E1 SAME");
+
     out.cd();
     residual->Write();
     band->Write(Form("interpolationBand%d", col));

@@ -1,6 +1,6 @@
 
 #include <iostream>
-#include "src/style.h"
+#include "../src/style.h"
 // #include "src/fitfunc.h"
 // #include "src/initializations.h"
 
@@ -10,7 +10,7 @@ void doublePhi_PIDplots()
     TString subWagon = "";
 
     TString filepath = "../../data/doublePhi/";
-    TFile *file = new TFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults.root");
+    TFile *file = new TFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     if (file->IsZombie())
     {
         cerr << "File not found " << endl;

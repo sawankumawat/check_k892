@@ -11,14 +11,14 @@
 #include "TLine.h"
 #include "TLatex.h"
 #include "TStyle.h"
-#include "src/style.h"
+#include "../src/style.h"
 
 void doublePhi_PIDplots2()
 {
     gStyle->SetOptStat(0);
     TString subWagon = "";
 
-    TFile *file = new TFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults.root");
+    TFile *file = new TFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     if (file->IsZombie() || !file)
     {
         std::cerr << "File not found " << std::endl;

@@ -24,7 +24,7 @@ void fitPhiPhiTemplateVoigt()
     // TString suffix = "Voigt";
     // TString suffix = "pol2";
 
-    double fitLow = 2.41;
+    double fitLow = 2.42;
     double fitHigh = 2.95;
 
     // Open input ROOT file
@@ -177,7 +177,7 @@ void fitPhiPhiTemplateVoigt()
     leg3->AddEntry(h_N_nonSS, "Extracted N_{non-SS}", "p");
     leg3->Draw();
 
-    cTemplates->SaveAs(savepath + "/Bkg_Templates=" + suffix + ".png");
+    // cTemplates->SaveAs(savepath + "/Bkg_Templates=" + suffix + ".png");
 
     // =========================================================================
     // STEP 2: Combine Templates to Form Total Background Fit
@@ -312,7 +312,7 @@ void fitPhiPhiTemplateVoigt()
     leg2->SetFillStyle(0);
     leg2->Draw();
 
-    cBkgFit->SaveAs(savepath + "/Bkg_Fit=" + suffix + ".png");
+    // cBkgFit->SaveAs(savepath + "/Bkg_Fit=" + suffix + ".png");
 
     // Save fitted background models for Step 3 signal extraction
     TFile *fOut = new TFile(savepath + "/Step1_Step2_Background_Results.root", "RECREATE");
@@ -365,8 +365,8 @@ void fitPhiPhiTemplateVoigt()
     f_Signal->SetParameter(0, 1100.0);       // Yield initial guess
     f_Signal->SetParameter(1, 2.6905);       // M_X initial guess
     f_Signal->SetParLimits(1, 2.650, 2.730); // Mass peak search range
-    f_Signal->FixParameter(2, 0.012);        // Gaussian width
-    f_Signal->SetParameter(3, 0.012);         // Resonance width
+    f_Signal->FixParameter(2, 0.0127);        // Gaussian width
+    f_Signal->SetParameter(3, 0.015);         // Resonance width
     f_Signal->SetParLimits(3, 0.005, 0.05);  // Reasonance width
     f_Signal->SetLineColor(kMagenta + 2);
     f_Signal->SetLineWidth(2);
@@ -422,7 +422,7 @@ void fitPhiPhiTemplateVoigt()
     legSig2->AddEntry(f_Signal, "Voigtian Fit", "l");
     legSig2->Draw();
 
-    cSignal->SaveAs(savepath + "/TetraquarkPeakFit=" + suffix + ".png");
+    // cSignal->SaveAs(savepath + "/TetraquarkPeakFit=" + suffix + ".png");
 
     // Output values to terminal
     std::cout << "\n========== STEP 3 FIT RESULTS ==========" << std::endl;

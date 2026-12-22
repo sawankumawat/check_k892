@@ -1243,7 +1243,7 @@ std::vector<double> massEdges(int lo, int hi, int width)
   e.push_back(.001 * hi);
   return e;
 }
-void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper2", double ptMax = 200.)
+void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper6  ", double ptMax = 200.)
 {
   const auto start = std::chrono::steady_clock::now();
 
@@ -1482,29 +1482,57 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
 
   TGaxis::SetMaxDigits(3);
 
-  TCanvas c3("composition", "", 1050, 950);
-  c3.SetCanvasSize(1050, 950);
-  c3.Divide(2, 2, 0.001, 0.001);
+  TCanvas c3("composition", "", 1000, 950);
+  c3.SetCanvasSize(1000, 950);
+  c3.Divide(2, 2, 0.0, 0.0);
+
+  // Pad 1: Top-left (True phi-phi spectrum)
+  c3.cd(1);
+  gPad->SetLeftMargin(0.18);
+  gPad->SetRightMargin(0.005);
+  gPad->SetTopMargin(0.02);
+  gPad->SetBottomMargin(0.0);
+  gPad->SetTicks(1, 1);
+
+  // Pad 2: Top-right (phi B + BB spectrum)
+  c3.cd(2);
+  gPad->SetLeftMargin(0.005);
+  gPad->SetRightMargin(0.18);
+  gPad->SetTopMargin(0.02);
+  gPad->SetBottomMargin(0.0);
+  gPad->SetTicks(1, 1);
+
+  // Pad 3: Bottom-left (True phi-phi residual)
+  c3.cd(3);
+  gPad->SetLeftMargin(0.18);
+  gPad->SetRightMargin(0.005);
+  gPad->SetTopMargin(0.0);
+  gPad->SetBottomMargin(0.15);
+  gPad->SetTicks(1, 1);
+
+  // Pad 4: Bottom-right (phi B + BB residual)
+  c3.cd(4);
+  gPad->SetLeftMargin(0.005);
+  gPad->SetRightMargin(0.18);
+  gPad->SetTopMargin(0.0);
+  gPad->SetBottomMargin(0.15);
+  gPad->SetTicks(1, 1);
 
   const double labelSz3 = 0.052;
   const double titleSz3 = 0.058;
-
-  for (int panel = 1; panel <= 4; ++panel)
-  {
-    c3.cd(panel);
-    gPad->SetMargin(0.18, 0.04, 0.15, 0.07);
-  }
 
   int col = 0;
   for (auto h : {&ss, &other})
   {
     for (int i = 1; i <= nb; ++i)
     {
-      double scale = rebinFactor / (h->GetBinWidth(i) * 1000.0); // Convert to candidates per rebinFactor MeV/c^2
+      double scale = rebinFactor / (h->GetBinWidth(i) * 1000.0);
       h->SetBinContent(i, h->GetBinContent(i) * scale);
       h->SetBinError(i, h->GetBinError(i) * scale);
     }
     ++col;
+    const bool rightAxis = (col == 2);
+
     if (std::none_of(valid.begin(), valid.end(), [](bool v)
                      { return v; }))
     {
@@ -1535,27 +1563,45 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       fit = side->Fit(f, "ERMBSQN");
     f->SetNpx(5000);
 
-    // Top panels: Component spectra
+    // ====================================================
+    // TOP PANELS (Pad 1: left Y-axis, Pad 2: right Y-axis)
+    // ====================================================
     c3.cd(col);
-    h->GetXaxis()->SetRangeUser(2.420, 2.900);
+    h->GetXaxis()->SetRangeUser(2.420, 2.89);
     h->GetXaxis()->SetNdivisions(505);
-    h->GetXaxis()->SetLabelSize(labelSz3);
-    h->GetXaxis()->SetTitleSize(titleSz3);
-    h->GetXaxis()->SetTitleOffset(1.10);
-    h->GetXaxis()->CenterTitle(true);
+    h->GetXaxis()->SetLabelSize(0.0); // Shared X-axis with bottom panel
+    h->GetXaxis()->SetTitleSize(0.0);
 
     h->GetYaxis()->SetNdivisions(505);
     h->GetYaxis()->SetLabelSize(labelSz3);
     h->GetYaxis()->SetTitleSize(titleSz3);
-    h->GetYaxis()->SetTitleOffset(1.30);
+    h->GetYaxis()->SetTitleOffset(rightAxis ? 1.45 : 1.40);
     h->GetYaxis()->CenterTitle(true);
 
-    h->SetTitle(Form(";#it{M}_{4K} (GeV/#it{c}^{2});Fitted pairs / (%d MeV/#it{c}^{2})", rebinFactor));
-    h->SetMarkerStyle(20);
+    h->SetTitle(Form(";;Fitted pairs / (%d MeV/#it{c}^{2})", rebinFactor));
+    if (rightAxis)
+    {
+      h->SetMarkerStyle(25);
+      h->SetMarkerColor(kBlack);
+      h->SetLineColor(kBlack);
+    }
+    else
+    {
+      h->SetMarkerStyle(24);
+      h->SetMarkerColor(kBlue + 1);
+      h->SetLineColor(kBlue + 1);
+    }
+
     h->SetMarkerSize(0.85);
-    h->SetMinimum(0.0);
-    h->SetMaximum(1.42 * h->GetMaximum());
-    h->Draw("E1");
+    // h->SetMinimum(0.01); // Small positive offset prevents 0 label collision at seam
+    // h->SetMaximum(1.42 * h->GetMaximum());
+    h->SetMinimum(0.6e3); // Small positive offset prevents 0 label collision at seam
+    h->SetMaximum(3.8e3);
+
+    if (rightAxis)
+      h->Draw("E1 Y+");
+    else
+      h->Draw("E1");
 
     if (fit.Get())
       std::cout << "Sideband status " << int(fit) << " valid " << fit->IsValid() << " covariance " << fit->CovMatrixStatus() << std::endl;
@@ -1565,37 +1611,60 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       continue;
     }
 
-    f->SetLineColor(kBlue + 2);
-    f->SetLineWidth(2);
-    f->SetRange(2.42, 2.63);
-    f->DrawCopy("same");
-    f->SetRange(2.75, 2.90);
-    f->DrawCopy("same");
-    f->SetRange(2.63, 2.75);
-    f->SetLineStyle(3);
-    auto extrap = f->DrawCopy("same");
+    h->GetListOfFunctions()->Clear(); // Prevent h->Draw("SAME") from painting a full-range solid line over the dotted region
+
+    auto makeSegment = [&](double x1, double x2, int nPts, Style_t lStyle, Width_t lWidth)
+    {
+      auto gr = new TGraph(nPts);
+      for (int k = 0; k < nPts; ++k)
+      {
+        double x = x1 + (x2 - x1) * k / (nPts - 1);
+        gr->SetPoint(k, x, f->Eval(x));
+      }
+      gr->SetLineColor(kRed);
+      gr->SetLineStyle(lStyle);
+      gr->SetLineWidth(lWidth);
+      gr->Draw("L SAME");
+      return gr;
+    };
+
+    // Solid line in fitted sidebands [2.42, 2.63] and [2.75, 2.90]
+    auto gLeft = makeSegment(2.42, 2.63, 150, 1, 2);
+    auto gRight = makeSegment(2.75, 2.90, 120, 1, 2);
+
+    // Dotted line in excluded mass region [2.63, 2.75]
+    auto extrap = makeSegment(2.63, 2.75, 80, 3, 3); // Style 3 = dotted (or 2 = dashed), Width 3 makes dots clearly visible
+
+    // Reset f back to solid full-range for saving to results.root
+    // f->SetLineColor(lineCol);
     f->SetLineStyle(1);
     f->SetRange(2.42, 2.90);
 
     if (col == 1)
     {
-      label(0.21, 0.83, "#bf{ALICE}", 0.058);
-      label(0.21, 0.75, ptLabel, 0.045);
+      label(0.25, 0.86, "#bf{ALICE}", 0.058);
+      label(0.25, 0.78, ptLabel, 0.045);
+      label(0.25, 0.70, "#DeltaM < 5 MeV/#it{c}^{2}", 0.045);
     }
 
-    auto l = legend(col == 1 ? 0.45 : 0.22, 0.65, col == 1 ? 0.93 : 0.78, 0.87);
-    l->SetTextSize(0.042);
+    auto l = legend(col == 1 ? 0.58 : 0.08, rightAxis ? 0.64 : 0.80, col == 0.99 ? 0.96 : 0.74, 0.87);
+    l->SetTextSize(0.045);
     l->SetMargin(0.18);
     l->AddEntry(h, col == 1 ? "True #phi#phi" : "#phi B + BB", "pe");
-    l->AddEntry(f, "Continuum: Chebyshev-3", "l");
-    l->AddEntry(extrap, "Interpolation", "l");
-    h->Draw("E1 SAME");
+    if (rightAxis)
+    {
+      l->AddEntry(gLeft, "Continuum: Chebyshev-3", "l");
+      l->AddEntry(extrap, "Interpolation", "l");
+    }
     l->Draw();
 
-    // Bottom panels: Continuum-subtracted residuals
+    // =======================================================
+    // BOTTOM PANELS (Pad 3: left Y-axis, Pad 4: right Y-axis)
+    // =======================================================
     c3.cd(col + 2);
     auto residual = (TH1D *)h->Clone(Form("residual_%d", col));
     auto band = new TGraphErrors;
+    double resMax = 0.0;
     for (int i = 1; i <= nb; ++i)
     {
       if (!valid[i - 1])
@@ -1610,14 +1679,16 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       for (int j = 0; j < 4; ++j)
         for (int k = 0; k < 4; ++k)
           var += basis[j] * fit->CovMatrix(j, k) * basis[k];
-      residual->SetBinContent(i, h->GetBinContent(i) - f->Eval(x));
+      double rVal = h->GetBinContent(i) - f->Eval(x);
+      residual->SetBinContent(i, rVal);
+      resMax = std::max(resMax, std::abs(rVal) + h->GetBinError(i));
+
       int pt = band->GetN();
       band->SetPoint(pt, x, 0);
       band->SetPointError(pt, h->GetBinWidth(i) / 2, std::sqrt(std::max(0.0, var)));
     }
 
-    residual->SetMaximum(-1111);
-    residual->GetXaxis()->SetRangeUser(2.420, 2.900);
+    residual->GetXaxis()->SetRangeUser(2.420, 2.890);
     residual->GetXaxis()->SetNdivisions(505);
     residual->GetXaxis()->SetLabelSize(labelSz3);
     residual->GetXaxis()->SetTitleSize(titleSz3);
@@ -1627,23 +1698,44 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     residual->GetYaxis()->SetNdivisions(505);
     residual->GetYaxis()->SetLabelSize(labelSz3);
     residual->GetYaxis()->SetTitleSize(titleSz3);
-    residual->GetYaxis()->SetTitleOffset(1.30);
+    residual->GetYaxis()->SetTitleOffset(rightAxis ? 1.55 : 1.50);
     residual->GetYaxis()->CenterTitle(true);
+    // residual->SetMinimum(-1.25 * resMax);
+    // residual->SetMaximum(1.15 * resMax); // Leaves headroom below seam so top Y-label doesn't clip
+    residual->SetMinimum(-350);
+    residual->SetMaximum(350);
 
     residual->SetMarkerStyle(20);
     residual->SetMarkerSize(0.85);
     residual->SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Pairs minus continuum");
-    residual->Draw("E1");
+
+    if (rightAxis)
+    {
+      residual->SetMarkerStyle(25);
+      residual->SetMarkerColor(kBlack);
+      residual->SetLineColor(kBlack);
+    }
+    else
+    {
+      residual->SetMarkerStyle(24);
+      residual->SetMarkerColor(kBlue + 1);
+      residual->SetLineColor(kBlue + 1);
+    }
+
+    if (rightAxis)
+      residual->Draw("E1 Y+");
+    else
+      residual->Draw("E1");
 
     band->SetFillColor(kAzure - 9);
     band->Draw("2 SAME");
 
-    auto zeroLine = new TLine(2.420, 0.0, 2.900, 0.0);
+    auto zeroLine = new TLine(2.420, 0.0, 2.890, 0.0);
     zeroLine->SetLineColor(kGray + 2);
     zeroLine->SetLineStyle(2);
     zeroLine->Draw("SAME");
 
-    residual->Draw("E1 SAME");
+    residual->Draw(rightAxis ? "E1 Y+ SAME" : "E1 SAME");
 
     out.cd();
     residual->Write();
@@ -1813,8 +1905,10 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
 
   save(c2, out, dir, "Fig2_spectrum_local");
   // Figure 4: Significance x Purity vs DeltaR cut and vs M_4K
-  TCanvas c4("sig_purity", "", 1150, 520);
-  c4.Divide(2, 1, 0.001, 0.001);
+  // TCanvas c4("sig_purity", "", 1150, 520);
+  // c4.Divide(2, 1, 0.001, 0.001);
+
+  TCanvas c4("sig_purity", "", 720, 720);
 
   // Panel 1: Significance x Purity as a function of circular selection radius DeltaR
   c4.cd(1);
@@ -1887,55 +1981,59 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
 
     gSigPurDR->SetLineColor(kBlue + 2);
     gSigPurDR->SetLineWidth(2);
-    gSigPurDR->Draw("L SAME");
+    gSigPurDR->Draw("PL SAME");
 
-    auto cutLine = new TLine(xMaxDR, 0.0, xMaxDR, 1.12 * yMaxDR);
+    // auto cutLine = new TLine(xMaxDR, 0.0, xMaxDR, 1.12 * yMaxDR);
+    auto cutLine = new TLine(5.0, 0.0, 5.0, 1.12 * yMaxDR);
     cutLine->SetLineColor(kRed + 1);
     cutLine->SetLineStyle(2);
     cutLine->SetLineWidth(2);
-    cutLine->Draw("SAME");
+    // cutLine->Draw("SAME");
 
-    label(0.20, 0.83, "#bf{ALICE}", 0.058);
-    label(0.20, 0.75, ptLabel, 0.045);
+    // label(0.20, 0.83, "#bf{ALICE}", 0.058);
+    // label(0.20, 0.75, ptLabel, 0.045);
+    label(0.20, 0.87, ptLabel, 0.04);
 
     auto legDR = legend(0.42, 0.22, 0.92, 0.36);
-    legDR->SetTextSize(0.042);
+    legDR->SetTextSize(0.04);
     legDR->AddEntry(gSigPurDR, "#frac{S}{#sqrt{S+B}} #times #frac{S}{S+B}", "l");
-    legDR->AddEntry(cutLine, Form("Max at #Delta#it{R} = %.1f MeV/#it{c}^{2}", xMaxDR), "l");
+    // legDR->AddEntry(cutLine, Form("Max around #Delta#it{R} = %.1f MeV/#it{c}^{2}", xMaxDR), "l");
     legDR->Draw();
 
     out.cd();
     gSigPurDR->Write("sigPurVsDeltaR");
   }
 
-  // Panel 2: Significance x Purity vs M_4K for selected pairs (DeltaR < 0.005 GeV/c^2)
-  c4.cd(2);
-  gPad->SetMargin(0.16, 0.04, 0.15, 0.08);
-  hSigPur.GetXaxis()->SetRangeUser(2.420, 2.900);
-  hSigPur.GetXaxis()->SetTitle("#it{M}_{4K} (GeV/#it{c}^{2})");
-  hSigPur.GetXaxis()->SetLabelSize(labelSz2);
-  hSigPur.GetXaxis()->SetTitleSize(titleSz2);
-  hSigPur.GetXaxis()->SetTitleOffset(1.10);
-  hSigPur.GetXaxis()->CenterTitle(true);
-  hSigPur.GetXaxis()->SetNdivisions(505);
+  label(0.20, 0.79, "S = #phi_{1}#phi_{2}, B = #phi_{1}B_{2} + B_{1}#phi_{2} + B_{1}B_{2}", 0.04);
 
-  hSigPur.GetYaxis()->SetTitle(Form("Significance #times Purity / (%d MeV/#it{c}^{2})", rebinFactor));
-  hSigPur.GetYaxis()->SetLabelSize(labelSz2);
-  hSigPur.GetYaxis()->SetTitleSize(titleSz2);
-  hSigPur.GetYaxis()->SetTitleOffset(1.25);
-  hSigPur.GetYaxis()->CenterTitle(true);
-  hSigPur.GetYaxis()->SetNdivisions(505);
+  // // Panel 2: Significance x Purity vs M_4K for selected pairs (DeltaR < 0.005 GeV/c^2)
+  // c4.cd(2);
+  // gPad->SetMargin(0.16, 0.04, 0.15, 0.08);
+  // hSigPur.GetXaxis()->SetRangeUser(2.420, 2.900);
+  // hSigPur.GetXaxis()->SetTitle("#it{M}_{4K} (GeV/#it{c}^{2})");
+  // hSigPur.GetXaxis()->SetLabelSize(labelSz2);
+  // hSigPur.GetXaxis()->SetTitleSize(titleSz2);
+  // hSigPur.GetXaxis()->SetTitleOffset(1.10);
+  // hSigPur.GetXaxis()->CenterTitle(true);
+  // hSigPur.GetXaxis()->SetNdivisions(505);
 
-  hSigPur.SetMarkerStyle(20);
-  hSigPur.SetMarkerSize(0.85);
-  hSigPur.SetMarkerColor(kBlack);
-  hSigPur.SetLineColor(kBlack);
-  hSigPur.SetMinimum(0.0);
-  hSigPur.SetMaximum(1.30 * hSigPur.GetMaximum());
-  hSigPur.Draw("E1");
+  // hSigPur.GetYaxis()->SetTitle(Form("Significance #times Purity / (%d MeV/#it{c}^{2})", rebinFactor));
+  // hSigPur.GetYaxis()->SetLabelSize(labelSz2);
+  // hSigPur.GetYaxis()->SetTitleSize(titleSz2);
+  // hSigPur.GetYaxis()->SetTitleOffset(1.25);
+  // hSigPur.GetYaxis()->CenterTitle(true);
+  // hSigPur.GetYaxis()->SetNdivisions(505);
 
-  label(0.20, 0.83, "#Delta#it{R} < 0.005 GeV/#it{c}^{2}", 0.046);
-  label(0.20, 0.75, "S = #phi_{1}#phi_{2}, B = #phi_{1}B_{2} + B_{1}#phi_{2} + B_{1}B_{2}", 0.040);
+  // hSigPur.SetMarkerStyle(20);
+  // hSigPur.SetMarkerSize(0.85);
+  // hSigPur.SetMarkerColor(kBlack);
+  // hSigPur.SetLineColor(kBlack);
+  // hSigPur.SetMinimum(0.0);
+  // hSigPur.SetMaximum(1.30 * hSigPur.GetMaximum());
+  // hSigPur.Draw("E1");
+
+  // label(0.20, 0.83, "#Delta#it{R} < 0.005 GeV/#it{c}^{2}", 0.046);
+  // label(0.20, 0.75, "S = #phi_{1}#phi_{2}, B = #phi_{1}B_{2} + B_{1}#phi_{2} + B_{1}B_{2}", 0.040);
 
   save(c4, out, dir, "Fig4_sig_x_purity");
   out.Close();

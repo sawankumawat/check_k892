@@ -28,7 +28,7 @@ namespace
 {
 
     double gBWStudyBinWidth = 0.01;
-    double gBWStudyFitMin = 2.5;
+    double gBWStudyFitMin = 2.42;
     double gBWStudyFitMax = 2.9;
     int gBWStudyBackgroundModel = kChebyshev3;
 
@@ -653,47 +653,13 @@ namespace
         lat.SetNDC();
         lat.SetTextSize(0.035);
 
-        lat.DrawLatex(
-            0.18,
-            0.88,
-            Form(
-                "free fit: #Gamma_{X}=%.1f #pm %.1f MeV/#it{c}^{2}",
-                1000.0 * nominal.gamma,
-                1000.0 * nominal.gammaErr));
+        lat.DrawLatex(0.38, 0.86, Form("free fit: #Gamma_{X}=%.1f #pm %.1f MeV/#it{c}^{2}", 1000.0 * nominal.gamma, 1000.0 * nominal.gammaErr));
+        lat.DrawLatex(0.38, 0.81, Form("#chi^{2}/ndf = %.1f/%d", nominal.chi2, nominal.ndf));
+        lat.DrawLatex(0.38, 0.76, "#Delta#chi^{2}=1: approximate 68% interval");
+        lat.DrawLatex(0.38, 0.71, "#Delta#chi^{2}=3.84: approximate 95% interval");
 
-        lat.DrawLatex(
-            0.18,
-            0.83,
-            Form(
-                "#chi^{2}/ndf = %.1f/%d",
-                nominal.chi2,
-                nominal.ndf));
-
-        lat.DrawLatex(
-            0.18,
-            0.78,
-            "#Delta#chi^{2}=1: approximate 68% interval");
-
-        lat.DrawLatex(
-            0.18,
-            0.73,
-            "#Delta#chi^{2}=3.84: approximate 95% interval");
-
-        c->SaveAs(
-            Form(
-                "%s_directBWGammaProfile_%s.png",
-                outPrefix,
-                BackgroundTag(
-                    directBkgModel)
-                    .Data()));
-
-        c->SaveAs(
-            Form(
-                "%s_directBWGammaProfile_%s.pdf",
-                outPrefix,
-                BackgroundTag(
-                    directBkgModel)
-                    .Data()));
+        c->SaveAs(Form("%s_directBWGammaProfile_%s.png", outPrefix, BackgroundTag(directBkgModel).Data()));
+        c->SaveAs(Form("%s_directBWGammaProfile_%s.pdf", outPrefix, BackgroundTag(directBkgModel).Data()));
 
         delete line68;
         delete line95;
@@ -944,7 +910,7 @@ void DirectXRobustnessStudy_BW_expol3(
     double phiMassMax = 1.04,
     double rapidityMin = 0.0,
     double rapidityMax = 0.8,
-    double mPairMin = 2.5,
+    double mPairMin = 2.42,
     double mPairMax = 2.9,
     double pairBinWidth = 0.010,
     double xMassMin = 2.63,

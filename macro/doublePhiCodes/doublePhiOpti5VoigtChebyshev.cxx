@@ -1,0 +1,395 @@
+#include <iostream>
+#include "../src/style.h"
+
+TFile *OpenFile(const string &path);
+template <typename T>
+T *GetHisto(TFile *f, const std::string &name);
+
+Double_t cheby3(Double_t *x, Double_t *par)
+{
+    const double phiMass = 1.019461;
+    const double threshold = 2.0 * phiMass;
+
+    // const double xShifted = x[0] - threshold;
+    const double xShifted = x[0];
+
+    double xmin = 2.42;
+    double xmax = 2.90;
+
+    const double t = 2.0 * (xShifted - xmin) / (xmax - xmin) - 1.0;
+
+    return par[0] + par[1] * t + par[2] * (2.0 * t * t - 1.0) + par[3] * (4.0 * t * t * t - 3.0 * t);
+}
+
+Double_t voigt(Double_t *x, Double_t *par)
+{
+    return (par[0] * TMath::Voigt(x[0] - par[1], par[2], par[3]));
+}
+
+Double_t VoigtCheby(Double_t *x, Double_t *par)
+{
+    double vgt = voigt(x, par);
+    double poly3 = cheby3(x, &par[4]);
+    return (vgt + poly3);
+}
+
+void doublePhiOpti5VoigtChebyshev()
+{
+    gStyle->SetOptFit(0);
+    gStyle->SetOptStat(0);
+    TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit";
+    int rebinFactor = 8;
+    float minPhiPhipT = 10.0;
+    const double FIT_MIN = 2.42;
+    const double FIT_MAX = 2.90;
+
+    gStyle->SetOptFit(0);
+    gStyle->SetOptStat(0);
+    ////======Pair=========
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/Pair/processopti5/AnalysisResults.root");
+
+    ////=====New===========
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults23_opti5.root");
+
+    THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassDoublePhi");
+    THnSparseF *hUnlikeClone = (THnSparseF *)hUnlike->Clone("hUnlikeClone");
+
+    TH1D *hPt = hUnlike->Projection(1, "E");
+    TH1D *hPhiPtAsymmetry = hUnlike->Projection(2, "E");
+    TH1D *hRapidity = hUnlike->Projection(3, "E");
+    TH1D *hPhi1Mass = hUnlike->Projection(4, "E");
+    TH1D *hPhi2Mass = hUnlike->Projection(5, "E");
+    TH1D *hDeltaM = hUnlike->Projection(6, "E");
+    TH1D *hnKaonTOF = hUnlike->Projection(7, "E");
+    TH1D *hCombinedPID4Kaon = hUnlike->Projection(8, "E");
+
+    int lowpT = hUnlike->GetAxis(1)->FindBin(minPhiPhipT + 0.001);
+    int highpT = hUnlike->GetAxis(1)->FindBin(100.0 - 0.001);
+
+    int lowPhiPtAsymmetry = hUnlike->GetAxis(2)->FindBin(0.0 + 0.0001);
+    int highPhiPtAsymmetry = hUnlike->GetAxis(2)->FindBin(1.0 - 0.0001);
+
+    int lowRapidity = hUnlike->GetAxis(3)->FindBin(-0.8 + 0.0001);
+    int highRapidity = hUnlike->GetAxis(3)->FindBin(0.8 - 0.0001);
+
+    int lowPhi1Mass = hUnlike->GetAxis(4)->FindBin(1.00 + 0.0001);
+    int highPhi1Mass = hUnlike->GetAxis(4)->FindBin(1.04 - 0.0001);
+
+    int lowPhi2Mass = hUnlike->GetAxis(5)->FindBin(1.00 + 0.0001);
+    int highPhi2Mass = hUnlike->GetAxis(5)->FindBin(1.04 - 0.0001);
+
+    int lowDeltaM = hUnlike->GetAxis(6)->FindBin(0.0 + 0.00001);
+    int highDeltaM = hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
+
+    int lownKaonTOF = hUnlike->GetAxis(7)->FindBin(0.0 + 0.0001);
+    int highnKaonTOF = hUnlike->GetAxis(7)->FindBin(4.0 - 0.0001);
+
+    int lowCombinedPID4Kaon = hUnlike->GetAxis(8)->FindBin(0.0 + 0.0001);
+    int highCombinedPID4Kaon = hUnlike->GetAxis(8)->FindBin(4.0 - 0.0001);
+
+    hUnlike->GetAxis(1)->SetRange(lowpT, highpT);
+    // hUnlike->GetAxis(2)->SetRange(lowPhiPtAsymmetry, highPhiPtAsymmetry);
+    // hUnlike->GetAxis(3)->SetRange(lowRapidity, highRapidity);
+    // hUnlike->GetAxis(4)->SetRange(lowPhi1Mass, highPhi1Mass);
+    // hUnlike->GetAxis(5)->SetRange(lowPhi2Mass, highPhi2Mass);
+    hUnlike->GetAxis(6)->SetRange(lowDeltaM, highDeltaM);
+    // hUnlike->GetAxis(7)->SetRange(lownKaonTOF, highnKaonTOF);
+    // hUnlike->GetAxis(8)->SetRange(lowCombinedPID4Kaon, highCombinedPID4Kaon);
+
+    TH1D *hInvMass = hUnlike->Projection(0, "E");
+    SetHistoQA(hInvMass);
+    hInvMass->Rebin(rebinFactor);
+    hInvMass->GetXaxis()->SetRangeUser(2.42, 2.9);
+    hInvMass->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
+    hInvMass->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hInvMass->GetBinWidth(1) * 1000));
+
+    int lowDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(0.005 + 0.00001);
+    int highDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(100 - 0.00001);
+    hUnlikeClone->GetAxis(6)->SetRange(lowDeltaMBkg, highDeltaMBkg);
+
+    TH1D *hInvMassBkg = hUnlikeClone->Projection(0, "E");
+    SetHistoQA(hInvMassBkg);
+    hInvMassBkg->Rebin(rebinFactor);
+    hInvMassBkg->GetXaxis()->SetRangeUser(2.42, 2.9);
+
+    TH1D *hBkg = (TH1D *)hInvMass->Clone("hBkg");
+    hBkg->Reset();
+
+    for (int i = 1; i <= hInvMass->GetNbinsX(); i++)
+    {
+        double x = hInvMass->GetBinCenter(i);
+
+        // Exclude signal region
+        if (x >= 2.65 && x <= 2.75)
+            continue;
+
+        hBkg->SetBinContent(i, hInvMass->GetBinContent(i));
+        hBkg->SetBinError(i, hInvMass->GetBinError(i));
+    }
+
+    TCanvas *cBkg = new TCanvas("cBkg", "Background", 720, 720);
+    SetCanvasStyle(cBkg, 0.15, 0.03, 0.05, 0.15);
+    hBkg->Draw("pe");
+
+    TF1 *fitBkg = new TF1("fitBkg", cheby3, FIT_MIN, FIT_MAX, 4);
+    fitBkg->SetParNames("p0", "p1", "p2", "p3");
+    fitBkg->SetParameters(1.0, 1.0, 1.0, 1.0);
+    hBkg->Fit(fitBkg, "REBM");
+
+    TCanvas *cInvMass = new TCanvas("cInvMass", "Invariant Mass", 720, 720);
+    SetCanvasStyle(cInvMass, 0.15, 0.03, 0.05, 0.15);
+    // hInvMass->GetYaxis()->SetRangeUser(1.9e3, 4.7e3);
+    hInvMass->GetYaxis()->SetRangeUser(1.1e3, 2.9e3);
+    hInvMass->Draw("pe");
+
+    TLatex *latex = new TLatex();
+    latex->SetNDC();
+    latex->SetTextFont(22);
+    latex->SetTextSize(0.03);
+
+    ////File to obtain the phi-phi peak resolution
+    TFile *fileRes = OpenFile("/home/sawan/Downloads/massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
+    // calculate the pT weighted resolution for pT>9 GeV/c
+    double weightedResolution = 0.0;
+    double totalWeight = 0.0;
+    for (int i = 0; i < gResVspT->GetN(); i++)
+    {
+        double pT = gResVspT->GetX()[i];
+        double res = gResVspT->GetY()[i];
+        double weight = hPt->GetBinContent(hPt->FindBin(pT));
+        if (pT < minPhiPhipT)
+            continue;
+
+        weightedResolution += res * weight;
+        totalWeight += weight;
+    }
+    double resolution = weightedResolution / totalWeight;
+    cout << "Weighted resolution for pT>9 GeV/c: " << resolution << " GeV/c^2" << endl;
+
+    // double resolution = 0.0127; // Obtained from the above commented code
+
+    // // Normalize the background from deltaM>0.005
+    int lowNormBin = hInvMassBkg->GetXaxis()->FindBin(2.85 + 0.00001);
+    int highNormBin = hInvMassBkg->GetXaxis()->FindBin(2.90 - 0.00001);
+    double SigCounts = hInvMass->Integral(lowNormBin, highNormBin);
+    double BkgCounts = hInvMassBkg->Integral(lowNormBin, highNormBin);
+    double scaleFactor = SigCounts / BkgCounts;
+    hInvMassBkg->Scale(scaleFactor);
+    hInvMassBkg->SetLineColor(kRed);
+    hInvMassBkg->SetMarkerColor(kRed);
+    // hInvMassBkg->Draw("HISTe same");
+
+    // TLegend *legTemp = new TLegend(0.35, 0.75, 0.9, 0.92);
+    // legTemp->SetBorderSize(0);
+    // legTemp->SetFillStyle(0);
+    // legTemp->SetTextFont(42);
+    // legTemp->SetTextSize(0.03);
+    // legTemp->AddEntry(hInvMass, "#Delta#it{M}_{#phi} < 0.005", "pe");
+    // legTemp->AddEntry(hInvMassBkg, "#Delta#it{M}_{#phi} #geq 0.005", "l");
+    // legTemp->AddEntry((TObject *)0, "Normalized in 2.85 < #it{M}_{#phi#phi} < 2.90 GeV/#it{c}^{2}", "");
+    // legTemp->Draw();
+    // cInvMass->SaveAs(savepath + "/InvariantMassWithoutFit.png");
+
+    TF1 *fInitialCombinedFit = new TF1("fInitialCombinedFit", VoigtCheby, FIT_MIN, FIT_MAX, 8);
+    fInitialCombinedFit->SetParNames("SignalYield", "Mass", "Resolution", "Width", "p0", "p1", "p2", "p3");
+    fInitialCombinedFit->SetParameter(0, 100.0);      // Signal yield
+    fInitialCombinedFit->SetParameter(1, 2.70);       // Mass
+    fInitialCombinedFit->FixParameter(2, resolution); // Gaussian Width (Detector Resolution)
+    fInitialCombinedFit->SetParameter(3, 0.012);      // Lorentzian Width (Resonance Width)
+
+    fInitialCombinedFit->SetParameter(4, fitBkg->GetParameter(0));
+    fInitialCombinedFit->SetParameter(5, fitBkg->GetParameter(1));
+    fInitialCombinedFit->SetParameter(6, fitBkg->GetParameter(2));
+    fInitialCombinedFit->SetParameter(7, fitBkg->GetParameter(3));
+
+    fInitialCombinedFit->SetParLimits(0, 0.0, 1.0e4);
+    fInitialCombinedFit->SetParLimits(1, 2.65, 2.75);
+    fInitialCombinedFit->SetParLimits(3, 0.012, 0.05);
+    fInitialCombinedFit->SetLineStyle(2);
+    fInitialCombinedFit->SetLineColor(kMagenta);
+    hInvMass->Fit(fInitialCombinedFit, "REBMS");
+
+    //============================================================
+    // Likelihood fit (S + B)
+    //============================================================
+
+    TF1 *fitFunc = new TF1("fitFunc", VoigtCheby, FIT_MIN, FIT_MAX, 8);
+    fitFunc->SetParNames("SignalYield", "Mass", "Resolution", "Width", "p0", "p1", "p2", "p3");
+
+    // 2. In fitFunc (S+B), float the Chebyshev background parameters so S+B and B-only are nested
+    fitFunc->SetParameter(0, fInitialCombinedFit->GetParameter(0));
+    fitFunc->SetParameter(1, fInitialCombinedFit->GetParameter(1));
+    fitFunc->FixParameter(2, resolution);
+
+    fitFunc->SetParameter(3, fInitialCombinedFit->GetParameter(3));
+    fitFunc->SetParameter(4, fInitialCombinedFit->GetParameter(4));
+    fitFunc->SetParameter(5, fInitialCombinedFit->GetParameter(5));
+    fitFunc->SetParameter(6, fInitialCombinedFit->GetParameter(6));
+    fitFunc->SetParameter(7, fInitialCombinedFit->GetParameter(7));
+
+    fitFunc->SetParLimits(0, 0.0, 1.0e4); // Match initial fit upper limit
+    fitFunc->SetParLimits(1, 2.65, 2.75);
+    fitFunc->SetParLimits(3, 0.008, 0.08);
+
+    TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "RIMELS");
+
+    if (fitResultSB.Get() == nullptr)
+    {
+        cout << "ERROR: S+B likelihood fit failed!" << endl;
+        return;
+    }
+
+    double signalYield = fitFunc->GetParameter(0);
+    double signalYieldErr = fitFunc->GetParError(0);
+    double massFit = fitFunc->GetParameter(1);
+    double massErr = fitFunc->GetParError(1);
+    double widthFit = fitFunc->GetParameter(3);
+    double widthErr = fitFunc->GetParError(3);
+
+    double binWidth = hInvMass->GetBinWidth(1);
+    double nSigCounts = signalYield / binWidth;
+    double nSigCountsErr = signalYieldErr / binWidth;
+
+    cout << endl;
+    cout << "==========================================" << endl;
+    cout << "       S + B LIKELIHOOD FIT" << endl;
+    cout << "==========================================" << endl;
+
+    cout << "Mass  = " << massFit << " +/- " << massErr << " GeV/c2" << endl;
+    cout << "Width = " << widthFit << " +/- " << widthErr << " GeV/c2" << endl;
+    cout << "Signal yield S = " << nSigCounts << " +/- " << nSigCountsErr << endl;
+
+    double logL_SB = fitResultSB->MinFcnValue();
+
+    //============================================================
+    //      Background-only likelihood fit
+    //============================================================
+    TF1 *fitBOnly = new TF1("fitBOnly", cheby3, FIT_MIN, FIT_MAX, 4);
+    fitBOnly->SetParNames("p0", "p1", "p2", "p3");
+    fitBOnly->SetParameters(fInitialCombinedFit->GetParameter(4), fInitialCombinedFit->GetParameter(5), fInitialCombinedFit->GetParameter(6), fInitialCombinedFit->GetParameter(7));
+    TFitResultPtr fitResultB = hInvMass->Fit(fitBOnly, "RLS0");
+
+    if (fitResultB.Get() == nullptr)
+    {
+        cout << "ERROR: Background-only likelihood fit failed!" << endl;
+        return;
+    }
+    double logL_B = fitResultB->MinFcnValue();
+
+    //============================================================
+    // Likelihood-ratio test statistic and significance
+    //============================================================
+    double q0 = 2.0 * (logL_B - logL_SB);
+
+    if (q0 < 0)
+        q0 = 0.0;
+
+    double significance = TMath::Sqrt(q0);
+
+    //============================================================
+    // p-value
+    //
+    // For a one-sided discovery test:
+    // p0 = 0.5 * erfc(Z/sqrt(2))
+    //
+    // The factor 0.5 accounts for the physical boundary
+    // S >= 0 in the asymptotic Cowan et al. treatment.
+    //============================================================
+
+    double pValue = 0.5 * TMath::Erfc(significance / TMath::Sqrt(2.0));
+
+    cout << endl;
+    cout << "==========================================" << endl;
+    cout << "       LIKELIHOOD-RATIO RESULTS" << endl;
+    cout << "==========================================" << endl;
+
+    cout << "S+B MinFcnValue = " << logL_SB << endl;
+    cout << "B-only MinFcnValue = " << logL_B << endl;
+    cout << "q0 = " << q0 << endl;
+    cout << "Signal yield S = " << nSigCounts << " +/- " << nSigCountsErr << endl;
+    cout << "Significance Z = " << significance << " sigma" << endl;
+    cout << "p0 = " << pValue << endl;
+    cout << "==========================================" << endl;
+
+    //============================================================
+    // Draw S+B fit
+    //============================================================
+
+    // S+B total fit
+    fitFunc->SetLineColor(kRed + 1);
+    fitFunc->SetLineWidth(2);
+    fitFunc->Draw("same");
+
+    // Background from S+B fit
+    TF1 *fitBkgFinal = new TF1("fitBkgFinal", cheby3, FIT_MIN, FIT_MAX, 4);
+
+    fitBkgFinal->SetParameters(fitFunc->GetParameter(4), fitFunc->GetParameter(5), fitFunc->GetParameter(6), fitFunc->GetParameter(7));
+
+    fitBkgFinal->SetLineColor(kBlue);
+    fitBkgFinal->SetLineStyle(2);
+    fitBkgFinal->Draw("same");
+
+    // Signal component
+    TF1 *fitSignal = new TF1("fitSignal", voigt, FIT_MIN, FIT_MAX, 4);
+
+    fitSignal->SetParameters(fitFunc->GetParameter(0), fitFunc->GetParameter(1), fitFunc->GetParameter(2), fitFunc->GetParameter(3));
+
+    fitSignal->SetLineColor(kRed);
+    fitSignal->SetLineStyle(2);
+    fitSignal->Draw("same");
+    cout << "Signal in +-3sigma is " << fitSignal->Integral(massFit - 10 * widthFit, massFit + 10 * widthFit) << endl;
+    cout << "bkg p0 " << fitBkgFinal->GetParameter(0) << " p1 " << fitBkgFinal->GetParameter(1) << " p2 " << fitBkgFinal->GetParameter(2) << " p3 " << fitBkgFinal->GetParameter(3) << endl;
+
+    TLegend *legend = new TLegend(0.53, 0.72, 0.9, 0.92);
+    legend->SetBorderSize(0);
+    legend->SetFillStyle(0);
+    legend->SetTextFont(42);
+    legend->SetTextSize(0.03);
+    legend->AddEntry(hInvMass, Form("#Delta M < 0.005, #it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "pe");
+    // legend->AddEntry(hInvMassBkg, "#Delta M > 0.005", "pe");
+    legend->AddEntry(fitFunc, "Voigt + Chebyshev-3", "l");
+    legend->AddEntry(fitBkgFinal, "Chebyshev-3 (bkg)", "l");
+    legend->AddEntry(fitSignal, "Voigt", "l");
+    legend->Draw();
+
+    latex->DrawLatex(0.2, 0.45, Form("M = %.4f #pm %.4f GeV/c^{2}", massFit, massErr));
+    latex->DrawLatex(0.2, 0.40, Form("#Gamma = %.1f #pm %.1f MeV/c^{2}", widthFit * 1000, widthErr * 1000));
+    latex->DrawLatex(0.2, 0.35, Form("Resolution = %.1f MeV/c^{2} (fixed)", resolution * 1000));
+    latex->DrawLatex(0.2, 0.30, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
+    latex->DrawLatex(0.2, 0.25, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
+    latex->DrawLatex(0.2, 0.20, Form("p-value = %.3e", pValue));
+    latex->DrawLatex(0.2, 0.15, Form("Significance (Z) = %.2f #sigma", significance));
+    latex->DrawLatex(0.25, 0.85, "LHC26_pass1_skimmed");
+    // cInvMass->SaveAs(savepath + "/InvariantMassWithFit.png");
+    cInvMass->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/New/Fit_Cheby_pt10.png");
+}
+
+//==============End of the main code==================
+
+TFile *OpenFile(const string &path)
+{
+    TFile *f = new TFile(path.c_str(), "read");
+    if (f->IsZombie())
+    {
+        cout << "Error: File not found: " << path << endl;
+        return nullptr;
+    }
+    return f;
+}
+
+template <typename T>
+T *GetHisto(TFile *f, const std::string &name)
+{
+    T *histo = dynamic_cast<T *>(f->Get(name.c_str()));
+
+    if (!histo)
+    {
+        std::cout << "Error: histo " << name
+                  << " not found in file " << f->GetName() << std::endl;
+        return nullptr;
+    }
+
+    return histo;
+}

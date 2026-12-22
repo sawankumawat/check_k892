@@ -1,0 +1,2 @@
+mass_MeV,mass_err_MeV,gamma_MeV,gamma_err_MeV,sigma_MeV,yield_full,yield_err,localZ_conditional,localP0_conditional,localZ_fixed2690_width12,localP0_fixed2690_width12,deviance,ndf,gofP_asymptotic,upper90_MeV,upper90_fixedMass_MeV,fitStatus,covStatus,hesseOK,widthAtBoundary
+2690.45970761,3.27042372627,6.80938674327,16.0937674222,12.7,998.984792015,463.135771198,5.46558636456,2.30689541923e-08,5.4578971559,2.40903288188e-08,54.7434998067,53,0.408208131073,35.4063903535,33.9334623007,0,3,1,0

@@ -147,7 +147,7 @@ void doublePhiOpti5()
     hInvMass->GetXaxis()->SetRangeUser(2.42, 2.9);
     hInvMass->Draw("pe");
 
-    //print the statistical uncertainty in each mass bin
+    // print the statistical uncertainty in each mass bin
     int totalMassBins = hInvMass->GetNbinsX();
     for (int i = 1; i <= totalMassBins; i++)
     {
@@ -379,7 +379,7 @@ void doublePhiOpti5()
     latex->DrawLatex(0.30, 0.78, "#Delta#it{M}_{#phi} < 0.005");
 
     // cInvMass->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/LHC26ThinDataset/InvMass26Skimmed.png");
-    cInvMass->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/New/InvMass26Fit_noTrigger.pdf");
+    // cInvMass->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/New/InvMass26Fit_noTrigger.pdf");
 }
 
 //==============End of the main code==================

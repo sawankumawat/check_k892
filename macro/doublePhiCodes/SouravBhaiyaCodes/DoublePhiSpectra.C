@@ -1243,7 +1243,7 @@ std::vector<double> massEdges(int lo, int hi, int width)
   e.push_back(.001 * hi);
   return e;
 }
-void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper6  ", double ptMax = 200.)
+void DoublePhiSpectra(const char *input = "../../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper7", double ptMax = 200.)
 {
   const auto start = std::chrono::steady_clock::now();
 
@@ -1743,6 +1743,110 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     f->Write();
   }
   save(c3, out, dir, "Fig3_component_spectra");
+
+  // =========================================================================
+  // Additional 2-panel plot of Fig 3 without residuals
+  // =========================================================================
+  TCanvas c3_nores("composition_no_residuals", "", 1000, 520);
+  c3_nores.SetCanvasSize(1000, 520);
+  c3_nores.Divide(2, 1, 0.0, 0.0);
+
+  // Pad 1: Left (True phi-phi spectrum)
+  c3_nores.cd(1);
+  gPad->SetLeftMargin(0.18);
+  gPad->SetRightMargin(0.005);
+  gPad->SetTopMargin(0.06);
+  gPad->SetBottomMargin(0.15);
+  gPad->SetTicks(1, 1);
+
+  // Pad 2: Right (phi B + BB spectrum)
+  c3_nores.cd(2);
+  gPad->SetLeftMargin(0.005);
+  gPad->SetRightMargin(0.18);
+  gPad->SetTopMargin(0.06);
+  gPad->SetBottomMargin(0.15);
+  gPad->SetTicks(1, 1);
+
+  int col2 = 0;
+  for (auto hOrig : {&ss, &other})
+  {
+    ++col2;
+    const bool rightAxis = (col2 == 2);
+    c3_nores.cd(col2);
+
+    if (std::none_of(valid.begin(), valid.end(), [](bool v)
+                     { return v; }))
+    {
+      label(0.22, 0.55, "Component fit unavailable", labelSz3);
+      continue;
+    }
+
+    auto h2p = (TH1D *)hOrig->Clone(Form("%s_nores", hOrig->GetName()));
+    h2p->GetXaxis()->SetRangeUser(2.420, 2.890);
+    h2p->GetXaxis()->SetNdivisions(505);
+    h2p->GetXaxis()->SetLabelSize(labelSz3);
+    h2p->GetXaxis()->SetTitleSize(titleSz3);
+    h2p->GetXaxis()->SetTitleOffset(1.10);
+    h2p->GetXaxis()->CenterTitle(true);
+
+    h2p->GetYaxis()->SetNdivisions(505);
+    h2p->GetYaxis()->SetLabelSize(labelSz3);
+    h2p->GetYaxis()->SetTitleSize(titleSz3);
+    h2p->GetYaxis()->SetTitleOffset(rightAxis ? 1.45 : 1.40);
+    h2p->GetYaxis()->CenterTitle(true);
+
+    h2p->SetTitle(Form(";#it{M}_{4K} (GeV/#it{c}^{2});Fitted pairs / (%d MeV/#it{c}^{2})", rebinFactor));
+    h2p->SetMinimum(0.6e3);
+    h2p->SetMaximum(3.8e3);
+
+    if (rightAxis)
+      h2p->Draw("E1 Y+");
+    else
+      h2p->Draw("E1");
+
+    // Retrieve the fitted function saved in results.root for this column
+    auto fSaved = (TF1 *)out.Get(Form("side_%d", col2));
+    if (fSaved)
+    {
+      auto makeSegment2p = [&](double x1, double x2, int nPts, Style_t lStyle, Width_t lWidth)
+      {
+        auto gr = new TGraph(nPts);
+        for (int k = 0; k < nPts; ++k)
+        {
+          double x = x1 + (x2 - x1) * k / (nPts - 1);
+          gr->SetPoint(k, x, fSaved->Eval(x));
+        }
+        gr->SetLineColor(kRed);
+        gr->SetLineStyle(lStyle);
+        gr->SetLineWidth(lWidth);
+        gr->Draw("L SAME");
+        return gr;
+      };
+
+      auto gLeft2p = makeSegment2p(2.42, 2.63, 150, 1, 2);
+      makeSegment2p(2.75, 2.90, 120, 1, 2);
+      auto extrap2p = makeSegment2p(2.63, 2.75, 80, 3, 3);
+
+      auto l2p = legend(col2 == 1 ? 0.58 : 0.08, rightAxis ? 0.62 : 0.78, 0.74, 0.86);
+      l2p->SetTextSize(0.045);
+      l2p->SetMargin(0.18);
+      l2p->AddEntry(h2p, col2 == 1 ? "True #phi#phi" : "#phi B + BB", "pe");
+      if (rightAxis)
+      {
+        l2p->AddEntry(gLeft2p, "Continuum: Chebyshev-3", "l");
+        l2p->AddEntry(extrap2p, "Interpolation", "l");
+      }
+      l2p->Draw();
+    }
+
+    if (col2 == 1)
+    {
+      label(0.25, 0.84, "#bf{ALICE}", 0.058);
+      label(0.25, 0.76, ptLabel, 0.045);
+      label(0.25, 0.68, "#DeltaM < 5 MeV/#it{c}^{2}", 0.045);
+    }
+  }
+  save(c3_nores, out, dir, "Fig3_component_spectra_no_residuals");
 
   TGaxis::SetMaxDigits(3);
 

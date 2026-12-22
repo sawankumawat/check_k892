@@ -811,7 +811,7 @@ namespace
   void save(TCanvas &c, TFile &f, const TString &path, const char *name)
   {
     c.Update();
-    c.SaveAs(path + "/" + name + ".png");
+    c.SaveAs(path + "/" + name + ".pdf");
     f.cd();
     c.Write(name);
   }
@@ -1567,7 +1567,7 @@ namespace
       key->Draw();
       c.Modified();
       c.Update();
-      c.SaveAs(path + Form("/Fig_YieldProfile_%s.png", obj.model.name));
+      c.SaveAs(path + Form("/Fig_YieldProfile_%s.pdf", obj.model.name));
       sub.cd();
       c.Write("cYieldProfile");
       std::cout << "\n"
@@ -1845,7 +1845,7 @@ namespace
       c.cd();
       c.Modified();
       c.Update();
-      c.SaveAs(path + Form("/Fig2_Voigt_width_%s.png", model.name));
+      c.SaveAs(path + Form("/Fig2_Voigt_width_%s.pdf", model.name));
       sub->cd();
       c.Write("cVoigtWidth");
       std::cout << "\n"
@@ -1865,10 +1865,10 @@ namespace
       yieldProfile(obj, fn, best, null, ey, *sub, path);
 
       auto toyRes = GlobalSig::ComputeToyGlobal<Objective, Fit>(
-          h, model, null, best, /*nToys=*/2000, /*seed=*/42, sub, path);
+          h, model, null, best, /*nToys=*/1, /*seed=*/42, sub, path);
 
       auto gvRes = GlobalSig::ComputeGrossVitells<Objective, Fit>(
-          h, model, null, /*refWidth_MeV=*/12.0, /*c0=*/0.5, /*nToysGV=*/300, /*seed=*/12345, sub, path);
+          h, model, null, /*refWidth_MeV=*/12.0, /*c0=*/0.5, /*nToysGV=*/1, /*seed=*/12345, sub, path);
 
       file.cd();
     }
@@ -1884,7 +1884,7 @@ std::vector<double> massEdges(int lo, int hi, int width)
   e.push_back(.001 * hi);
   return e;
 }
-void DoublePhiSpectraLikelihood(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper_voigt4", double ptMax = 50., bool runLegacyBWLocal = false, bool widthOnly = true)
+void DoublePhiSpectraLikelihood(const char *input = "../../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper_voigt5", double ptMax = 50., bool runLegacyBWLocal = false, bool widthOnly = true)
 {
 
   TFile source(input);
@@ -1976,8 +1976,8 @@ void DoublePhiSpectraLikelihood(const char *input = "/home/sawan/alice/practice/
     hVoigt.AddBinContent(hVoigt.FindBin(native.GetBinCenter(i)), native.GetBinContent(i));
   hVoigt.Sumw2(false);
   hVoigt.SetEntries(hVoigt.Integral());
-  WidthStudy::output(hVoigt, out, dir, ptLabel, false);
-  WidthStudy::output(hVoigt, out, dir, ptLabel, true);
+  WidthStudy::output(hVoigt, out, dir, ptLabel, false); // Chebyshev
+  WidthStudy::output(hVoigt, out, dir, ptLabel, true); // expol
   if (widthOnly)
   {
     out.Close();

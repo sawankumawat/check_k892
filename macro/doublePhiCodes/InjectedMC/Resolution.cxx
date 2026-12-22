@@ -23,7 +23,7 @@ void Resolution()
 {
     gStyle->SetOptStat(0);
     gStyle->SetOptFit(1111);
-    TFile *file = new TFile("/home/sawan/Storage/check_k892/mc/PhiPhi/819485.root", "READ");
+    TFile *file = new TFile("../../../AnalysisResults.root", "READ");
     if (file->IsZombie())
     {
         std::cerr << "Error: Could not open the file." << std::endl;
@@ -50,20 +50,20 @@ void Resolution()
     hInvMass->GetXaxis()->SetRangeUser(2.2, 3.3);
     hInvMass->Draw("pe");
 
-    // TF1 *voigtFit = new TF1("voigtFit", voigtFunction, 2.55, 2.9, 4);
-    // voigtFit->SetParNames("Amplitude", "Mean", "Sigma", "Gamma");
-    // voigtFit->SetParameter(0, 4.8e4);
-    // voigtFit->SetParameter(1, 2.7);
-    // voigtFit->SetParameter(2, 0.017);
-    // voigtFit->FixParameter(3, 0.012); // Width of resonance is 12 MeV
-    // hInvMass->Fit(voigtFit, "REBMS");
+    TF1 *voigtFit = new TF1("voigtFit", voigtFunction, 2.55, 2.9, 4);
+    voigtFit->SetParNames("Amplitude", "Mean", "Sigma", "Gamma");
+    voigtFit->SetParameter(0, 4.8e4);
+    voigtFit->SetParameter(1, 2.7);
+    voigtFit->SetParameter(2, 0.017);
+    voigtFit->FixParameter(3, 0.012); // Width of resonance is 12 MeV
+    hInvMass->Fit(voigtFit, "REBMS");
 
-    TF1 *BWFit = new TF1("BWFit", breitWigner, 2.55, 2.9, 3);
-    BWFit->SetParNames("Amplitude", "Mean", "Width");
-    BWFit->SetParameter(0, 4.8e4);
-    BWFit->SetParameter(1, 2.7);
-    BWFit->SetParameter(2, 0.012); // Width of resonance is 12 MeV
-    hInvMass->Fit(BWFit, "REBMS");
+    // TF1 *BWFit = new TF1("BWFit", breitWigner, 2.55, 2.9, 3);
+    // BWFit->SetParNames("Amplitude", "Mean", "Width");
+    // BWFit->SetParameter(0, 4.8e4);
+    // BWFit->SetParameter(1, 2.7);
+    // BWFit->SetParameter(2, 0.012); // Width of resonance is 12 MeV
+    // hInvMass->Fit(BWFit, "REBMS");
 
     TLatex *latex = new TLatex();
     latex->SetNDC();

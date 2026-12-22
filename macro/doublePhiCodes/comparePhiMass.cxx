@@ -9,7 +9,7 @@ T *GetHisto(TFile *f, const std::string &name);
 
 void comparePhiMass()
 {
-    TString savePath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/PhiInvMass";
+    TString savePath = "../../output/doublePhi/LocalTests/PhiInvMass";
     TFile *f1 = OpenFile((savePath + "/PhiParams26.root").Data());
     // TFile *f2 = OpenFile((savePath + "/PhiParams25.root").Data());
     // TFile *f2 = OpenFile((savePath + "/PhiParams25_Shifted.root").Data());
@@ -60,7 +60,7 @@ void comparePhiMass()
     linePDG->SetLineColor(kBlack);
     linePDG->SetLineStyle(2);
     linePDG->SetLineWidth(2);
-    linePDG->Draw();
+    // linePDG->Draw();
     TBox *boxPDG = new TBox(0.5, 1.019460 - 0.000016, 22, 1.019460 + 0.000016);
     boxPDG->SetFillColor(kGray);
     boxPDG->SetFillStyle(3001);
@@ -70,7 +70,7 @@ void comparePhiMass()
     lineTheory->SetLineColor(kGreen + 2);
     lineTheory->SetLineStyle(7);
     lineTheory->SetLineWidth(2);
-    lineTheory->Draw();
+    // lineTheory->Draw();
 
     TLegend *legend = new TLegend(0.25, 0.20, 0.85, 0.40);
     // legend->SetNColumns(2);
@@ -85,14 +85,14 @@ void comparePhiMass()
     legend->AddEntry(gMassVsPt1, "LHC26_skimmed", "p");
     legend->AddEntry(gMassVsPt2, "LHC25_skimmed", "p");
     // legend->AddEntry(gMassVsPt3, "LHC25_skimmed (Kaon momentum shifted)", "p");
-    legend->AddEntry(linePDG, "PDG Mass (1.01946 GeV/#it{c}^{2})", "l");
-    legend->AddEntry(lineTheory, "Theoretical Mass (1.021 GeV/#it{c}^{2})", "l");
+    // legend->AddEntry(linePDG, "PDG Mass (1.01946 GeV/#it{c}^{2})", "l");
+    // legend->AddEntry(lineTheory, "Theoretical Mass (1.021 GeV/#it{c}^{2})", "l");
 
     legend->SetTextFont(42);
     legend->SetTextSize(0.03);
     legend->SetBorderSize(0);
     legend->Draw();
-    // cMassVsPt->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/PhiMassShift/PhiMassVsPt_Compare.png");
+    cMassVsPt->SaveAs("../../output/doublePhi/LocalTests/PhiMassShift/PhiMassVsPt_Compare.pdf");
 
     TFile *fOutput = new TFile("PhiMassVsPt.root", "recreate");
     fOutput->cd();
@@ -100,7 +100,6 @@ void comparePhiMass()
     gMassVsPt2->Write("gMassVsPt2025");
     linePDG->Write("linePDG");
     lineTheory->Write("lineTheory");
-
 
     TGraphErrors *gMassShift = new TGraphErrors(gMassVsPt1->GetN());
     for (int i = 0; i < gMassVsPt1->GetN(); i++)

@@ -29,7 +29,8 @@ void doublePhiOpti5Voigt()
     gStyle->SetOptStat(0);
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit";
     int rebinFactor = 8;
-    float minPhiPhipT = 10.0;
+    float minPhiPhipT = 9.0;
+    float maxPhiPhipT = 100.0; // 100.0
     const double FIT_MIN = 2.42;
     const double FIT_MAX = 2.90;
 
@@ -39,9 +40,12 @@ void doublePhiOpti5Voigt()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/Pair/processopti5/AnalysisResults.root");
 
     ////=====New===========
-    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root");
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults23_opti5.root");
+    // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_noTrigger.root"); // no trigger
+    // TFile *fInput = OpenFile("../../../OutputDoublePhi/AnalysisResults_LHC25aiam.root");
 
     THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassDoublePhi");
     THnSparseF *hUnlikeClone = (THnSparseF *)hUnlike->Clone("hUnlikeClone");
@@ -57,7 +61,7 @@ void doublePhiOpti5Voigt()
     TH1D *hCombinedPID4Kaon = hUnlike->Projection(8, "E");
 
     int lowpT = hUnlike->GetAxis(1)->FindBin(minPhiPhipT + 0.001);
-    int highpT = hUnlike->GetAxis(1)->FindBin(100.0 - 0.001);
+    int highpT = hUnlike->GetAxis(1)->FindBin(maxPhiPhipT - 0.001);
 
     int lowPhiPtAsymmetry = hUnlike->GetAxis(2)->FindBin(0.0 + 0.0001);
     int highPhiPtAsymmetry = hUnlike->GetAxis(2)->FindBin(1.0 - 0.0001);
@@ -92,9 +96,10 @@ void doublePhiOpti5Voigt()
     TH1D *hInvMass = hUnlike->Projection(0, "E");
     SetHistoQA(hInvMass);
     hInvMass->Rebin(rebinFactor);
-    hInvMass->GetXaxis()->SetRangeUser(2.42, 2.9);
+    hInvMass->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
     hInvMass->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
     hInvMass->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hInvMass->GetBinWidth(1) * 1000));
+    hInvMass->GetXaxis()->SetNdivisions(505);
 
     int lowDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(0.005 + 0.00001);
     int highDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(100 - 0.00001);
@@ -103,7 +108,7 @@ void doublePhiOpti5Voigt()
     TH1D *hInvMassBkg = hUnlikeClone->Projection(0, "E");
     SetHistoQA(hInvMassBkg);
     hInvMassBkg->Rebin(rebinFactor);
-    hInvMassBkg->GetXaxis()->SetRangeUser(2.42, 2.9);
+    hInvMassBkg->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
 
     TH1D *hBkg = (TH1D *)hInvMass->Clone("hBkg");
     hBkg->Reset();
@@ -131,21 +136,23 @@ void doublePhiOpti5Voigt()
 
     TCanvas *cInvMass = new TCanvas("cInvMass", "Invariant Mass", 720, 720);
     SetCanvasStyle(cInvMass, 0.15, 0.03, 0.05, 0.15);
-    // hInvMass->GetYaxis()->SetRangeUser(1.9e3, 4.7e3);
-    hInvMass->GetYaxis()->SetRangeUser(1.1e3, 2.9e3);
+    hInvMass->GetYaxis()->SetRangeUser(1.9e3, 4.7e3); // pT>9
+    // hInvMass->GetYaxis()->SetRangeUser(1.1e3, 2.9e3); // pT>10
+    // hInvMass->GetYaxis()->SetRangeUser(5.9e3, 13.5e3); // 6 < pT < 7
+    // hInvMass->GetYaxis()->SetRangeUser(2.8e3, 6.3e3); // 7 < pT < 8
+    // hInvMass->GetYaxis()->SetRangeUser(80, 780); // 2025
     hInvMass->Draw("pe");
 
     TLatex *latex = new TLatex();
     latex->SetNDC();
     latex->SetTextFont(22);
     latex->SetTextSize(0.03);
-    latex->DrawLatex(0.50, 0.88, "#Delta#it{M}_{#phi} < 0.005 GeV/#it{c}^{2}");
-    latex->DrawLatex(0.50, 0.80, Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT));
-    cInvMass->SaveAs(savepath + "/New/InvariantMassWithoutFit.png");
-
+    // latex->DrawLatex(0.50, 0.88, "#Delta#it{M}_{#phi} < 0.005 GeV/#it{c}^{2}");
+    // latex->DrawLatex(0.50, 0.80, Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT));
+    // cInvMass->SaveAs(savepath + "/New/InvariantMassWithoutFit.png");
 
     //// File to obtain the phi-phi peak resolution
-    TFile *fileRes = OpenFile("/home/sawan/Downloads/massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    TFile *fileRes = OpenFile("../../massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
 
     TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
     TAxis *ptAxis = hUnlikeClone2->GetAxis(1);
@@ -168,6 +175,7 @@ void doublePhiOpti5Voigt()
         double highpt = ptAxis->GetBinUpEdge(ptBin);
 
         // Select only pT > 9 GeV/c
+        // if (highpt <= minPhiPhipT || lowpt >= maxPhiPhipT)
         if (highpt <= minPhiPhipT)
             continue;
 
@@ -195,7 +203,37 @@ void doublePhiOpti5Voigt()
     cout << "Weighted resolution for pT > 9 GeV/c: "
          << resolution << " GeV/c^2" << endl;
 
-    // double resolution = 0.0127; // Obtained from the above commented code
+    // TCanvas *cpTresolution = new TCanvas("cpTresolution", "pT Resolution", 720, 720);
+    // SetCanvasStyle(cpTresolution, 0.16, 0.03, 0.05, 0.15);
+    // gResVspT->SetTitle(0);
+    // gResVspT->SetMarkerStyle(20);
+    // gResVspT->SetMarkerSize(1.0);
+    // gResVspT->SetLineWidth(2);
+    // gResVspT->GetXaxis()->CenterTitle(true);
+    // gResVspT->GetXaxis()->SetLabelOffset(0.015);
+    // gResVspT->GetXaxis()->SetLabelFont(42);
+    // gResVspT->GetXaxis()->SetTitleFont(42);
+    // gResVspT->GetXaxis()->SetLabelSize(0.045);
+    // gResVspT->GetXaxis()->SetTitleSize(0.05);
+    // gResVspT->GetXaxis()->SetTickLength(0.04);
+    // gResVspT->GetXaxis()->SetTitleOffset(1.4);
+    // gResVspT->GetYaxis()->SetTitleOffset(1.5);
+    // gResVspT->GetYaxis()->CenterTitle(true);
+    // gResVspT->GetYaxis()->SetLabelOffset(0.015);
+    // gResVspT->GetYaxis()->SetLabelFont(42);
+    // gResVspT->GetYaxis()->SetLabelSize(0.045);
+    // gResVspT->GetYaxis()->SetTickLength(0.04);
+    // gResVspT->GetYaxis()->SetTitleSize(0.05);
+    // gResVspT->GetYaxis()->SetTitleFont(42);
+    // gResVspT->GetYaxis()->SetMaxDigits(3);
+    // gResVspT->SetTitle(0);
+    // gResVspT->GetXaxis()->SetTitle("#it{p}_{T}^{#phi#phi} (GeV/#it{c})");
+    // gResVspT->GetYaxis()->SetTitle("#sigma_{#it{M}_{#phi#phi}} (GeV/#it{c}^{2})");
+    // gResVspT->Draw("AP");
+    // cpTresolution->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTResolution.pdf");
+
+    // double resolution = 0.0127; // Obtained from the above commented code for pT>9 GeV/c
+    // // double resolution = 0.0133; // for pT>10 GeV/c
 
     // // Normalize the background from deltaM>0.005
     int lowNormBin = hInvMassBkg->GetXaxis()->FindBin(2.85 + 0.00001);
@@ -224,7 +262,7 @@ void doublePhiOpti5Voigt()
     fInitialCombinedFit->SetParameter(0, 100.0);      // Signal yield
     fInitialCombinedFit->SetParameter(1, 2.70);       // Mass
     fInitialCombinedFit->FixParameter(2, resolution); // Gaussian Width (Detector Resolution)
-    fInitialCombinedFit->SetParameter(3, 0.012);      // Lorentzian Width (Resonance Width)
+    fInitialCombinedFit->SetParameter(3, 0.015);      // Lorentzian Width (Resonance Width)
 
     fInitialCombinedFit->SetParameter(4, fitBkg->GetParameter(0));
     fInitialCombinedFit->SetParameter(5, fitBkg->GetParameter(1));
@@ -248,7 +286,7 @@ void doublePhiOpti5Voigt()
     fitFunc->SetParameter(0, fInitialCombinedFit->GetParameter(0)); // Signal yield
     fitFunc->SetParameter(1, fInitialCombinedFit->GetParameter(1)); // Mass
     fitFunc->FixParameter(2, resolution);                           // Gaussian Width (detector Resolution)
-    fitFunc->SetParameter(3, fInitialCombinedFit->GetParameter(3)); // Lorentzian Width (Resonance Width)
+    fitFunc->SetParameter(3, 0.015);                                // Lorentzian Width (Resonance Width)
 
     // fitFunc->FixParameter(4, fInitialCombinedFit->GetParameter(4));
     // fitFunc->FixParameter(5, fInitialCombinedFit->GetParameter(5));
@@ -264,7 +302,8 @@ void doublePhiOpti5Voigt()
     fitFunc->SetParLimits(1, 2.65, 2.75);
     fitFunc->SetParLimits(3, 0.008, 0.08);
 
-    TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "RIMELS");
+    // ROOT::Math::MinimizerOptions::SetDefaultMaxFunctionCalls(20000);
+    TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "LIRMS");
 
     if (fitResultSB.Get() == nullptr)
     {
@@ -373,30 +412,109 @@ void doublePhiOpti5Voigt()
     cout << "Signal in +-3sigma is " << fitSignal->Integral(massFit - 10 * widthFit, massFit + 10 * widthFit) << endl;
     cout << "bkg p0 " << fitBkgFinal->GetParameter(0) << " p1 " << fitBkgFinal->GetParameter(1) << " p2 " << fitBkgFinal->GetParameter(2) << " p3 " << fitBkgFinal->GetParameter(3) << endl;
 
-    TLegend *legend = new TLegend(0.53, 0.72, 0.9, 0.92);
+    TLegend *legend = new TLegend(0.51, 0.67, 0.9, 0.88);
     legend->SetBorderSize(0);
     legend->SetFillStyle(0);
     legend->SetTextFont(42);
     legend->SetTextSize(0.03);
-    legend->AddEntry(hInvMass, Form("#Delta M < 0.005, #it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "pe");
-    // legend->AddEntry(hInvMassBkg, "#Delta M > 0.005", "pe");
+    legend->AddEntry((TObject *)0, Form("%.1f < #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT), "");
+    legend->AddEntry((TObject *)0, "#Delta M < 0.005", "");
+    // legend->AddEntry(hInvMass, Form("#Delta M < 0.005, #it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "pe");
+    // legend->AddEntry((TObject *)0, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX), "");
     legend->AddEntry(fitFunc, "Voigt + expol3", "l");
     legend->AddEntry(fitBkgFinal, "expol3 (bkg)", "l");
     legend->AddEntry(fitSignal, "Voigt", "l");
     legend->Draw();
 
-    latex->DrawLatex(0.2, 0.45, Form("M = %.4f #pm %.4f GeV/c^{2}", massFit, massErr));
-    latex->DrawLatex(0.2, 0.40, Form("#Gamma = %.1f #pm %.1f MeV/c^{2}", widthFit * 1000, widthErr * 1000));
+    latex->DrawLatex(0.2, 0.43, Form("M = %.4f #pm %.4f GeV/c^{2}", massFit, massErr));
+    latex->DrawLatex(0.2, 0.39, Form("#Gamma = %.1f #pm %.1f MeV/c^{2}", widthFit * 1000, widthErr * 1000));
     latex->DrawLatex(0.2, 0.35, Form("Resolution = %.1f MeV/c^{2} (fixed)", resolution * 1000));
-    latex->DrawLatex(0.2, 0.30, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
-    latex->DrawLatex(0.2, 0.25, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
-    latex->DrawLatex(0.2, 0.20, Form("p-value = %.3e", pValue));
-    latex->DrawLatex(0.2, 0.15, Form("Significance (Z) = %.2f #sigma", significance));
-    latex->DrawLatex(0.25, 0.85, "LHC26_pass1_skimmed");
+    latex->DrawLatex(0.2, 0.31, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
+    latex->DrawLatex(0.2, 0.27, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
+    latex->DrawLatex(0.2, 0.23, Form("p-value = %.3e", pValue));
+    latex->DrawLatex(0.2, 0.19, Form("Significance (Z) = %.2f #sigma", significance));
+    // latex->DrawLatex(0.22, 0.85, "LHC26_pass1_skimmed");
+    latex->DrawLatex(0.22, 0.85, "LHC26_pass1_thin");
+    // latex->DrawLatex(0.22, 0.85, "LHC25aiam_pass1_skimmed");
     // cInvMass->SaveAs(savepath + "/InvariantMassWithFit.png");
-    cInvMass->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expol_pt10.png");
+    latex->SetTextFont(22);
+    latex->SetTextSize(0.035);
+    latex->DrawLatex(0.55, 0.90, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX));
 
-    // ////Calculation of global significance from LEE
+    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expolNoTrigger_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTVariation/Fit_expol_%.1f-%.1f.pdf", minPhiPhipT, maxPhiPhipT));
+
+    //    //============================================================
+    //     // Extract and Draw the 2D Correlation Matrix Heatmap
+    //     //============================================================
+    //     TMatrixDSym corMat = fitResultSB->GetCorrelationMatrix();
+
+    //     // Collect only free parameter indices and display labels
+    //     std::vector<int> freeIdx;
+    //     std::vector<TString> parNames;
+    //     for (int i = 0; i < fitFunc->GetNpar(); ++i)
+    //     {
+    //         if (fitResultSB->IsParameterFixed(i))
+    //             continue;
+    //         freeIdx.push_back(i);
+    //         TString name = fitFunc->GetParName(i);
+    //         if (name == "SignalYield") name = "N_{sig}";
+    //         else if (name == "Mass")   name = "M";
+    //         else if (name == "Width")  name = "Gamma";
+    //         parNames.push_back(name);
+    //     }
+
+    //     int nFreePars = freeIdx.size();
+
+    //     TCanvas *cCorMat = new TCanvas("cCorMat", "Correlation Matrix", 800, 720);
+    //     cCorMat->SetLeftMargin(0.16);
+    //     cCorMat->SetRightMargin(0.15);
+    //     cCorMat->SetBottomMargin(0.16);
+    //     cCorMat->SetTopMargin(0.08);
+
+    //     TH2D *hCor = new TH2D("hCor", "Correlation matrix;;", nFreePars, 0, nFreePars, nFreePars, 0, nFreePars);
+    //     hCor->SetStats(0);
+    //     hCor->GetZaxis()->SetRangeUser(-1.0, 1.0);
+
+    //     for (int i = 0; i < nFreePars; ++i)
+    //     {
+    //         hCor->GetXaxis()->SetBinLabel(i + 1, parNames[i]);
+    //         // Invert Y labels so N_{sig} is at the top (matching matrix layout)
+    //         hCor->GetYaxis()->SetBinLabel(nFreePars - i, parNames[i]);
+    //         for (int j = 0; j < nFreePars; ++j)
+    //         {
+    //             hCor->SetBinContent(i + 1, nFreePars - j, corMat(freeIdx[i], freeIdx[j]));
+    //         }
+    //     }
+
+    //     hCor->GetXaxis()->SetLabelSize(0.05);
+    //     hCor->GetXaxis()->LabelsOption("d");
+    //     hCor->GetXaxis()->SetTickLength(0.02);
+    //     hCor->GetYaxis()->SetLabelSize(0.05);
+    //     hCor->GetYaxis()->SetTickLength(0.02);
+
+    //     gStyle->SetPaintTextFormat("5.2f");
+    //     hCor->SetMarkerSize(1.3);
+    //     hCor->SetMarkerColor(kBlack);
+
+    //     // Blue -> light grey -> red palette (coolwarm-like)
+    //     const Int_t nStops = 3;
+    //     Double_t stops[nStops] = {0.00, 0.50, 1.00};
+    //     Double_t red[nStops]   = {0.23, 0.87, 0.71};
+    //     Double_t green[nStops] = {0.30, 0.87, 0.02};
+    //     Double_t blue[nStops]  = {0.75, 0.87, 0.15};
+    //     TColor::CreateGradientColorTable(nStops, stops, red, green, blue, 255);
+    //     hCor->SetContour(255);
+
+    //     hCor->Draw("COLZ TEXT");
+
+    //     cCorMat->Update();
+    //     cCorMat->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/CorrelationMatrix_%.2f-%.2f_.pdf", FIT_MIN, FIT_MAX));
+    //     // cCorMat->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/CorrelationMatrix_%.2f-%.2f_.png", FIT_MIN, FIT_MAX));
+
+    //============================================================
+    // Calculation of global significance from LEE
+    //============================================================
     // LEEConfig cfg;
     // cfg.mLo = 2.55;
     // cfg.mHi = 2.85;   // allowed peak positions

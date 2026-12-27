@@ -7,6 +7,7 @@ T *GetHisto(TFile *f, const std::string &name);
 
 Double_t cheby3(Double_t *x, Double_t *par)
 {
+    // Chebyshev
     const double phiMass = 1.019461;
     const double threshold = 2.0 * phiMass;
 
@@ -19,6 +20,9 @@ Double_t cheby3(Double_t *x, Double_t *par)
     const double t = 2.0 * (xShifted - xmin) / (xmax - xmin) - 1.0;
 
     return par[0] + par[1] * t + par[2] * (2.0 * t * t - 1.0) + par[3] * (4.0 * t * t * t - 3.0 * t);
+
+    // ////Pol3
+    // return par[0] + par[1] * x[0] + par[2] * x[0] * x[0] + par[3] * x[0] * x[0] * x[0];
 }
 
 Double_t voigt(Double_t *x, Double_t *par)
@@ -33,13 +37,14 @@ Double_t VoigtCheby(Double_t *x, Double_t *par)
     return (vgt + poly3);
 }
 
-void doublePhiOpti5VoigtChebyshev()
+void doublePhiOpti5VoigtCheby_pol3()
 {
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit";
     int rebinFactor = 8;
-    float minPhiPhipT = 10.0;
+    float minPhiPhipT = 9.0;
+    float maxPhiPhipT = 100.0; // 100.0
     const double FIT_MIN = 2.42;
     const double FIT_MAX = 2.90;
 
@@ -54,6 +59,7 @@ void doublePhiOpti5VoigtChebyshev()
 
     THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassDoublePhi");
     THnSparseF *hUnlikeClone = (THnSparseF *)hUnlike->Clone("hUnlikeClone");
+    THnSparseF *hUnlikeClone2 = (THnSparseF *)hUnlike->Clone("hUnlikeClone2");
 
     TH1D *hPt = hUnlike->Projection(1, "E");
     TH1D *hPhiPtAsymmetry = hUnlike->Projection(2, "E");
@@ -65,7 +71,7 @@ void doublePhiOpti5VoigtChebyshev()
     TH1D *hCombinedPID4Kaon = hUnlike->Projection(8, "E");
 
     int lowpT = hUnlike->GetAxis(1)->FindBin(minPhiPhipT + 0.001);
-    int highpT = hUnlike->GetAxis(1)->FindBin(100.0 - 0.001);
+    int highpT = hUnlike->GetAxis(1)->FindBin(maxPhiPhipT - 0.001);
 
     int lowPhiPtAsymmetry = hUnlike->GetAxis(2)->FindBin(0.0 + 0.0001);
     int highPhiPtAsymmetry = hUnlike->GetAxis(2)->FindBin(1.0 - 0.0001);
@@ -100,9 +106,10 @@ void doublePhiOpti5VoigtChebyshev()
     TH1D *hInvMass = hUnlike->Projection(0, "E");
     SetHistoQA(hInvMass);
     hInvMass->Rebin(rebinFactor);
-    hInvMass->GetXaxis()->SetRangeUser(2.42, 2.9);
+    hInvMass->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
     hInvMass->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
     hInvMass->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hInvMass->GetBinWidth(1) * 1000));
+    hInvMass->GetXaxis()->SetNdivisions(505);
 
     int lowDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(0.005 + 0.00001);
     int highDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(100 - 0.00001);
@@ -111,7 +118,7 @@ void doublePhiOpti5VoigtChebyshev()
     TH1D *hInvMassBkg = hUnlikeClone->Projection(0, "E");
     SetHistoQA(hInvMassBkg);
     hInvMassBkg->Rebin(rebinFactor);
-    hInvMassBkg->GetXaxis()->SetRangeUser(2.42, 2.9);
+    hInvMassBkg->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
 
     TH1D *hBkg = (TH1D *)hInvMass->Clone("hBkg");
     hBkg->Reset();
@@ -139,8 +146,7 @@ void doublePhiOpti5VoigtChebyshev()
 
     TCanvas *cInvMass = new TCanvas("cInvMass", "Invariant Mass", 720, 720);
     SetCanvasStyle(cInvMass, 0.15, 0.03, 0.05, 0.15);
-    // hInvMass->GetYaxis()->SetRangeUser(1.9e3, 4.7e3);
-    hInvMass->GetYaxis()->SetRangeUser(1.1e3, 2.9e3);
+    hInvMass->GetYaxis()->SetRangeUser(1.9e3, 4.7e3); // pT>9
     hInvMass->Draw("pe");
 
     TLatex *latex = new TLatex();
@@ -148,25 +154,58 @@ void doublePhiOpti5VoigtChebyshev()
     latex->SetTextFont(22);
     latex->SetTextSize(0.03);
 
-    ////File to obtain the phi-phi peak resolution
-    TFile *fileRes = OpenFile("/home/sawan/Downloads/massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    //// File to obtain the phi-phi peak resolution
+    // TFile *fileRes = OpenFile("../../massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    TFile *fileRes = OpenFile("massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+
     TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
-    // calculate the pT weighted resolution for pT>9 GeV/c
+    TAxis *ptAxis = hUnlikeClone2->GetAxis(1);
+
+    // Multiplicity selection
+    hUnlikeClone2->GetAxis(6)->SetRange(lowDeltaMBkg, highDeltaMBkg);
+
     double weightedResolution = 0.0;
     double totalWeight = 0.0;
+
     for (int i = 0; i < gResVspT->GetN(); i++)
     {
-        double pT = gResVspT->GetX()[i];
-        double res = gResVspT->GetY()[i];
-        double weight = hPt->GetBinContent(hPt->FindBin(pT));
-        if (pT < minPhiPhipT)
+        double pT = 0., res = 0.;
+        gResVspT->GetPoint(i, pT, res);
+
+        // Find corresponding pT bin
+        int ptBin = ptAxis->FindBin(pT);
+
+        double lowpt = ptAxis->GetBinLowEdge(ptBin);
+        double highpt = ptAxis->GetBinUpEdge(ptBin);
+
+        // Select only pT > 9 GeV/c
+        // if (highpt <= minPhiPhipT || lowpt >= maxPhiPhipT)
+        if (highpt <= minPhiPhipT)
             continue;
+
+        // Set pT range
+        hUnlikeClone2->GetAxis(1)->SetRange(ptBin, ptBin);
+
+        // Project invariant mass
+        TH1D *hRawPhiPhi = hUnlikeClone2->Projection(0, "E");
+
+        // Raw counts
+        double weight = hRawPhiPhi->GetEntries();
 
         weightedResolution += res * weight;
         totalWeight += weight;
+
+        cout << "Graph point: " << i << ", pT value " << pT << ", " << " histogram pT range: [" << lowpt << ", " << highpt << "] Resolution: " << res << " Raw counts: " << weight << endl;
+
+        delete hRawPhiPhi;
     }
-    double resolution = weightedResolution / totalWeight;
-    cout << "Weighted resolution for pT>9 GeV/c: " << resolution << " GeV/c^2" << endl;
+
+    double resolution = (totalWeight > 0)
+                            ? weightedResolution / totalWeight
+                            : 0.0;
+
+    cout << "Weighted resolution for pT > 9 GeV/c: "
+         << resolution << " GeV/c^2" << endl;
 
     // double resolution = 0.0127; // Obtained from the above commented code
 
@@ -206,7 +245,7 @@ void doublePhiOpti5VoigtChebyshev()
 
     fInitialCombinedFit->SetParLimits(0, 0.0, 1.0e4);
     fInitialCombinedFit->SetParLimits(1, 2.65, 2.75);
-    fInitialCombinedFit->SetParLimits(3, 0.012, 0.05);
+    fInitialCombinedFit->SetParLimits(3, 0.008, 0.08);
     fInitialCombinedFit->SetLineStyle(2);
     fInitialCombinedFit->SetLineColor(kMagenta);
     hInvMass->Fit(fInitialCombinedFit, "REBMS");
@@ -233,7 +272,7 @@ void doublePhiOpti5VoigtChebyshev()
     fitFunc->SetParLimits(1, 2.65, 2.75);
     fitFunc->SetParLimits(3, 0.008, 0.08);
 
-    TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "RIMELS");
+    TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "LIRMS");
 
     if (fitResultSB.Get() == nullptr)
     {
@@ -269,7 +308,7 @@ void doublePhiOpti5VoigtChebyshev()
     TF1 *fitBOnly = new TF1("fitBOnly", cheby3, FIT_MIN, FIT_MAX, 4);
     fitBOnly->SetParNames("p0", "p1", "p2", "p3");
     fitBOnly->SetParameters(fInitialCombinedFit->GetParameter(4), fInitialCombinedFit->GetParameter(5), fInitialCombinedFit->GetParameter(6), fInitialCombinedFit->GetParameter(7));
-    TFitResultPtr fitResultB = hInvMass->Fit(fitBOnly, "RLS0");
+    TFitResultPtr fitResultB = hInvMass->Fit(fitBOnly, "RILMES0");
 
     if (fitResultB.Get() == nullptr)
     {
@@ -342,28 +381,42 @@ void doublePhiOpti5VoigtChebyshev()
     cout << "Signal in +-3sigma is " << fitSignal->Integral(massFit - 10 * widthFit, massFit + 10 * widthFit) << endl;
     cout << "bkg p0 " << fitBkgFinal->GetParameter(0) << " p1 " << fitBkgFinal->GetParameter(1) << " p2 " << fitBkgFinal->GetParameter(2) << " p3 " << fitBkgFinal->GetParameter(3) << endl;
 
-    TLegend *legend = new TLegend(0.53, 0.72, 0.9, 0.92);
+    TLegend *legend = new TLegend(0.51, 0.67, 0.9, 0.88);
     legend->SetBorderSize(0);
     legend->SetFillStyle(0);
     legend->SetTextFont(42);
     legend->SetTextSize(0.03);
-    legend->AddEntry(hInvMass, Form("#Delta M < 0.005, #it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "pe");
-    // legend->AddEntry(hInvMassBkg, "#Delta M > 0.005", "pe");
+    legend->AddEntry((TObject *)0, Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "");
+    legend->AddEntry((TObject *)0, "#Delta M < 0.005", "");
+    // legend->AddEntry(hInvMass, Form("#Delta M < 0.005, #it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "pe");
+    // legend->AddEntry((TObject *)0, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX), "");
+
     legend->AddEntry(fitFunc, "Voigt + Chebyshev-3", "l");
     legend->AddEntry(fitBkgFinal, "Chebyshev-3 (bkg)", "l");
+
+    // legend->AddEntry(fitFunc, "Voigt + pol3", "l");
+    // legend->AddEntry(fitBkgFinal, "pol3 (bkg)", "l");
+
     legend->AddEntry(fitSignal, "Voigt", "l");
     legend->Draw();
 
     latex->DrawLatex(0.2, 0.45, Form("M = %.4f #pm %.4f GeV/c^{2}", massFit, massErr));
-    latex->DrawLatex(0.2, 0.40, Form("#Gamma = %.1f #pm %.1f MeV/c^{2}", widthFit * 1000, widthErr * 1000));
-    latex->DrawLatex(0.2, 0.35, Form("Resolution = %.1f MeV/c^{2} (fixed)", resolution * 1000));
-    latex->DrawLatex(0.2, 0.30, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
-    latex->DrawLatex(0.2, 0.25, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
-    latex->DrawLatex(0.2, 0.20, Form("p-value = %.3e", pValue));
-    latex->DrawLatex(0.2, 0.15, Form("Significance (Z) = %.2f #sigma", significance));
-    latex->DrawLatex(0.25, 0.85, "LHC26_pass1_skimmed");
+    latex->DrawLatex(0.2, 0.41, Form("#Gamma = %.1f #pm %.1f MeV/c^{2}", widthFit * 1000, widthErr * 1000));
+    latex->DrawLatex(0.2, 0.37, Form("Resolution = %.1f MeV/c^{2} (fixed)", resolution * 1000));
+    latex->DrawLatex(0.2, 0.33, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
+    latex->DrawLatex(0.2, 0.29, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
+    latex->DrawLatex(0.2, 0.25, Form("p-value = %.3e", pValue));
+    latex->DrawLatex(0.2, 0.21, Form("Significance (Z) = %.2f #sigma", significance));
+    latex->DrawLatex(0.22, 0.87, "LHC26_pass1_skimmed");
+    // latex->DrawLatex(0.22, 0.85, "LHC26_pass1_thin");
     // cInvMass->SaveAs(savepath + "/InvariantMassWithFit.png");
-    cInvMass->SaveAs("/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/New/Fit_Cheby_pt10.png");
+    latex->SetTextFont(22);
+    latex->SetTextSize(0.035);
+    // latex->DrawLatex(0.55, 0.90, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX));
+    latex->DrawLatex(0.35, 0.96, "Voigt + Chebyshev-3 fit");
+    // latex->DrawLatex(0.35, 0.96, "Voigt + pol3 fit");
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_pol3_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
+    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_Cheby_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
 }
 
 //==============End of the main code==================

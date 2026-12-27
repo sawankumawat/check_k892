@@ -9,22 +9,22 @@ T *GetHisto(TFile *f, const std::string &name);
 
 void comparePhiMass()
 {
-    TString savePath = "../../output/doublePhi/LocalTests/PhiInvMass";
-    TFile *f1 = OpenFile((savePath + "/PhiParams26.root").Data());
-    // TFile *f2 = OpenFile((savePath + "/PhiParams25.root").Data());
-    // TFile *f2 = OpenFile((savePath + "/PhiParams25_Shifted.root").Data());
-    TFile *f2 = OpenFile((savePath + "/PhiParams25_aiam.root").Data());
+    TString savePath = "../../output/doublePhi/LocalTests/PhiInvMass/New";
+    // TFile *f1 = OpenFile((savePath + "/PhiParams26.root").Data());
+    // TFile *f2 = OpenFile((savePath + "/PhiParams25_aiam.root").Data());
 
-    TFile *f3 = OpenFile("PhiMomentumScaleVsPt/PhiMomentumScaleVsPt.root");
-    TGraphErrors *gPhiMassSBcode2025 = GetHisto<TGraphErrors>(f3, "gPhiMass2025");
-    TGraphErrors *gPhiMassSBcode2026 = GetHisto<TGraphErrors>(f3, "gPhiMass2026");
+    // TFile *f1 = OpenFile((savePath + "/PhiParams26Raw.root").Data());
+    // TFile *f2 = OpenFile((savePath + "/PhiParams26Shifted.root").Data());
+
+    TFile *f1 = OpenFile((savePath + "/PhiParams25Shifted_new.root").Data());
+    TFile *f2 = OpenFile((savePath + "/PhiParams26Shifted_new.root").Data());
+    TFile *f3 = OpenFile((savePath + "/PhiParamsReconstructed.root").Data());
+    TFile *f4 = OpenFile((savePath + "/PhiParamsGenerated.root").Data());
 
     TGraphErrors *gMassVsPt1 = GetHisto<TGraphErrors>(f1, "gMassVsPt");
     TGraphErrors *gMassVsPt2 = GetHisto<TGraphErrors>(f2, "gMassVsPt");
-
-    // TFile *f4 = OpenFile((savePath + "/PhiParams25_aiamShifted.root").Data());
-    TFile *f4 = OpenFile((savePath + "/PhiParams25_aiamShifted_opti10.root").Data());
-    TGraphErrors *gMassVsPt3 = GetHisto<TGraphErrors>(f4, "gMassVsPt");
+    TGraphErrors *gMassVsPt3 = GetHisto<TGraphErrors>(f3, "gMassVsPt");
+    TGraphErrors *gMassVsPt4 = GetHisto<TGraphErrors>(f4, "gMassVsPt");
 
     TCanvas *cMassVsPt = new TCanvas("cMassVsPt", "Mass vs Pt", 720, 720);
     SetCanvasStyle(cMassVsPt, 0.20, 0.03, 0.05, 0.15);
@@ -32,7 +32,8 @@ void comparePhiMass()
     gMassVsPt1->SetMarkerColor(kRed);
     gMassVsPt1->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
     gMassVsPt1->GetYaxis()->SetTitle("M_{#Phi} (GeV/#it{c}^{2})");
-    gMassVsPt1->GetYaxis()->SetRangeUser(1.0168, 1.0218);
+    // gMassVsPt1->GetYaxis()->SetRangeUser(1.0179, 1.0208);
+    gMassVsPt1->GetYaxis()->SetRangeUser(1.0191, 1.0199);
     SetGraphErrorStyle(gMassVsPt1);
     gMassVsPt1->GetYaxis()->SetTitleOffset(2.1);
     gMassVsPt1->SetLineColor(kRed);
@@ -42,25 +43,21 @@ void comparePhiMass()
     gMassVsPt2->SetLineColor(kBlue);
     gMassVsPt2->Draw("pe same");
 
-    // SetGraphErrorStyle(gPhiMassSBcode2026);
-    // gPhiMassSBcode2026->SetMarkerColor(kGreen + 2);
-    // gPhiMassSBcode2026->SetLineColor(kGreen + 2);
-    // gPhiMassSBcode2026->Draw("p same");
-    // SetGraphErrorStyle(gPhiMassSBcode2025);
-    // gPhiMassSBcode2025->SetMarkerColor(kMagenta);
-    // gPhiMassSBcode2025->SetLineColor(kMagenta);
-    // gPhiMassSBcode2025->Draw("p same");
+    SetGraphErrorStyle(gMassVsPt3);
+    gMassVsPt3->SetMarkerColor(kGreen + 2);
+    gMassVsPt3->SetLineColor(kGreen + 2);
+    gMassVsPt3->Draw("pe same");
 
-    // SetGraphErrorStyle(gMassVsPt3);
-    // gMassVsPt3->SetMarkerColor(kGreen + 2);
-    // gMassVsPt3->SetLineColor(kGreen + 2);
-    // gMassVsPt3->Draw("pe same");
+    SetGraphErrorStyle(gMassVsPt4);
+    gMassVsPt4->SetMarkerColor(kMagenta);
+    gMassVsPt4->SetLineColor(kMagenta);
+    gMassVsPt4->Draw("pe same");
 
     TLine *linePDG = new TLine(0.5, 1.019460, 22, 1.019460);
     linePDG->SetLineColor(kBlack);
     linePDG->SetLineStyle(2);
     linePDG->SetLineWidth(2);
-    // linePDG->Draw();
+    linePDG->Draw();
     TBox *boxPDG = new TBox(0.5, 1.019460 - 0.000016, 22, 1.019460 + 0.000016);
     boxPDG->SetFillColor(kGray);
     boxPDG->SetFillStyle(3001);
@@ -72,7 +69,11 @@ void comparePhiMass()
     lineTheory->SetLineWidth(2);
     // lineTheory->Draw();
 
-    TLegend *legend = new TLegend(0.25, 0.20, 0.85, 0.40);
+    TLegend *legend = new TLegend(0.45, 0.20, 0.9, 0.40);
+    legend->SetFillStyle(0);
+    legend->SetBorderSize(0);
+    legend->SetTextFont(42);
+    legend->SetTextSize(0.03);
     // legend->SetNColumns(2);
     // legend->AddEntry((TObject *)0, "Sawan code", "");
     // legend->AddEntry((TObject *)0, "Sourav Bhaiya code", "");
@@ -82,52 +83,62 @@ void comparePhiMass()
     // // legend->AddEntry(linePDG, "PDG Mass", "l");
     // legend->AddEntry(gPhiMassSBcode2025, "LHC25_skimmed", "p");
 
-    legend->AddEntry(gMassVsPt1, "LHC26_skimmed", "p");
-    legend->AddEntry(gMassVsPt2, "LHC25_skimmed", "p");
+    // legend->AddEntry(gMassVsPt1, "LHC26_skimmed", "p");
+    // legend->AddEntry(gMassVsPt2, "LHC25_skimmed", "p");
+
+    // legend->SetHeader("LHC25_skimmed");
+    legend->AddEntry(gMassVsPt1, "2026 (after shift)", "p");
+    legend->AddEntry(gMassVsPt2, "2025 (after shift)", "p");
+    legend->AddEntry(gMassVsPt3, "Reconstructed", "p");
+    legend->AddEntry(gMassVsPt4, "Generated", "p");
+
+    // legend->AddEntry(gMassVsPt1, "Before shift", "p");
+    // legend->AddEntry(gMassVsPt2, "After shift", "p");
+    legend->AddEntry(linePDG, "PDG Mass (1.01946 GeV/#it{c}^{2})", "l");
+
     // legend->AddEntry(gMassVsPt3, "LHC25_skimmed (Kaon momentum shifted)", "p");
-    // legend->AddEntry(linePDG, "PDG Mass (1.01946 GeV/#it{c}^{2})", "l");
     // legend->AddEntry(lineTheory, "Theoretical Mass (1.021 GeV/#it{c}^{2})", "l");
 
     legend->SetTextFont(42);
     legend->SetTextSize(0.03);
     legend->SetBorderSize(0);
     legend->Draw();
-    cMassVsPt->SaveAs("../../output/doublePhi/LocalTests/PhiMassShift/PhiMassVsPt_Compare.pdf");
+    cMassVsPt->SaveAs("../../output/doublePhi/LocalTests/PhiMassShift/2526GenRec_PhiMassCompare.png");
 
-    TFile *fOutput = new TFile("PhiMassVsPt.root", "recreate");
-    fOutput->cd();
-    gMassVsPt1->Write("gMassVsPt2026");
-    gMassVsPt2->Write("gMassVsPt2025");
-    linePDG->Write("linePDG");
-    lineTheory->Write("lineTheory");
+    // TFile *fOutput = new TFile("PhiMassVsPt.root", "recreate");
+    // fOutput->cd();
+    // gMassVsPt1->Write("gMassVsPt2026");
+    // gMassVsPt2->Write("gMassVsPt2025");
+    // linePDG->Write("linePDG");
+    // lineTheory->Write("lineTheory");
 
-    TGraphErrors *gMassShift = new TGraphErrors(gMassVsPt1->GetN());
-    for (int i = 0; i < gMassVsPt1->GetN(); i++)
-    {
-        double x1, y1, x2, y2;
-        gMassVsPt1->GetPoint(i, x1, y1);
-        gMassVsPt2->GetPoint(i, x2, y2);
-        gMassShift->SetPoint(i, x1, y1 - y2);
-        gMassShift->SetPointError(i, 0, sqrt(pow(gMassVsPt1->GetErrorY(i), 2) + pow(gMassVsPt2->GetErrorY(i), 2)));
-        cout << "Bin " << i << ": Pt = " << x1
-             << ", Mass (2026): " << y1 << ", Mass (2025): " << y2 << endl;
-    }
-    TCanvas *cMassShift = new TCanvas("cMassShift", "Mass Shift vs Pt", 720, 720);
-    SetCanvasStyle(cMassShift, 0.20, 0.03, 0.05, 0.15);
-    gMassShift->SetMarkerStyle(20);
-    gMassShift->SetMarkerColor(kBlack);
-    gMassShift->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
-    gMassShift->GetYaxis()->SetTitle("#Delta M_{#Phi} (GeV/#it{c}^{2})");
-    gMassShift->GetYaxis()->SetRangeUser(-0.0007, 0.0017);
-    SetGraphErrorStyle(gMassShift);
-    gMassShift->GetYaxis()->SetTitleOffset(2.1);
-    gMassShift->Draw("AP");
-    TLatex *latex = new TLatex();
-    latex->SetNDC();
-    latex->SetTextFont(42);
-    latex->SetTextSize(0.035);
-    latex->DrawLatex(0.25, 0.85, "#Delta M_{#Phi} (LHC25_skimmed - LHC26_skimmed)");
-    // cMassShift->SaveAs("PhiMassShiftVsPt.png");
+    // TGraphErrors *gMassShift = new TGraphErrors(gMassVsPt1->GetN());
+    // for (int i = 0; i < gMassVsPt1->GetN(); i++)
+    // {
+    //     double x1, y1, x2, y2;
+    //     gMassVsPt1->GetPoint(i, x1, y1);
+    //     gMassVsPt2->GetPoint(i, x2, y2);
+    //     gMassShift->SetPoint(i, x1, y1 - y2);
+    //     gMassShift->SetPointError(i, 0, sqrt(pow(gMassVsPt1->GetErrorY(i), 2) + pow(gMassVsPt2->GetErrorY(i), 2)));
+    //     cout << "Bin " << i << ": Pt = " << x1
+    //          << ", Mass (2026): " << y1 << ", Mass (2025): " << y2 << endl;
+    // }
+    // TCanvas *cMassShift = new TCanvas("cMassShift", "Mass Shift vs Pt", 720, 720);
+    // SetCanvasStyle(cMassShift, 0.20, 0.03, 0.05, 0.15);
+    // gMassShift->SetMarkerStyle(20);
+    // gMassShift->SetMarkerColor(kBlack);
+    // gMassShift->GetXaxis()->SetTitle("#it{p}_{T} (GeV/c)");
+    // gMassShift->GetYaxis()->SetTitle("#Delta M_{#Phi} (GeV/#it{c}^{2})");
+    // gMassShift->GetYaxis()->SetRangeUser(-0.0007, 0.0017);
+    // SetGraphErrorStyle(gMassShift);
+    // gMassShift->GetYaxis()->SetTitleOffset(2.1);
+    // gMassShift->Draw("AP");
+    // TLatex *latex = new TLatex();
+    // latex->SetNDC();
+    // latex->SetTextFont(42);
+    // latex->SetTextSize(0.035);
+    // latex->DrawLatex(0.25, 0.85, "#Delta M_{#Phi} (LHC25_skimmed - LHC26_skimmed)");
+    // // cMassShift->SaveAs("PhiMassShiftVsPt.png");
 
     // TGraphErrors *gPurity25 = GetHisto<TGraphErrors>(f2, "gPurity");
     // TGraphErrors *gPurity26 = GetHisto<TGraphErrors>(f1, "gPurity");

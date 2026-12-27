@@ -47,10 +47,10 @@ void doublePhiOpti5Voigt_UL()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/Pair/processopti5/AnalysisResults.root");
 
     ////=====New===========
-    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root");
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults23_opti5.root");
-    TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_noTrigger.root"); // no trigger
 
     THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassDoublePhi");
@@ -157,7 +157,7 @@ void doublePhiOpti5Voigt_UL()
     // cInvMass->SaveAs(savepath + "/New/InvariantMassWithoutFit.png");
 
     //// File to obtain the phi-phi peak resolution
-    TFile *fileRes = OpenFile("../../massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    TFile *fileRes = OpenFile("massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
 
     TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
     TAxis *ptAxis = hUnlikeClone2->GetAxis(1);
@@ -720,7 +720,7 @@ void doublePhiOpti5Voigt_UL()
     legLeft->SetFillStyle(0);
     legLeft->SetTextFont(42);
     legLeft->SetTextSize(0.032);
-    legLeft->AddEntry((TObject *)0, Form("%.1f < #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT), "");
+    legLeft->AddEntry((TObject *)0, Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "");
     legLeft->AddEntry((TObject *)0, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX), "");
     legLeft->AddEntry(fitFunc, "Voigt + expol3", "l");
     legLeft->AddEntry(fitBkgFinal, "expol3 (bkg)", "l");
@@ -946,7 +946,7 @@ void doublePhiOpti5Voigt_UL()
     //============================================================
     // Plot: Signal-yield likelihood profile (-2 Delta ln L vs N_sig)
     //============================================================
-    TCanvas *cYieldProf = new TCanvas("cYieldProf", "Signal Yield Likelihood Profile", 800, 720);
+    TCanvas *cYieldProf = new TCanvas("cYieldProf", "Signal Yield Likelihood Profile", 720, 720);
     SetCanvasStyle(cYieldProf, 0.15, 0.04, 0.06, 0.15);
 
     double yMaxProf = std::max(10.0, 1.25 * q0Yield);
@@ -974,7 +974,7 @@ void doublePhiOpti5Voigt_UL()
     TLine *lineOne = new TLine(0.0, 1.0, nMax, 1.0);
     lineOne->SetLineStyle(3);
     lineOne->SetLineColor(kGray + 2);
-    lineOne->Draw();
+    // lineOne->Draw();
 
     TGraph *gZeroPt = new TGraph();
     gZeroPt->SetPoint(0, 0.0, q0Yield);
@@ -983,24 +983,26 @@ void doublePhiOpti5Voigt_UL()
     gZeroPt->SetMarkerSize(1.2);
     gZeroPt->Draw("P SAME");
 
-    TLegend *legY = new TLegend(0.48, 0.66, 0.92, 0.89);
+    TLegend *legY = new TLegend(0.23, 0.72, 0.60, 0.91);
     legY->SetBorderSize(0);
     legY->SetFillStyle(0);
     legY->SetTextFont(42);
-    legY->SetTextSize(0.032);
-    legY->AddEntry(gYFreeBoth, "Mass & width free (profiled)", "l");
-    legY->AddEntry(gYFixedM, "Mass fixed, width free", "l");
-    legY->AddEntry(gYFixedBoth, "Mass & width fixed", "l");
-    legY->AddEntry(gZeroPt, Form("B-only (q_{0} = %.2f)", q0Yield), "p");
+    legY->SetTextSize(0.03);
+    legY->AddEntry(gYFreeBoth, "M and #Gamma profiled", "l");
+    legY->AddEntry(gYFixedM, "M fixed and #Gamma profiled", "l");
+    legY->AddEntry(gYFixedBoth, "M and #Gamma fixed", "l");
+    legY->AddEntry(gZeroPt, Form("Bkg.#minus only (q_{0} = %.2f)", q0Yield), "p");
+    // legY->AddEntry((TObject *)0, Form("#it{N}_{sig} = %.1f #pm %.1f", nHat, nErr), "");
+    // legY->AddEntry((TObject *)0, Form("Local significance (#sqrt{q_{0}}_ = %.2f (mass and width profiled)", TMath::Sqrt(q0Yield)), "");
     legY->Draw();
 
     TLatex *latY = new TLatex();
     latY->SetNDC();
     latY->SetTextFont(42);
-    latY->SetTextSize(0.032);
-    latY->DrawLatex(0.18, 0.85, Form("#it{N}_{sig} = %.1f #pm %.1f", nHat, nErr));
-    latY->DrawLatex(0.18, 0.80, Form("#it{N}_{sig}/#delta#it{N}_{sig} = %.2f", wald));
-    latY->DrawLatex(0.18, 0.75, Form("#sqrt{q_{0}} = %.2f (uncalibrated)", TMath::Sqrt(q0Yield)));
+    latY->SetTextSize(0.03);
+    latY->DrawLatex(0.22, 0.68, Form("#it{N}_{sig} = %.1f #pm %.1f", nHat, nErr));
+    // latY->DrawLatex(0.18, 0.80, Form("#it{N}_{sig}/#delta#it{N}_{sig} = %.2f", wald));
+    latY->DrawLatex(0.22, 0.63, Form("Significance (#sqrt{q_{0}}) = %.2f (M and #Gamma profiled)", TMath::Sqrt(q0Yield)));
 
     cYieldProf->Update();
     cYieldProf->SaveAs(savepath + Form("/YieldProfile_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));

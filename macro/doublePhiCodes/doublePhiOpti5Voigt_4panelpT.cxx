@@ -27,7 +27,7 @@ Double_t VoigtExpol(Double_t *x, Double_t *par)
     return (vgt + poly3);
 }
 
-void doublePhiOpti5Voigt_4panel()
+void doublePhiOpti5Voigt_4panelpT()
 {
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
@@ -46,9 +46,10 @@ void doublePhiOpti5Voigt_4panel()
         {8.0, 9.0},
         {9.0, 10.0},
         {10.0, 12.0},
-        {12.0, 50.0}};
+        {12.0, 500.0}};
 
-    TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     if (!fInput)
         return;
 
@@ -57,7 +58,7 @@ void doublePhiOpti5Voigt_4panel()
         return;
 
     // Resolution file (open once)
-    TFile *fileRes = OpenFile("../../massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    TFile *fileRes = OpenFile("massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
     if (!fileRes)
         return;
     TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
@@ -79,7 +80,7 @@ void doublePhiOpti5Voigt_4panel()
         int highpT = hUnlike->GetAxis(1)->FindBin(maxPhiPhipT - 0.001);
 
         int lowDeltaM = hUnlike->GetAxis(6)->FindBin(0.0 + 0.00001);
-        int highDeltaM = hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
+        int highDeltaM = (ip == 0) ?  hUnlike->GetAxis(6)->FindBin(0.004 - 0.00001) : hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
 
         hUnlike->GetAxis(1)->SetRange(lowpT, highpT);
         hUnlike->GetAxis(6)->SetRange(lowDeltaM, highDeltaM);
@@ -260,10 +261,10 @@ void doublePhiOpti5Voigt_4panel()
         ptBanner->SetTextFont(62);
         ptBanner->SetTextSize(0.042);
         ptBanner->SetTextAlign(22);
-        // if (minPhiPhipT < 11)
-        ptBanner->AddText(Form("%.1f < #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT));
-        // else
-        //     ptBanner->AddText(Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT));
+        if (minPhiPhipT < 11)
+        ptBanner->AddText(Form("%.1f > #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT));
+        else
+            ptBanner->AddText(Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT));
         ptBanner->Draw();
 
         // Legend
@@ -272,7 +273,7 @@ void doublePhiOpti5Voigt_4panel()
         legend->SetFillStyle(0);
         legend->SetTextFont(42);
         legend->SetTextSize(0.032);
-        legend->AddEntry((TObject *)0, "#Delta#it{M}_{#phi} < 0.005 GeV/#it{c}^{2}", "");
+        (ip == 0) ? legend->AddEntry((TObject *)0, "#Delta#it{M}_{#phi} < 0.004 GeV/#it{c}^{2}", "") : legend->AddEntry((TObject *)0, "#Delta#it{M}_{#phi} < 0.005 GeV/#it{c}^{2}", "");
         legend->AddEntry(fitFunc, "Voigt + expol3", "l");
         legend->AddEntry(fitBkgFinal, "expol3 (bkg)", "l");
         legend->AddEntry(fitSignal, "Voigt", "l");
@@ -299,7 +300,7 @@ void doublePhiOpti5Voigt_4panel()
     }
 
     cAll->Update();
-    cAll->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTVariation/Fit_expol_4panel_pT8-50.pdf");
+    // cAll->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTVariation/Fit_expol_4panel_pT8-50.pdf");
 }
 
 //==============End of the main code==================

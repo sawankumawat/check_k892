@@ -1884,7 +1884,7 @@ std::vector<double> massEdges(int lo, int hi, int width)
   e.push_back(.001 * hi);
   return e;
 }
-void DoublePhiSpectraLikelihood(const char *input = "../../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper_voigt5", double ptMax = 50., bool runLegacyBWLocal = false, bool widthOnly = true)
+void DoublePhiSpectraLikelihood(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper_voigt6", double ptMax = 50., bool runLegacyBWLocal = false, bool widthOnly = true)
 {
 
   TFile source(input);

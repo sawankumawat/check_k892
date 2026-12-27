@@ -1243,7 +1243,7 @@ std::vector<double> massEdges(int lo, int hi, int width)
   e.push_back(.001 * hi);
   return e;
 }
-void DoublePhiSpectra(const char *input = "../../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root", const char *output = "paper7", double ptMax = 200.)
+void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/MassShift/AnalysisResults_26Shift.root", const char *output = "paper9", double ptMax = 200., int fitResidual = 1) // The voigtian resolution is fixed to 12.7 MeV. Change it if you change rebin
 {
   const auto start = std::chrono::steady_clock::now();
 
@@ -1703,7 +1703,7 @@ void DoublePhiSpectra(const char *input = "../../../../OutputDoublePhi/New/proce
     // residual->SetMinimum(-1.25 * resMax);
     // residual->SetMaximum(1.15 * resMax); // Leaves headroom below seam so top Y-label doesn't clip
     residual->SetMinimum(-350);
-    residual->SetMaximum(350);
+    residual->SetMaximum(430);
 
     residual->SetMarkerStyle(20);
     residual->SetMarkerSize(0.85);
@@ -1736,6 +1736,77 @@ void DoublePhiSpectra(const char *input = "../../../../OutputDoublePhi/New/proce
     zeroLine->Draw("SAME");
 
     residual->Draw(rightAxis ? "E1 Y+ SAME" : "E1 SAME");
+
+    if (fitResidual == 1)
+    {
+      TF1 *fRes = nullptr;
+      TFitResultPtr rFit(-1);
+
+      if (!rightAxis) // Left panel: Voigtian fit
+      {
+        fRes = new TF1(Form("fRes_%d", col), [](double *x, double *p)
+                       { return p[0] * TMath::Voigt(x[0] - p[1], p[2], p[3]); }, 2.420, 2.900, 4);
+        fRes->SetParNames("Norm", "Mean", "Sigma", "Gamma");
+        fRes->SetParameter(0, std::max(1.0, residual->GetMaximum() * 0.05));
+        fRes->SetParameter(1, 2.690);
+        fRes->SetParLimits(1, 2.630, 2.750);
+        fRes->FixParameter(2, 0.0127); // Resolution fixed to 12.7 MeV
+        fRes->SetParameter(3, 0.030);
+        fRes->SetParLimits(3, 0.008, 0.080); // Width limited to 8 - 80 MeV
+        fRes->SetLineColor(kGreen + 2);
+        fRes->SetLineWidth(2);
+        fRes->SetNpx(1000);
+
+        rFit = residual->Fit(fRes, "RIEBMS");
+        fRes->Draw("SAME");
+
+        const int ndf = fRes->GetNDF();
+        const double chi2ndf = (ndf > 0) ? (fRes->GetChisquare() / ndf) : 0.0;
+        // label(0.22, 0.89, "Fit: Voigtian", 0.044);
+        // label(0.22, 0.81, Form("#chi^{2}/NDF = %.2f / %d = %.2f", fRes->GetChisquare(), ndf, chi2ndf), 0.042);
+
+        auto lRes = legend(0.20, 0.84, 0.70, 0.96);
+        lRes->SetFillStyle(0);
+        lRes->SetBorderSize(0);
+        lRes->SetTextFont(42);
+        lRes->SetTextSize(0.044);
+        lRes->SetMargin(0.18);
+        lRes->AddEntry(fRes, "Voigtian fit", "l");
+        lRes->AddEntry((TObject *)nullptr, Form("#chi^{2}/NDF = %.2f / %d = %.2f", fRes->GetChisquare(), ndf, chi2ndf), "");
+        lRes->Draw();
+      }
+      else // Right panel: pol1 fit
+      {
+        fRes = new TF1(Form("fRes_%d", col), "pol1", 2.420, 2.900);
+        fRes->SetLineColor(kMagenta);
+        fRes->SetLineWidth(2);
+        fRes->SetNpx(1000);
+
+        rFit = residual->Fit(fRes, "RQMS");
+        fRes->Draw("SAME");
+
+        const int ndf = fRes->GetNDF();
+        const double chi2ndf = (ndf > 0) ? (fRes->GetChisquare() / ndf) : 0.0;
+        // label(0.06, 0.89, "Fit: pol1", 0.044);
+        // label(0.06, 0.81, Form("#chi^{2}/NDF = %.2f / %d = %.2f", fRes->GetChisquare(), ndf, chi2ndf), 0.042);
+
+        auto lRes = legend(0.04, 0.84, 0.54, 0.96);
+        lRes->SetFillStyle(0);
+        lRes->SetBorderSize(0);
+        lRes->SetTextFont(42);
+        lRes->SetTextSize(0.044);
+        lRes->SetMargin(0.18);
+        lRes->AddEntry(fRes, "pol1 fit", "l");
+        lRes->AddEntry((TObject *)nullptr, Form("#chi^{2}/NDF = %.2f / %d = %.2f", fRes->GetChisquare(), ndf, chi2ndf), "");
+        lRes->Draw();
+      }
+
+      if (fRes)
+      {
+        out.cd();
+        fRes->Write();
+      }
+    }
 
     out.cd();
     residual->Write();
@@ -2087,12 +2158,12 @@ void DoublePhiSpectra(const char *input = "../../../../OutputDoublePhi/New/proce
     gSigPurDR->SetLineWidth(2);
     gSigPurDR->Draw("PL SAME");
 
-    // auto cutLine = new TLine(xMaxDR, 0.0, xMaxDR, 1.12 * yMaxDR);
-    auto cutLine = new TLine(5.0, 0.0, 5.0, 1.12 * yMaxDR);
+    auto cutLine = new TLine(xMaxDR, 0.0, xMaxDR, 1.12 * yMaxDR);
+    // auto cutLine = new TLine(5.0, 0.0, 5.0, 1.12 * yMaxDR);
     cutLine->SetLineColor(kRed + 1);
     cutLine->SetLineStyle(2);
     cutLine->SetLineWidth(2);
-    // cutLine->Draw("SAME");
+    cutLine->Draw("SAME");
 
     // label(0.20, 0.83, "#bf{ALICE}", 0.058);
     // label(0.20, 0.75, ptLabel, 0.045);
@@ -2101,7 +2172,7 @@ void DoublePhiSpectra(const char *input = "../../../../OutputDoublePhi/New/proce
     auto legDR = legend(0.42, 0.22, 0.92, 0.36);
     legDR->SetTextSize(0.04);
     legDR->AddEntry(gSigPurDR, "#frac{S}{#sqrt{S+B}} #times #frac{S}{S+B}", "l");
-    // legDR->AddEntry(cutLine, Form("Max around #Delta#it{R} = %.1f MeV/#it{c}^{2}", xMaxDR), "l");
+    legDR->AddEntry(cutLine, Form("Max around #Delta#it{R} = %.1f MeV/#it{c}^{2}", xMaxDR), "l");
     legDR->Draw();
 
     out.cd();

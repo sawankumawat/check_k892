@@ -42,7 +42,7 @@ void doublePhiOpti5Voigt_4panelfit()
         {2.50, 2.82}
     };
 
-    TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     if (!fInput) return;
 
     THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassDoublePhi");
@@ -69,7 +69,7 @@ void doublePhiOpti5Voigt_4panelfit()
     hInvMassBase->SetTitle("");
 
     // Weighted detector resolution for fixed pT > 9 GeV/c
-    TFile *fileRes = OpenFile("../../massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    TFile *fileRes = OpenFile("massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
     if (!fileRes) return;
     TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
 

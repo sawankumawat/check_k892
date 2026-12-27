@@ -42,11 +42,11 @@ void SpectraRatio_pTDiffKstarPhi()
 
     TH1F *hPhi_statHM = (TH1F *)fPhi->Get("Spectra/01/hStat");
     TH1F *hPhi_sysHM = (TH1F *)fPhi->Get("Spectra/01/hSys");
-    TH1F *hPhi_sysUncorrHM = (TH1F *)fPhi->Get("Spectra/01/hSys"); // Does not have uncorrelated systematic, so using total systematic
+    TH1F *hPhi_sysUncorrHM = (TH1F *)fPhi->Get("Spectra/01/hSysUncorr");
 
     TH1F *hPhi_statLM = (TH1F *)fPhi->Get("Spectra/10/hStat");
     TH1F *hPhi_sysLM = (TH1F *)fPhi->Get("Spectra/10/hSys");
-    TH1F *hPhi_sysUncorrLM = (TH1F *)fPhi->Get("Spectra/10/hSys"); // Does not have uncorrelated systematic, so using total systematic
+    TH1F *hPhi_sysUncorrLM = (TH1F *)fPhi->Get("Spectra/10/hSysUncorr");
 
     cout << "Number of kaon bins in HM: " << hPhi_statHM->GetNbinsX() << endl;
     cout << "Number of kaon bins in LM: " << hPhi_statLM->GetNbinsX() << endl;
@@ -470,7 +470,7 @@ void SpectraRatio_pTDiffKstarPhi()
     // hKstarK0sRatioLM_Uncorr->Draw("e2 same");
 
     // Now open the spectra file in EPOS
-    TFile *fEPOS_spectra = OpenFile("/home/sawan/Storage/EPOS4_Resonance/yield_outfile_light_Bongfix3.root");
+    TFile *fEPOS_spectra = OpenFile("/home/sawan/Storage/EPOS4_Resonance/yield_outfile_light_Bongfix6.root");
 
     TH1F *hEPOS_UrQMDOFF_KstarHM = (TH1F *)fEPOS_spectra->Get("Kstar_Mult_Spectra_OFF/hKstar_Pt_OFF_Cent9");
     TH1F *hEPOS_UrQMDOFF_KstarLM = (TH1F *)fEPOS_spectra->Get("Kstar_Mult_Spectra_OFF/hKstar_Pt_OFF_Cent0");
@@ -495,7 +495,8 @@ void SpectraRatio_pTDiffKstarPhi()
     // ============================================================
 
     // double mergedBins[] = {0.0, 0.4, 0.8, 1.2, 1.6, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0}; // Note: since the graph is used for draw, it will draw upto bin center. so if last bin is 8-10, then it will draw upto 9 only.
-    double mergedBins[] = {0.3, 0.4, 0.8, 1.2, 1.6, 2.0, 3.0, 4.0, 6.0};
+    // double mergedBins[] = {0.3, 0.4, 0.8, 1.2, 1.6, 2.0, 3.0, 4.0, 6.0};
+    double mergedBins[] = {0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0};
 
     const int nMergedBins = sizeof(mergedBins) / sizeof(double) - 1;
 
@@ -547,7 +548,7 @@ void SpectraRatio_pTDiffKstarPhi()
             double relKstarHM = kstarErrHM / kstarHM;
             double relphiHM = phiErrHM / phiHM;
 
-            double ratioErrHM = ratioHM * sqrt(relKstarHM * relKstarHM + relphiHM * relphiHM) / 2.0;
+            double ratioErrHM = ratioHM * sqrt(relKstarHM * relKstarHM + relphiHM * relphiHM);
 
             hEPOS_UrQMDOFF_KstarK0sRatioHM->SetBinContent(i + 1, ratioHM);
             hEPOS_UrQMDOFF_KstarK0sRatioHM->SetBinError(i + 1, ratioErrHM);
@@ -563,7 +564,7 @@ void SpectraRatio_pTDiffKstarPhi()
             double relKstarLM = kstarErrLM / kstarLM;
             double relphiLM = phiErrLM / phiLM;
 
-            double ratioErrLM = ratioLM * sqrt(relKstarLM * relKstarLM + relphiLM * relphiLM) / 2.0;
+            double ratioErrLM = ratioLM * sqrt(relKstarLM * relKstarLM + relphiLM * relphiLM);
             hEPOS_UrQMDOFF_KstarK0sRatioLM->SetBinContent(i + 1, ratioLM);
             hEPOS_UrQMDOFF_KstarK0sRatioLM->SetBinError(i + 1, ratioErrLM);
         }

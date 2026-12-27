@@ -28,11 +28,13 @@ void doublePhiOpti5Voigt()
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit";
-    int rebinFactor = 8;
+    int rebinFactor = 12;
     float minPhiPhipT = 9.0;
     float maxPhiPhipT = 100.0; // 100.0
-    const double FIT_MIN = 2.42;
-    const double FIT_MAX = 2.90;
+    const double FIT_MIN = 2.40;
+    const double FIT_MAX = 3.00;
+    double deltaMCut = 0.005;
+    bool is2025 = true;
 
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
@@ -41,10 +43,15 @@ void doublePhiOpti5Voigt()
 
     ////=====New===========
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
-    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003.root");
-    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults23_opti5.root");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_2003.root");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults25aiam_opti5_2003.root"); // 2025
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_noTrigger.root"); // no trigger
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults26_PhiPt3.root"); // pT(Phi) > 3 GeV
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/DeltaMPhi/AnalysisResults_25DeltaMPhi.root"); // Modified deltaM cut
+
+    ////Paths used from laptop
     // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
-    TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_noTrigger.root"); // no trigger
+    // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_noTrigger.root"); // no trigger
     // TFile *fInput = OpenFile("../../../OutputDoublePhi/AnalysisResults_LHC25aiam.root");
 
     THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassDoublePhi");
@@ -59,6 +66,9 @@ void doublePhiOpti5Voigt()
     TH1D *hDeltaM = hUnlike->Projection(6, "E");
     TH1D *hnKaonTOF = hUnlike->Projection(7, "E");
     TH1D *hCombinedPID4Kaon = hUnlike->Projection(8, "E");
+
+    cout << "Number of bins in projection 0 (Invariant Mass): " << hUnlike->GetAxis(0)->GetNbins() << endl;
+    cout << "Min mass "<< hUnlike->GetAxis(0)->GetXmin() << ", Max mass " << hUnlike->GetAxis(0)->GetXmax() << endl;
 
     int lowpT = hUnlike->GetAxis(1)->FindBin(minPhiPhipT + 0.001);
     int highpT = hUnlike->GetAxis(1)->FindBin(maxPhiPhipT - 0.001);
@@ -76,7 +86,7 @@ void doublePhiOpti5Voigt()
     int highPhi2Mass = hUnlike->GetAxis(5)->FindBin(1.04 - 0.0001);
 
     int lowDeltaM = hUnlike->GetAxis(6)->FindBin(0.0 + 0.00001);
-    int highDeltaM = hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
+    int highDeltaM = hUnlike->GetAxis(6)->FindBin(deltaMCut - 0.00001);
 
     int lownKaonTOF = hUnlike->GetAxis(7)->FindBin(0.0 + 0.0001);
     int highnKaonTOF = hUnlike->GetAxis(7)->FindBin(4.0 - 0.0001);
@@ -101,7 +111,7 @@ void doublePhiOpti5Voigt()
     hInvMass->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hInvMass->GetBinWidth(1) * 1000));
     hInvMass->GetXaxis()->SetNdivisions(505);
 
-    int lowDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(0.005 + 0.00001);
+    int lowDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(deltaMCut + 0.00001);
     int highDeltaMBkg = hUnlikeClone->GetAxis(6)->FindBin(100 - 0.00001);
     hUnlikeClone->GetAxis(6)->SetRange(lowDeltaMBkg, highDeltaMBkg);
 
@@ -136,11 +146,12 @@ void doublePhiOpti5Voigt()
 
     TCanvas *cInvMass = new TCanvas("cInvMass", "Invariant Mass", 720, 720);
     SetCanvasStyle(cInvMass, 0.15, 0.03, 0.05, 0.15);
-    hInvMass->GetYaxis()->SetRangeUser(1.9e3, 4.7e3); // pT>9
+    // hInvMass->GetYaxis()->SetRangeUser(1.9e3, 4.7e3); // pT>9
     // hInvMass->GetYaxis()->SetRangeUser(1.1e3, 2.9e3); // pT>10
     // hInvMass->GetYaxis()->SetRangeUser(5.9e3, 13.5e3); // 6 < pT < 7
     // hInvMass->GetYaxis()->SetRangeUser(2.8e3, 6.3e3); // 7 < pT < 8
     // hInvMass->GetYaxis()->SetRangeUser(80, 780); // 2025
+    hInvMass->GetYaxis()->SetRangeUser(hInvMass->GetMinimum() * 0.6, hInvMass->GetMaximum() * 1.2);
     hInvMass->Draw("pe");
 
     TLatex *latex = new TLatex();
@@ -152,7 +163,8 @@ void doublePhiOpti5Voigt()
     // cInvMass->SaveAs(savepath + "/New/InvariantMassWithoutFit.png");
 
     //// File to obtain the phi-phi peak resolution
-    TFile *fileRes = OpenFile("../../massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    // TFile *fileRes = OpenFile("../../massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    TFile *fileRes = OpenFile("massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
 
     TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
     TAxis *ptAxis = hUnlikeClone2->GetAxis(1);
@@ -262,7 +274,7 @@ void doublePhiOpti5Voigt()
     fInitialCombinedFit->SetParameter(0, 100.0);      // Signal yield
     fInitialCombinedFit->SetParameter(1, 2.70);       // Mass
     fInitialCombinedFit->FixParameter(2, resolution); // Gaussian Width (Detector Resolution)
-    fInitialCombinedFit->SetParameter(3, 0.015);      // Lorentzian Width (Resonance Width)
+    fInitialCombinedFit->SetParameter(3, 0.012);      // Lorentzian Width (Resonance Width)
 
     fInitialCombinedFit->SetParameter(4, fitBkg->GetParameter(0));
     fInitialCombinedFit->SetParameter(5, fitBkg->GetParameter(1));
@@ -288,11 +300,6 @@ void doublePhiOpti5Voigt()
     fitFunc->FixParameter(2, resolution);                           // Gaussian Width (detector Resolution)
     fitFunc->SetParameter(3, 0.015);                                // Lorentzian Width (Resonance Width)
 
-    // fitFunc->FixParameter(4, fInitialCombinedFit->GetParameter(4));
-    // fitFunc->FixParameter(5, fInitialCombinedFit->GetParameter(5));
-    // fitFunc->FixParameter(6, fInitialCombinedFit->GetParameter(6));
-    // fitFunc->FixParameter(7, fInitialCombinedFit->GetParameter(7));
-
     fitFunc->SetParameter(4, fInitialCombinedFit->GetParameter(4));
     fitFunc->SetParameter(5, fInitialCombinedFit->GetParameter(5));
     fitFunc->SetParameter(6, fInitialCombinedFit->GetParameter(6));
@@ -300,7 +307,8 @@ void doublePhiOpti5Voigt()
 
     fitFunc->SetParLimits(0, 0.0, 1.0e4);
     fitFunc->SetParLimits(1, 2.65, 2.75);
-    fitFunc->SetParLimits(3, 0.008, 0.08);
+    // fitFunc->SetParLimits(3, 0.008, 0.08);
+    fitFunc->SetParLimits(3, 0.008, 0.0437);
 
     // ROOT::Math::MinimizerOptions::SetDefaultMaxFunctionCalls(20000);
     TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "LIRMS");
@@ -417,8 +425,9 @@ void doublePhiOpti5Voigt()
     legend->SetFillStyle(0);
     legend->SetTextFont(42);
     legend->SetTextSize(0.03);
-    legend->AddEntry((TObject *)0, Form("%.1f < #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT), "");
-    legend->AddEntry((TObject *)0, "#Delta M < 0.005", "");
+    // legend->AddEntry((TObject *)0, Form("%.1f < #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT), "");
+    legend->AddEntry((TObject *)0, Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "");
+    legend->AddEntry((TObject *)0, Form("#Delta M < %.3f GeV/#it{c}^{2}", deltaMCut), "");
     // legend->AddEntry(hInvMass, Form("#Delta M < 0.005, #it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "pe");
     // legend->AddEntry((TObject *)0, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX), "");
     legend->AddEntry(fitFunc, "Voigt + expol3", "l");
@@ -433,16 +442,18 @@ void doublePhiOpti5Voigt()
     latex->DrawLatex(0.2, 0.27, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
     latex->DrawLatex(0.2, 0.23, Form("p-value = %.3e", pValue));
     latex->DrawLatex(0.2, 0.19, Form("Significance (Z) = %.2f #sigma", significance));
-    // latex->DrawLatex(0.22, 0.85, "LHC26_pass1_skimmed");
-    latex->DrawLatex(0.22, 0.85, "LHC26_pass1_thin");
-    // latex->DrawLatex(0.22, 0.85, "LHC25aiam_pass1_skimmed");
+    (is2025) ? latex->DrawLatex(0.22, 0.85, "LHC25aiam_pass1_skimmed") : latex->DrawLatex(0.22, 0.85, "LHC26_pass1_skimmed");
     // cInvMass->SaveAs(savepath + "/InvariantMassWithFit.png");
     latex->SetTextFont(22);
     latex->SetTextSize(0.035);
-    latex->DrawLatex(0.55, 0.90, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX));
+    // latex->DrawLatex(0.55, 0.90, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX));
+    latex->DrawLatex(0.35, 0.96, "Voigt + expol3 fit");
 
-    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expolNoTrigger_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
-    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTVariation/Fit_expol_%.1f-%.1f.pdf", minPhiPhipT, maxPhiPhipT));
+    TString year = (is2025) ? "25" : "26";
+
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expolVar_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/DeltaMPhi/Fit%s_%.2f-%.2f_pT%.0f_deltaM%.0f_rebin%d.png", year.Data(), FIT_MIN, FIT_MAX, minPhiPhipT, deltaMCut * 1000, rebinFactor));
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expol_NoTrigger_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
 
     //    //============================================================
     //     // Extract and Draw the 2D Correlation Matrix Heatmap
@@ -511,6 +522,241 @@ void doublePhiOpti5Voigt()
     //     cCorMat->Update();
     //     cCorMat->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/CorrelationMatrix_%.2f-%.2f_.pdf", FIT_MIN, FIT_MAX));
     //     // cCorMat->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/CorrelationMatrix_%.2f-%.2f_.png", FIT_MIN, FIT_MAX));
+
+    // //============================================================
+    // // 4-panel plot for deltaM cut variations
+    // //============================================================
+    // std::vector<double> deltaMCuts = {0.005, 0.003, 0.007, 0.009};
+
+    // TCanvas *cDeltaMVar = new TCanvas("cDeltaMVar", "DeltaM Cut Variations", 1440, 1440);
+    // cDeltaMVar->Divide(2, 2);
+
+    // // Clone the original sparse histogram and keep the same pT range
+    // THnSparseF *hUnlikeDM = (THnSparseF *)hUnlike->Clone("hUnlikeDM");
+    // hUnlikeDM->GetAxis(1)->SetRange(lowpT, highpT);
+
+    // for (size_t i = 0; i < deltaMCuts.size(); ++i)
+    // {
+    //     double dmCut = deltaMCuts[i];
+    //     TPad *pad = (TPad *)cDeltaMVar->cd(i + 1);
+    //     pad->SetLeftMargin(0.15);
+    //     pad->SetRightMargin(0.03);
+    //     pad->SetTopMargin(0.05);
+    //     pad->SetBottomMargin(0.15);
+
+    //     int lowDM = hUnlikeDM->GetAxis(6)->FindBin(0.0 + 0.00001);
+    //     int highDM = hUnlikeDM->GetAxis(6)->FindBin(dmCut - 0.00001);
+    //     hUnlikeDM->GetAxis(6)->SetRange(lowDM, highDM);
+
+    //     // --------------------------------------------------------
+    //     // Calculate pT-weighted resolution for this deltaM cut
+    //     // --------------------------------------------------------
+    //     hUnlikeClone2->GetAxis(6)->SetRange(lowDM, highDM);
+
+    //     double weightedResDM = 0.0;
+    //     double totalWeightDM = 0.0;
+
+    //     for (int j = 0; j < gResVspT->GetN(); ++j)
+    //     {
+    //         double pT = 0., res = 0.;
+    //         gResVspT->GetPoint(j, pT, res);
+
+    //         int ptBin = ptAxis->FindBin(pT);
+    //         double lowpt = ptAxis->GetBinLowEdge(ptBin);
+    //         double highpt = ptAxis->GetBinUpEdge(ptBin);
+
+    //         if (highpt <= minPhiPhipT)
+    //             continue;
+
+    //         hUnlikeClone2->GetAxis(1)->SetRange(ptBin, ptBin);
+    //         TH1D *hRawPhiPhiDM = hUnlikeClone2->Projection(0, "E");
+    //         double weight = hRawPhiPhiDM->GetEntries();
+
+    //         weightedResDM += res * weight;
+    //         totalWeightDM += weight;
+
+    //         delete hRawPhiPhiDM;
+    //     }
+
+    //     // Reset pT axis range after looping over bins
+    //     hUnlikeClone2->GetAxis(1)->SetRange(0, 0);
+
+    //     double resDM = (totalWeightDM > 0) ? weightedResDM / totalWeightDM : 0.0;
+
+    //     // --------------------------------------------------------
+    //     // Project invariant mass for this deltaM cut
+    //     // --------------------------------------------------------
+    //     TH1D *hDM = hUnlikeDM->Projection(0, "E");
+    //     hDM->SetName(Form("hInvMass_dm_%zu", i));
+    //     SetHistoQA(hDM);
+    //     hDM->Rebin(rebinFactor);
+    //     hDM->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
+    //     hDM->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
+    //     hDM->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hDM->GetBinWidth(1) * 1000));
+    //     hDM->GetXaxis()->SetNdivisions(505);
+
+    //     // Build sideband-only histogram (exclude signal region 2.65 - 2.75)
+    //     TH1D *hBkgDM = (TH1D *)hDM->Clone(Form("hBkg_dm_%zu", i));
+    //     hBkgDM->Reset();
+    //     for (int bin = 1; bin <= hDM->GetNbinsX(); ++bin)
+    //     {
+    //         double x = hDM->GetBinCenter(bin);
+    //         if (x >= 2.65 && x <= 2.75)
+    //             continue;
+    //         hBkgDM->SetBinContent(bin, hDM->GetBinContent(bin));
+    //         hBkgDM->SetBinError(bin, hDM->GetBinError(bin));
+    //     }
+
+    //     // Sideband background fit
+    //     TF1 *fitBkgDM = new TF1(Form("fitBkg_dm_%zu", i), expPol3, FIT_MIN, FIT_MAX, 4);
+    //     fitBkgDM->SetParNames("p0", "p1", "p2", "p3");
+    //     fitBkgDM->SetParameters(1.0, 1.0, 1.0, 1.0);
+    //     hBkgDM->Fit(fitBkgDM, "REBMQ0");
+
+    //     // Initial combined fit
+    //     TF1 *fInitDM = new TF1(Form("fInit_dm_%zu", i), VoigtExpol, FIT_MIN, FIT_MAX, 8);
+    //     fInitDM->SetParNames("SignalYield", "Mass", "Resolution", "Width", "p0", "p1", "p2", "p3");
+    //     fInitDM->SetParameter(0, 100.0);
+    //     fInitDM->SetParameter(1, 2.70);
+    //     fInitDM->FixParameter(2, resDM);
+    //     fInitDM->SetParameter(3, 0.012);
+    //     fInitDM->SetParameter(4, fitBkgDM->GetParameter(0));
+    //     fInitDM->SetParameter(5, fitBkgDM->GetParameter(1));
+    //     fInitDM->SetParameter(6, fitBkgDM->GetParameter(2));
+    //     fInitDM->SetParameter(7, fitBkgDM->GetParameter(3));
+    //     fInitDM->SetParLimits(0, 0.0, 1.0e4);
+    //     fInitDM->SetParLimits(1, 2.65, 2.75);
+    //     fInitDM->SetParLimits(3, 0.008, 0.08);
+    //     hDM->Fit(fInitDM, "REBMSQ0");
+
+    //     // Likelihood fit (S + B)
+    //     TF1 *fitFuncDM = new TF1(Form("fitFunc_dm_%zu", i), VoigtExpol, FIT_MIN, FIT_MAX, 8);
+    //     fitFuncDM->SetParNames("SignalYield", "Mass", "Resolution", "Width", "p0", "p1", "p2", "p3");
+    //     fitFuncDM->SetParameter(0, fInitDM->GetParameter(0));
+    //     fitFuncDM->SetParameter(1, fInitDM->GetParameter(1));
+    //     fitFuncDM->FixParameter(2, resDM);
+    //     fitFuncDM->SetParameter(3, 0.015);
+    //     fitFuncDM->SetParameter(4, fInitDM->GetParameter(4));
+    //     fitFuncDM->SetParameter(5, fInitDM->GetParameter(5));
+    //     fitFuncDM->SetParameter(6, fInitDM->GetParameter(6));
+    //     fitFuncDM->SetParameter(7, fInitDM->GetParameter(7));
+    //     fitFuncDM->SetParLimits(0, 0.0, 1.0e4);
+    //     fitFuncDM->SetParLimits(1, 2.65, 2.75);
+    //     fitFuncDM->SetParLimits(3, 0.008, 0.08);
+
+    //     TFitResultPtr resSBDM = hDM->Fit(fitFuncDM, "LIRMSQ");
+    //     if (resSBDM.Get() == nullptr)
+    //     {
+    //         cout << "ERROR: S+B fit failed for deltaM < " << dmCut << endl;
+    //         continue;
+    //     }
+
+    //     // Background-only likelihood fit
+    //     TF1 *fitBOnlyDM = new TF1(Form("fitBOnly_dm_%zu", i), expPol3, FIT_MIN, FIT_MAX, 4);
+    //     fitBOnlyDM->SetParNames("p0", "p1", "p2", "p3");
+    //     fitBOnlyDM->SetParameters(fInitDM->GetParameter(4), fInitDM->GetParameter(5),
+    //                               fInitDM->GetParameter(6), fInitDM->GetParameter(7));
+    //     TFitResultPtr resBDM = hDM->Fit(fitBOnlyDM, "RILMES0Q");
+    //     if (resBDM.Get() == nullptr)
+    //     {
+    //         cout << "ERROR: B-only fit failed for deltaM < " << dmCut << endl;
+    //         continue;
+    //     }
+
+    //     // Extract fit quantities
+    //     double sigY = fitFuncDM->GetParameter(0);
+    //     double sigYErr = fitFuncDM->GetParError(0);
+    //     double mFit = fitFuncDM->GetParameter(1);
+    //     double mErr = fitFuncDM->GetParError(1);
+    //     double wFit = fitFuncDM->GetParameter(3);
+    //     double wErr = fitFuncDM->GetParError(3);
+    //     double bw = hDM->GetBinWidth(1);
+    //     double nSig = sigY / bw;
+    //     double nSigErr = sigYErr / bw;
+
+    //     double q0DM = 2.0 * (resBDM->MinFcnValue() - resSBDM->MinFcnValue());
+    //     if (q0DM < 0)
+    //         q0DM = 0.0;
+    //     double sigZ = TMath::Sqrt(q0DM);
+    //     double pValDM = 0.5 * TMath::Erfc(sigZ / TMath::Sqrt(2.0));
+
+    //     // Print summary for each cut
+    //     cout << Form("\n--- deltaM < %.3f ---", dmCut) << endl;
+    //     cout << Form("Weighted resolution = %.5f GeV/c2 (%.2f MeV/c2)", resDM, resDM * 1000) << endl;
+    //     cout << Form("Mass = %.4f +/- %.4f GeV/c2 | Width = %.1f +/- %.1f MeV/c2",
+    //                  mFit, mErr, wFit * 1000, wErr * 1000)
+    //          << endl;
+    //     cout << Form("N_sig = %.1f +/- %.1f | Z = %.2f sigma | p0 = %.3e",
+    //                  nSig, nSigErr, sigZ, pValDM)
+    //          << endl;
+
+    //     // Auto-scale Y axis with headroom for legend/labels
+    //     double yMin = hDM->GetMinimum(0.0);
+    //     double yMax = hDM->GetMaximum();
+    //     hDM->GetYaxis()->SetRangeUser(yMin * 0.8, yMax * 1.18);
+    //     hDM->Draw("pe");
+
+    //     // Total S+B fit
+    //     fitFuncDM->SetLineColor(kRed + 1);
+    //     fitFuncDM->SetLineWidth(2);
+    //     fitFuncDM->Draw("same");
+
+    //     // Background component
+    //     TF1 *fitBkgFinalDM = new TF1(Form("fitBkgFinal_dm_%zu", i), expPol3, FIT_MIN, FIT_MAX, 4);
+    //     fitBkgFinalDM->SetParameters(fitFuncDM->GetParameter(4), fitFuncDM->GetParameter(5),
+    //                                  fitFuncDM->GetParameter(6), fitFuncDM->GetParameter(7));
+    //     fitBkgFinalDM->SetLineColor(kBlue);
+    //     fitBkgFinalDM->SetLineStyle(2);
+    //     fitBkgFinalDM->Draw("same");
+
+    //     // Signal component
+    //     TF1 *fitSigDM = new TF1(Form("fitSig_dm_%zu", i), voigt, FIT_MIN, FIT_MAX, 4);
+    //     fitSigDM->SetParameters(fitFuncDM->GetParameter(0), fitFuncDM->GetParameter(1), fitFuncDM->GetParameter(2), fitFuncDM->GetParameter(3));
+    //     fitSigDM->SetLineColor(kRed);
+    //     fitSigDM->SetLineStyle(2);
+    //     fitSigDM->Draw("same");
+
+    //     // --------------------------------------------------------
+    //     // Signal purity S / (S + B) in the signal window
+    //     // --------------------------------------------------------
+    //     double sigWinMin = 2.6749;
+    //     double sigWinMax = 2.7049;
+    //     double S_win = fitSigDM->Integral(sigWinMin, sigWinMax) / bw;
+    //     double B_win = fitBkgFinalDM->Integral(sigWinMin, sigWinMax) / bw;
+    //     double purity = (S_win + B_win > 0) ? S_win / (S_win + B_win) : 0.0;
+
+    //     cout << Form("Purity [%.2f, %.2f] = %.4f (%.2f%%)", sigWinMin, sigWinMax, purity, purity * 100.0) << endl;
+
+    //     TLegend *legDM = new TLegend(0.50, 0.63, 0.91, 0.88); // lowered y1 slightly to fit extra line
+    //     legDM->SetBorderSize(0);
+    //     legDM->SetFillStyle(0);
+    //     legDM->SetTextFont(42);
+    //     legDM->SetTextSize(0.03);
+    //     legDM->AddEntry((TObject *)0, Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT), "");
+    //     legDM->AddEntry((TObject *)0, Form("#Delta M < %.3f GeV/#it{c}^{2}", dmCut), "");
+    //     legDM->AddEntry((TObject *)0, Form("Purity (S/(S+B)) = %.1f%%", purity * 100.0), "");
+    //     legDM->AddEntry(fitFuncDM, "Voigt + expol3", "l");
+    //     legDM->AddEntry(fitBkgFinalDM, "expol3 (bkg)", "l");
+    //     legDM->AddEntry(fitSigDM, "Voigt", "l");
+    //     legDM->Draw();
+
+    //     TLatex *texDM = new TLatex();
+    //     texDM->SetNDC();
+    //     texDM->SetTextFont(22);
+    //     texDM->SetTextSize(0.032);
+    //     texDM->DrawLatex(0.20, 0.43, Form("M = %.4f #pm %.4f GeV/c^{2}", mFit, mErr));
+    //     texDM->DrawLatex(0.20, 0.39, Form("#Gamma = %.1f #pm %.1f MeV/c^{2}", wFit * 1000, wErr * 1000));
+    //     texDM->DrawLatex(0.20, 0.35, Form("Resolution = %.1f MeV/c^{2} (fixed)", resDM * 1000));
+    //     texDM->DrawLatex(0.20, 0.31, Form("N_{sig} = %.1f #pm %.1f", nSig, nSigErr));
+    //     texDM->DrawLatex(0.20, 0.27, Form("#Chi^{2}/NDF = %.2f / %d", fitFuncDM->GetChisquare(), fitFuncDM->GetNDF()));
+    //     texDM->DrawLatex(0.20, 0.23, Form("p-value = %.3e", pValDM));
+    //     texDM->DrawLatex(0.20, 0.19, Form("Significance (Z) = %.2f #sigma", sigZ));
+    //     texDM->DrawLatex(0.22, 0.85, "LHC26_pass1_skimmed");
+    //     texDM->SetTextSize(0.036);
+    //     texDM->DrawLatex(0.35, 0.96, Form("#Delta M < %.3f GeV/#it{c}^{2}", dmCut));
+    // }
+
+    // cDeltaMVar->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/DeltaMVariation_4panel_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
 
     //============================================================
     // Calculation of global significance from LEE

@@ -27,10 +27,10 @@ void doublePhiOpti5Voigt()
 {
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
-    TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit";
+    TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/New";
     int rebinFactor = 8;
     float minPhiPhipT = 9.0;
-    float maxPhiPhipT = 500.0; // 100.0
+    float maxPhiPhipT = 100.0; // 100.0
     const double FIT_MIN = 2.42;
     const double FIT_MAX = 2.90;
     double deltaMCut = 0.005;
@@ -43,13 +43,13 @@ void doublePhiOpti5Voigt()
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/Pair/processopti5/AnalysisResults.root");
 
     ////=====New===========
-    // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
+    TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_2003.root");
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults25aiam_opti5_2003.root"); // 2025
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults26_opti5_noTrigger.root"); // no trigger
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults26_PhiPt3.root"); // pT(Phi) > 3 GeV
     // TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/DeltaMPhi/AnalysisResults_25DeltaMPhi.root"); // Modified deltaM cut
-    TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults.root");
+    // TFile *fInput = OpenFile("/home/sawan/alice/practice/AnalysisResults.root");
 
     ////Paths used from laptop
     // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
@@ -217,7 +217,7 @@ void doublePhiOpti5Voigt()
     cout << "Weighted resolution for pT > 9 GeV/c: "
          << resolution << " GeV/c^2" << endl;
 
-      // double resolution = 0.0127; // Obtained from the above commented code for pT>9 GeV/c
+    // double resolution = 0.0127; // Obtained from the above commented code for pT>9 GeV/c
     // // double resolution = 0.0133; // for pT>10 GeV/c
 
     // // Normalize the background from deltaM>0.005
@@ -247,7 +247,7 @@ void doublePhiOpti5Voigt()
     fInitialCombinedFit->SetParameter(0, 100.0);      // Signal yield
     fInitialCombinedFit->SetParameter(1, 2.70);       // Mass
     fInitialCombinedFit->FixParameter(2, resolution); // Gaussian Width (Detector Resolution)
-    fInitialCombinedFit->SetParameter(3, 0.012);      // Lorentzian Width (Resonance Width)
+    fInitialCombinedFit->SetParameter(3, 0.015);      // Lorentzian Width (Resonance Width)
 
     fInitialCombinedFit->SetParameter(4, fitBkg->GetParameter(0));
     fInitialCombinedFit->SetParameter(5, fitBkg->GetParameter(1));
@@ -256,7 +256,7 @@ void doublePhiOpti5Voigt()
 
     fInitialCombinedFit->SetParLimits(0, 0.0, 1.0e4);
     fInitialCombinedFit->SetParLimits(1, 2.65, 2.75);
-    fInitialCombinedFit->SetParLimits(3, 0.008, 0.05);
+    fInitialCombinedFit->SetParLimits(3, 0.008, 0.08);
     fInitialCombinedFit->SetLineStyle(2);
     fInitialCombinedFit->SetLineColor(kMagenta);
     hInvMass->Fit(fInitialCombinedFit, "REBMS");
@@ -278,9 +278,9 @@ void doublePhiOpti5Voigt()
     fitFunc->SetParameter(6, fInitialCombinedFit->GetParameter(6));
     fitFunc->SetParameter(7, fInitialCombinedFit->GetParameter(7));
 
-    // fitFunc->SetParLimits(0, 0.0, 1.0e4);
+    fitFunc->SetParLimits(0, 0.0, 1.0e4);
     fitFunc->SetParLimits(1, 2.65, 2.75);
-    fitFunc->SetParLimits(3, 0.0, 0.10);
+    fitFunc->SetParLimits(3, 0.008, 0.08);
     // fitFunc->SetParLimits(3, 0.008, 0.02);
     // fitFunc->SetParLimits(3, 0.0018, 0.0292); // Limited in the width from 2026 data
     // fitFunc->FixParameter(3, 0.0155); // Fixing value to the obtained from 2026 fit
@@ -438,6 +438,203 @@ void doublePhiOpti5Voigt()
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/FitSquareCut_NoLimits_%s_%.2f-%.2f_pT%.0f_deltaM%.0f_rebin%d.pdf", year.Data(), FIT_MIN, FIT_MAX, minPhiPhipT, deltaMCut * 1000, rebinFactor));
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expol_NoTrigger_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Systematics/Fit_%s.pdf", variationName.c_str()));
+
+    //============================================================
+    // 2-Panel Plot: Voigt (fixed 12.7 MeV) + expol3 & Local p0 scan
+    //============================================================
+    const double fixedRes = 0.0127; // Fixed detector resolution: 12.7 MeV/c^2
+    const double scanGammaNominal = widthFit;
+    const double wlo = std::max(0.008, widthFit - widthErr);
+    const double whi = std::min(0.050, widthFit + widthErr);
+
+    // Helper: fast one-sided local p0 (no "I" bin-integration inside the loop)
+    auto evalLocalP0 = [&](double mTest, double gTest, double &zOut) -> double
+    {
+        static TF1 fScan("fScan", VoigtExpol, FIT_MIN, FIT_MAX, 8);
+        fScan.SetParameters(
+            std::max(10.0, signalYield * 0.2),
+            mTest,
+            fixedRes,
+            gTest,
+            fitBOnly->GetParameter(0),
+            fitBOnly->GetParameter(1),
+            fitBOnly->GetParameter(2),
+            fitBOnly->GetParameter(3));
+
+        fScan.SetParLimits(0, 0.0, 1.0e5); // One-sided discovery test: S >= 0
+        fScan.FixParameter(1, mTest);
+        fScan.FixParameter(2, fixedRes);
+        fScan.FixParameter(3, gTest);
+
+        // "LRMQSN0": removed "I" (numerical integration) to prevent hang
+        TFitResultPtr rScan = hInvMass->Fit(&fScan, "LRMQSN0");
+        double q0Loc = 0.0;
+        if (rScan.Get())
+        {
+            q0Loc = 2.0 * (logL_B - rScan->MinFcnValue());
+            if (q0Loc < 0.0)
+                q0Loc = 0.0;
+        }
+        zOut = TMath::Sqrt(q0Loc);
+        return 0.5 * TMath::Erfc(zOut / TMath::Sqrt(2.0));
+    };
+
+    TGraph *gLocalP0 = new TGraph();
+    TGraphAsymmErrors *gWidthBand = new TGraphAsymmErrors();
+    double zMaxScan = 0.0;
+
+    const int nWidthSteps = 6; // Fewer width points for the shaded band
+    for (int mMeV = 2420; mMeV <= 2900; mMeV += 4)
+    {
+        double mTest = 0.001 * mMeV;
+        double zNom = 0.0;
+        double pNom = evalLocalP0(mTest, scanGammaNominal, zNom);
+        zMaxScan = std::max(zMaxScan, zNom);
+
+        int idx = gLocalP0->GetN();
+        gLocalP0->SetPoint(idx, mTest, pNom);
+
+        double pMin = pNom, pMax = pNom;
+        for (int j = 0; j <= nWidthSteps; ++j)
+        {
+            double gTest = wlo + (whi - wlo) * j / double(nWidthSteps);
+            double zTmp = 0.0;
+            double pTmp = evalLocalP0(mTest, gTest, zTmp);
+            pMin = std::min(pMin, pTmp);
+            pMax = std::max(pMax, pTmp);
+        }
+        gWidthBand->SetPoint(idx, mTest, pNom);
+        gWidthBand->SetPointError(idx, 0.0, 0.0, pNom - pMin, pMax - pNom);
+
+        if (mMeV % 40 == 0)
+            std::cout << "Scanning mass " << mTest << " GeV/c2 | Z = " << zNom << std::endl;
+    }
+
+    // Build 2-panel canvas matching Fig2_spectrum_local
+    TCanvas *cFig2 = new TCanvas("cFig2_VoigtExpol", "Spectrum and Local p0", 1150, 520);
+    cFig2->Divide(2, 1, 0.001, 0.001);
+
+    const double labelSz = 0.052;
+    const double titleSz = 0.058;
+
+    // ---------------- Left Panel: M_4K spectrum + Voigt + expol3 ----------------
+    cFig2->cd(1);
+    gPad->SetMargin(0.15, 0.04, 0.15, 0.08);
+    gPad->SetTicks(1, 1);
+
+    TH1D *hMassPanel = (TH1D *)hInvMass->Clone("hMassPanel");
+    hMassPanel->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
+    hMassPanel->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
+    hMassPanel->GetXaxis()->SetLabelSize(labelSz);
+    hMassPanel->GetXaxis()->SetTitleSize(titleSz);
+    hMassPanel->GetXaxis()->SetTitleOffset(1.10);
+    hMassPanel->GetXaxis()->CenterTitle(true);
+    hMassPanel->GetXaxis()->SetNdivisions(505);
+
+    hMassPanel->GetYaxis()->SetTitle(Form("Candidates / (%.0f MeV/#it{c}^{2})", hMassPanel->GetBinWidth(1) * 1000.0));
+    hMassPanel->GetYaxis()->SetLabelSize(labelSz);
+    hMassPanel->GetYaxis()->SetTitleSize(titleSz);
+    hMassPanel->GetYaxis()->SetTitleOffset(1.20);
+    hMassPanel->GetYaxis()->CenterTitle(true);
+    hMassPanel->GetYaxis()->SetNdivisions(508);
+    hMassPanel->GetYaxis()->SetRangeUser(hMassPanel->GetMinimum() * 1.05, hMassPanel->GetMaximum() * 1.15);
+    hMassPanel->SetMarkerStyle(20);
+    hMassPanel->SetMarkerSize(0.8);
+    hMassPanel->Draw("pe");
+
+    fitFunc->SetLineColor(kRed + 1);
+    fitFunc->SetLineWidth(2);
+    fitFunc->Draw("same");
+
+    fitBkgFinal->SetLineColor(kBlue + 1);
+    fitBkgFinal->SetLineStyle(kDashed);
+    fitBkgFinal->SetLineWidth(2);
+    fitBkgFinal->Draw("same");
+
+    fitSignal->SetLineColor(kMagenta + 1);
+    fitSignal->SetLineStyle(kDotted);
+    fitSignal->SetLineWidth(2);
+    fitSignal->Draw("same");
+
+    TLatex lTxt;
+    lTxt.SetNDC();
+    lTxt.SetTextFont(42);
+    lTxt.SetTextSize(0.055);
+    lTxt.DrawLatex(0.19, 0.81, "#bf{ALICE}");
+    lTxt.SetTextSize(0.044);
+    lTxt.DrawLatex(0.19, 0.73, Form("#it{p}_{T}^{#phi#phi} > %.0f GeV/#it{c}", minPhiPhipT));
+    lTxt.DrawLatex(0.19, 0.66, Form("#Delta#it{M}_{#phi} < %.3f GeV/#it{c}^{2}", deltaMCut));
+    lTxt.SetTextSize(0.040);
+    // lTxt.DrawLatex(0.19, 0.21, Form("#sigma_{res} = %.1f MeV/#it{c}^{2} (fixed)", fixedRes * 1000.0));
+
+    TLegend *legL = new TLegend(0.59, 0.62, 0.93, 0.87);
+    legL->SetBorderSize(0);
+    legL->SetFillStyle(0);
+    legL->SetTextFont(42);
+    legL->SetTextSize(0.042);
+    legL->AddEntry(hMassPanel, "Data", "pe");
+    legL->AddEntry(fitFunc, "Voigt + expol3", "l");
+    legL->AddEntry(fitBkgFinal, "Continuum: expol3", "l");
+    legL->AddEntry(fitSignal, "Voigt signal", "l");
+    legL->Draw();
+
+    // ---------------- Right Panel: Test mass vs Local p0 ----------------
+    cFig2->cd(2);
+    gPad->SetMargin(0.16, 0.10, 0.15, 0.08);
+    gPad->SetTicks(1, 1);
+    gPad->SetLogy();
+
+    double pMinAxis = std::max(1.e-300, ROOT::Math::normal_cdf_c(std::max(zMaxScan + 0.7, 5.4)));
+    TH1F *frameP0 = gPad->DrawFrame(FIT_MIN, pMinAxis, FIT_MAX, 1.0);
+    frameP0->SetTitle(";Test mass (GeV/#it{c}^{2});Local #it{p}_{0}");
+    frameP0->GetXaxis()->SetLabelSize(labelSz);
+    frameP0->GetXaxis()->SetTitleSize(titleSz);
+    frameP0->GetXaxis()->SetTitleOffset(1.10);
+    frameP0->GetXaxis()->CenterTitle(true);
+    frameP0->GetXaxis()->SetNdivisions(508);
+
+    frameP0->GetYaxis()->SetLabelSize(labelSz);
+    frameP0->GetYaxis()->SetTitleSize(titleSz);
+    frameP0->GetYaxis()->SetTitleOffset(1.35);
+    frameP0->GetYaxis()->CenterTitle(true);
+
+    // 1σ to 5σ reference lines
+    for (int sig = 1; sig <= 5; ++sig)
+    {
+        double pGuide = ROOT::Math::normal_cdf_c(double(sig));
+        TLine *lGuide = new TLine(FIT_MIN, pGuide, FIT_MAX, pGuide);
+        lGuide->SetLineColor(kGray + 1);
+        lGuide->SetLineStyle(3);
+        lGuide->Draw();
+
+        TLatex tSig;
+        tSig.SetTextFont(42);
+        tSig.SetTextSize(0.042);
+        tSig.SetTextAlign(12);
+        tSig.SetTextColor(kGray + 2);
+        tSig.DrawLatex(FIT_MAX + 0.005, pGuide, Form("%d#sigma", sig));
+    }
+
+    gWidthBand->SetFillColor(kAzure - 9);
+    gWidthBand->Draw("3 SAME");
+
+    gLocalP0->SetLineColor(kBlue + 2);
+    gLocalP0->SetLineWidth(2);
+    gLocalP0->Draw("L SAME");
+
+    TLegend *legR = new TLegend(0.18, 0.18, 0.80, 0.28);
+    legR->SetBorderSize(0);
+    legR->SetFillStyle(0);
+    legR->SetTextFont(42);
+    legR->SetTextSize(0.044);
+    legR->AddEntry(gWidthBand, Form("Width scan: %.0f#minus%.0f MeV/#it{c}^{2}", wlo * 1000.0, whi * 1000.0), "f");
+    legR->Draw();
+
+    lTxt.SetTextSize(0.044);
+    lTxt.DrawLatex(0.17, 0.935, Form("Voigt (#sigma = 12.7 MeV) + expol3, #Gamma = %.1f MeV/#it{c}^{2}", scanGammaNominal * 1000.0));
+
+    cFig2->Update();
+    cFig2->SaveAs(savepath + "/Fig2_Voigt_expol3_localP0.pdf");
 
     /*
        //============================================================

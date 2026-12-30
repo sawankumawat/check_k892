@@ -7,22 +7,22 @@ T *GetHisto(TFile *f, const std::string &name);
 
 Double_t cheby3(Double_t *x, Double_t *par)
 {
-    // Chebyshev
-    const double phiMass = 1.019461;
-    const double threshold = 2.0 * phiMass;
+    // // Chebyshev
+    // const double phiMass = 1.019461;
+    // const double threshold = 2.0 * phiMass;
 
-    // const double xShifted = x[0] - threshold;
-    const double xShifted = x[0];
+    // // const double xShifted = x[0] - threshold;
+    // const double xShifted = x[0];
 
-    double xmin = 2.42;
-    double xmax = 2.90;
+    // double xmin = 2.42;
+    // double xmax = 2.90;
 
-    const double t = 2.0 * (xShifted - xmin) / (xmax - xmin) - 1.0;
+    // const double t = 2.0 * (xShifted - xmin) / (xmax - xmin) - 1.0;
 
-    return par[0] + par[1] * t + par[2] * (2.0 * t * t - 1.0) + par[3] * (4.0 * t * t * t - 3.0 * t);
+    // return par[0] + par[1] * t + par[2] * (2.0 * t * t - 1.0) + par[3] * (4.0 * t * t * t - 3.0 * t);
 
     // ////Pol3
-    // return par[0] + par[1] * x[0] + par[2] * x[0] * x[0] + par[3] * x[0] * x[0] * x[0];
+    return par[0] + par[1] * x[0] + par[2] * x[0] * x[0] + par[3] * x[0] * x[0] * x[0];
 }
 
 Double_t voigt(Double_t *x, Double_t *par)
@@ -44,9 +44,10 @@ void doublePhiOpti5VoigtCheby_pol3()
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit";
     int rebinFactor = 8;
     float minPhiPhipT = 9.0;
-    float maxPhiPhipT = 100.0; // 100.0
+    float maxPhiPhipT = 500.0; // 100.0
     const double FIT_MIN = 2.42;
     const double FIT_MAX = 2.90;
+    string variationName = "FitFunc_pol3";
 
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
@@ -61,14 +62,14 @@ void doublePhiOpti5VoigtCheby_pol3()
     THnSparseF *hUnlikeClone = (THnSparseF *)hUnlike->Clone("hUnlikeClone");
     THnSparseF *hUnlikeClone2 = (THnSparseF *)hUnlike->Clone("hUnlikeClone2");
 
-    TH1D *hPt = hUnlike->Projection(1, "E");
-    TH1D *hPhiPtAsymmetry = hUnlike->Projection(2, "E");
-    TH1D *hRapidity = hUnlike->Projection(3, "E");
-    TH1D *hPhi1Mass = hUnlike->Projection(4, "E");
-    TH1D *hPhi2Mass = hUnlike->Projection(5, "E");
-    TH1D *hDeltaM = hUnlike->Projection(6, "E");
-    TH1D *hnKaonTOF = hUnlike->Projection(7, "E");
-    TH1D *hCombinedPID4Kaon = hUnlike->Projection(8, "E");
+    // TH1D *hPt = hUnlike->Projection(1, "E");
+    // TH1D *hPhiPtAsymmetry = hUnlike->Projection(2, "E");
+    // TH1D *hRapidity = hUnlike->Projection(3, "E");
+    // TH1D *hPhi1Mass = hUnlike->Projection(4, "E");
+    // TH1D *hPhi2Mass = hUnlike->Projection(5, "E");
+    // TH1D *hDeltaM = hUnlike->Projection(6, "E");
+    // TH1D *hnKaonTOF = hUnlike->Projection(7, "E");
+    // TH1D *hCombinedPID4Kaon = hUnlike->Projection(8, "E");
 
     int lowpT = hUnlike->GetAxis(1)->FindBin(minPhiPhipT + 0.001);
     int highpT = hUnlike->GetAxis(1)->FindBin(maxPhiPhipT - 0.001);
@@ -344,12 +345,19 @@ void doublePhiOpti5VoigtCheby_pol3()
     cout << "       LIKELIHOOD-RATIO RESULTS" << endl;
     cout << "==========================================" << endl;
 
-    cout << "S+B MinFcnValue = " << logL_SB << endl;
-    cout << "B-only MinFcnValue = " << logL_B << endl;
-    cout << "q0 = " << q0 << endl;
+    // cout << "S+B MinFcnValue = " << logL_SB << endl;
+    // cout << "B-only MinFcnValue = " << logL_B << endl;
+    // cout << "q0 = " << q0 << endl;
+    // cout << "Signal yield S = " << nSigCounts << " +/- " << nSigCountsErr << endl;
+    // cout << "Significance Z = " << significance << " sigma" << endl;
+    // cout << "p0 = " << pValue << endl;
+
+    cout << "Variation: " << variationName << endl;
+    cout << "Chi2/NDF = " << fitFunc->GetChisquare() << " / " << fitFunc->GetNDF() << endl;
+    cout << "Mass  = " << massFit << " +/- " << massErr << " GeV/c2" << endl;
+    cout << "Width = " << widthFit << " +/- " << widthErr << " GeV/c2" << endl;
     cout << "Signal yield S = " << nSigCounts << " +/- " << nSigCountsErr << endl;
     cout << "Significance Z = " << significance << " sigma" << endl;
-    cout << "p0 = " << pValue << endl;
     cout << "==========================================" << endl;
 
     //============================================================
@@ -416,7 +424,9 @@ void doublePhiOpti5VoigtCheby_pol3()
     latex->DrawLatex(0.35, 0.96, "Voigt + Chebyshev-3 fit");
     // latex->DrawLatex(0.35, 0.96, "Voigt + pol3 fit");
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_pol3_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
-    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_Cheby_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_Cheby_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
+
+    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Systematics/Fit_%s.pdf", variationName.c_str()));
 }
 
 //==============End of the main code==================

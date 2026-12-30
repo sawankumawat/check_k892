@@ -111,7 +111,8 @@ void doublePhiSimultaneousFit_SharedMassWidth_voigt()
 
     for (int i = 0; i < nPeriods; ++i)
     {
-        string filePath = Form("../../../OutputDoublePhi/AnalysisResults_LHC%s.root", periods[i].c_str());
+        // string filePath = Form("../../../OutputDoublePhi/AnalysisResults_LHC%s.root", periods[i].c_str());
+        string filePath = Form("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/PeriodWise/AnalysisResults_LHC%s.root", periods[i].c_str());
         TFile *fInput = OpenFile(filePath);
         if (!fInput)
             return;
@@ -363,7 +364,7 @@ void doublePhiSimultaneousFit_SharedMassWidth_voigt()
         }
     }
 
-    cMulti->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/LHC26_PeriodStability_Voigt.pdf");
+    // cMulti->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/LHC26_PeriodStability_Voigt.pdf");
 }
 
 TFile *OpenFile(const string &path)

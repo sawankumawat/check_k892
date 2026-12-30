@@ -34,19 +34,19 @@ void doublePhiOpti5Voigt_4panelpT()
 
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit";
     int rebinFactor = 8;
-    const double FIT_MIN = 2.42;
-    const double FIT_MAX = 2.90;
+    double FIT_MIN = 2.42;
+    double FIT_MAX = 2.90;
 
     // std::vector<std::pair<double, double>> ptRanges = {
-    //     {6.0, 7.0},
-    //     {7.0, 9.0},
-    //     {9.0, 11.0},
-    //     {11.0, 100.0}};
+    //     {8.0, 9.0},
+    //     {9.0, 10.0},
+    //     {10.0, 12.0},
+    //     {12.0, 100.0}};
+
     std::vector<std::pair<double, double>> ptRanges = {
-        {8.0, 9.0},
         {9.0, 10.0},
         {10.0, 12.0},
-        {12.0, 500.0}};
+        {12.0, 100.0}};
 
     // TFile *fInput = OpenFile("../../../OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
     TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
@@ -67,8 +67,16 @@ void doublePhiOpti5Voigt_4panelpT()
     TCanvas *cAll = new TCanvas("cAll", "4-Panel pT Variation", 1400, 1200);
     cAll->Divide(2, 2, 0.01, 0.01);
 
+    TGraphErrors *gMasses = new TGraphErrors();
+
     for (size_t ip = 0; ip < ptRanges.size(); ++ip)
     {
+        if (ip == 2)
+        {
+            FIT_MIN = 2.40;
+            FIT_MAX = 2.94;
+            rebinFactor = 12;
+        }
         double minPhiPhipT = ptRanges[ip].first;
         double maxPhiPhipT = ptRanges[ip].second;
 
@@ -80,7 +88,8 @@ void doublePhiOpti5Voigt_4panelpT()
         int highpT = hUnlike->GetAxis(1)->FindBin(maxPhiPhipT - 0.001);
 
         int lowDeltaM = hUnlike->GetAxis(6)->FindBin(0.0 + 0.00001);
-        int highDeltaM = (ip == 0) ?  hUnlike->GetAxis(6)->FindBin(0.004 - 0.00001) : hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
+        // int highDeltaM = (ip == 0) ?  hUnlike->GetAxis(6)->FindBin(0.004 - 0.00001) : hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
+        int highDeltaM = hUnlike->GetAxis(6)->FindBin(0.005 - 0.00001);
 
         hUnlike->GetAxis(1)->SetRange(lowpT, highpT);
         hUnlike->GetAxis(6)->SetRange(lowDeltaM, highDeltaM);
@@ -174,10 +183,7 @@ void doublePhiOpti5Voigt_4panelpT()
         fitFunc->SetParameter(7, fInitialCombinedFit->GetParameter(7));
         fitFunc->SetParLimits(0, 0.0, 1.0e4);
         fitFunc->SetParLimits(1, 2.65, 2.75);
-        if (ip == 0)
-            fitFunc->SetParLimits(3, 0.008, 0.1);
-        else
-            fitFunc->SetParLimits(3, 0.002, 0.04);
+        fitFunc->SetParLimits(3, 0.002, 0.04);
 
         TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "LIRMSQ0");
         if (fitResultSB.Get() == nullptr)
@@ -238,16 +244,14 @@ void doublePhiOpti5Voigt_4panelpT()
         fitFunc->Draw("same");
 
         TF1 *fitBkgFinal = new TF1(Form("fitBkgFinal_%zu", ip), expPol3, FIT_MIN, FIT_MAX, 4);
-        fitBkgFinal->SetParameters(fitFunc->GetParameter(4), fitFunc->GetParameter(5),
-                                   fitFunc->GetParameter(6), fitFunc->GetParameter(7));
+        fitBkgFinal->SetParameters(fitFunc->GetParameter(4), fitFunc->GetParameter(5), fitFunc->GetParameter(6), fitFunc->GetParameter(7));
         fitBkgFinal->SetLineColor(kBlue);
         fitBkgFinal->SetLineStyle(2);
         fitBkgFinal->SetLineWidth(2);
         fitBkgFinal->Draw("same");
 
         TF1 *fitSignal = new TF1(Form("fitSignal_%zu", ip), voigt, FIT_MIN, FIT_MAX, 4);
-        fitSignal->SetParameters(fitFunc->GetParameter(0), fitFunc->GetParameter(1),
-                                 fitFunc->GetParameter(2), fitFunc->GetParameter(3));
+        fitSignal->SetParameters(fitFunc->GetParameter(0), fitFunc->GetParameter(1), fitFunc->GetParameter(2), fitFunc->GetParameter(3));
         fitSignal->SetLineColor(kRed);
         fitSignal->SetLineStyle(2);
         fitSignal->SetLineWidth(2);
@@ -262,7 +266,7 @@ void doublePhiOpti5Voigt_4panelpT()
         ptBanner->SetTextSize(0.042);
         ptBanner->SetTextAlign(22);
         if (minPhiPhipT < 11)
-        ptBanner->AddText(Form("%.1f > #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT));
+            ptBanner->AddText(Form("%.1f > #it{p}_{T}^{#phi#phi} < %.1f GeV/#it{c}", minPhiPhipT, maxPhiPhipT));
         else
             ptBanner->AddText(Form("#it{p}_{T}^{#phi#phi} > %.1f GeV/#it{c}", minPhiPhipT));
         ptBanner->Draw();
@@ -291,16 +295,33 @@ void doublePhiOpti5Voigt_4panelpT()
         latex->DrawLatex(0.18, 0.36, Form("M = %.4f #pm %.4f GeV/#it{c}^{2}", massFit, massErr));
         latex->DrawLatex(0.18, 0.315, Form("#Gamma = %.1f #pm %.1f MeV/#it{c}^{2}", widthFit * 1000, widthErr * 1000));
         latex->DrawLatex(0.18, 0.27, Form("Res. = %.1f MeV/#it{c}^{2} (fixed)", resolution * 1000));
-        latex->DrawLatex(0.18, 0.225, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
-        latex->DrawLatex(0.18, 0.18, Form("#chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
+        // latex->DrawLatex(0.18, 0.225, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
+        latex->DrawLatex(0.18, 0.225, Form("#chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
         // latex->DrawLatex(0.18, 0.135, Form("Z = %.2f #sigma (p_{0} = %.2e)", significance, pValue));
+
+        gMasses->SetPoint(ip, (minPhiPhipT + maxPhiPhipT) / 2.0, massFit);
+        gMasses->SetPointError(ip, (maxPhiPhipT - minPhiPhipT) / 2.0, massErr);
 
         delete hUnlike;
         delete hUnlikeClone2;
     }
 
+    TF1 *pol1 = new TF1("pol0", "pol0", 8.0, 100.0);
+    gMasses->Fit(pol1, "R");
+
+    TCanvas *cMasses = new TCanvas("cMasses", "Mass vs pT", 800, 600);
+    gMasses->SetMarkerStyle(20);
+    gMasses->SetMarkerSize(1.2);
+    gMasses->SetTitle("Mass vs pT");
+    gMasses->GetXaxis()->SetTitle("#it{p}_{T}^{#phi#phi} (GeV/#it{c})");
+    gMasses->GetYaxis()->SetTitle("Mass (GeV/#it{c}^{2})");
+    gMasses->Draw("AP");
+    pol1->SetLineColor(kRed);
+    pol1->SetLineWidth(2);
+    pol1->Draw("same");
+
     cAll->Update();
-    // cAll->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTVariation/Fit_expol_4panel_pT8-50.pdf");
+    // cAll->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTVariation/Fit_expol_4panel_pT_deltaM5.pdf");
 }
 
 //==============End of the main code==================

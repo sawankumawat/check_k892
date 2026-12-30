@@ -75,6 +75,7 @@
 #include "RooMinimizer.h"
 #include "RooMsgService.h"
 #include "RooWorkspace.h"
+#include "RooVoigtian.h"
 
 #include "RooStats/ModelConfig.h"
 #include "RooStats/AsymptoticCalculator.h"
@@ -115,6 +116,12 @@ namespace
   double gPhiBWGammaMin = 0.0010;
   double gPhiBWGammaMax = 0.0200;
 
+  bool gUseVoigtian = false;
+  double gPhiPDGWidth = 0.004249; // PDG phi(1020) full width in GeV/c^2
+  double gPhiSigmaInit = 0.0012;  // Initial Gaussian resolution (GeV/c^2)
+  double gPhiSigmaMin = 0.0001;
+  double gPhiSigmaMax = 0.0100;
+
   // Direct M(phi phi) background model:
   //   0 = exp(pol3), 1 = Chebyshev-3.
   const char *DirectBackgroundLabel(int model)
@@ -143,6 +150,10 @@ namespace
     double nonSSVariance = 0;
     double yieldCov[4][4]{};
     bool ok = false;
+
+    bool useVoigtian = false;
+    double sigma = 0.0; // fitted Gaussian resolution (used when useVoigtian == true)
+    double sigmaErr = 0.0;
 
     double mean = 1.0194;
     double meanErr = 0.0;
@@ -217,11 +228,28 @@ namespace
     RooRealVar m2("m2", "M_{#phi,2}", phiMassMin, phiMassMax, "GeV/c^{2}");
     RooDataHist data2D("data2D", "data2D", RooArgList(m1, m2), h2);
 
-    RooRealVar mean("mean", "m_{#phi}", 1.01945, 1.0170, 1.0215);
-    RooRealVar gamma("gamma", "#Gamma_{#phi}", gPhiBWGammaInit, gPhiBWGammaMin, gPhiBWGammaMax);
+    res.useVoigtian = gUseVoigtian;
 
-    RooBreitWigner sig1("sig1", "BW(M1)", m1, mean, gamma);
-    RooBreitWigner sig2("sig2", "BW(M2)", m2, mean, gamma);
+    RooRealVar mean("mean", "m_{#phi}", 1.019461, 1.0170, 1.0215);
+    RooRealVar gamma("gamma", "#Gamma_{#phi}",
+                     gUseVoigtian ? gPhiPDGWidth : gPhiBWGammaInit,
+                     gPhiBWGammaMin, gPhiBWGammaMax);
+    RooRealVar sigma("sigma", "#sigma_{#phi}", gPhiSigmaInit, gPhiSigmaMin, gPhiSigmaMax);
+
+    std::unique_ptr<RooAbsPdf> sig1, sig2;
+    if (gUseVoigtian)
+    {
+      gamma.setConstant(true); // Fixed to PDG width (4.249 MeV/c^2)
+      sig1.reset(new RooVoigtian("sig1", "Voigt(M1)", m1, mean, gamma, sigma));
+      sig2.reset(new RooVoigtian("sig2", "Voigt(M2)", m2, mean, gamma, sigma));
+    }
+    else
+    {
+      sigma.setVal(0.0);
+      sigma.setConstant(true);
+      sig1.reset(new RooBreitWigner("sig1", "BW(M1)", m1, mean, gamma));
+      sig2.reset(new RooBreitWigner("sig2", "BW(M2)", m2, mean, gamma));
+    }
 
     RooArgList coeffs1;
     RooArgList coeffs2;
@@ -233,9 +261,9 @@ namespace
     RooChebychev bkg1("bkg1", "B(M1)", m1, coeffs1);
     RooChebychev bkg2("bkg2", "B(M2)", m2, coeffs2);
 
-    RooProdPdf pdfSS("pdfSS", "S(M1)S(M2)", RooArgSet(sig1, sig2));
-    RooProdPdf pdfSB("pdfSB", "S(M1)B(M2)", RooArgSet(sig1, bkg2));
-    RooProdPdf pdfBS("pdfBS", "B(M1)S(M2)", RooArgSet(bkg1, sig2));
+    RooProdPdf pdfSS("pdfSS", "S(M1)S(M2)", RooArgSet(*sig1, *sig2));
+    RooProdPdf pdfSB("pdfSB", "S(M1)B(M2)", RooArgSet(*sig1, bkg2));
+    RooProdPdf pdfBS("pdfBS", "B(M1)S(M2)", RooArgSet(bkg1, *sig2));
     RooProdPdf pdfBB("pdfBB", "B(M1)B(M2)", RooArgSet(bkg1, bkg2));
 
     const double nTot = h2->Integral(1, h2->GetNbinsX(), 1, h2->GetNbinsY());
@@ -262,6 +290,8 @@ namespace
     res.nSBErr = nSB.getError();
     res.nBSErr = nBS.getError();
     res.nBBErr = nBB.getError();
+    res.sigma = gUseVoigtian ? sigma.getVal() : 0.0;
+    res.sigmaErr = gUseVoigtian ? sigma.getError() : 0.0;
 
     if (coeffStore1.size() > 0)
       res.c1m1 = coeffStore1[0]->getVal();
@@ -329,12 +359,36 @@ namespace
     return BWRaw(x, mean, gamma) / integ;
   }
 
+  double VoigtPdf(double x, double xmin, double xmax, double mean, double gamma, double sigma)
+  {
+    const int nSteps = 200; // Simpson's rule over [xmin, xmax]
+    const double h = (xmax - xmin) / nSteps;
+    double integ = 0.0;
+    for (int i = 0; i <= nSteps; ++i)
+    {
+      const double xi = xmin + i * h;
+      const double w = (i == 0 || i == nSteps) ? 1.0 : ((i % 2 == 1) ? 4.0 : 2.0);
+      integ += w * TMath::Voigt(xi - mean, sigma, gamma);
+    }
+    integ *= (h / 3.0);
+    if (integ <= 0.0 || !std::isfinite(integ))
+      return 0.0;
+    return TMath::Voigt(x - mean, sigma, gamma) / integ;
+  }
+
+  double PhiSigPdf(double x, double xmin, double xmax, const Fit2DResult &fit)
+  {
+    if (fit.useVoigtian)
+      return VoigtPdf(x, xmin, xmax, fit.mean, fit.gamma, fit.sigma);
+    return BWPdf(x, xmin, xmax, fit.mean, fit.gamma);
+  }
+
   double PosteriorSSProbability(double m1, double m2, const Fit2DResult &fit)
   {
     if (!fit.ok)
       return -1.0;
-    const double s1 = BWPdf(m1, fit.phiMassMin, fit.phiMassMax, fit.mean, fit.gamma);
-    const double s2 = BWPdf(m2, fit.phiMassMin, fit.phiMassMax, fit.mean, fit.gamma);
+    const double s1 = PhiSigPdf(m1, fit.phiMassMin, fit.phiMassMax, fit);
+    const double s2 = PhiSigPdf(m2, fit.phiMassMin, fit.phiMassMax, fit);
     const double b1 = ChebPdf(m1, fit.phiMassMin, fit.phiMassMax, fit.c1m1, fit.c2m1, fit.c3m1, fit.chebOrder);
     const double b2 = ChebPdf(m2, fit.phiMassMin, fit.phiMassMax, fit.c1m2, fit.c2m2, fit.c3m2, fit.chebOrder);
 
@@ -365,16 +419,33 @@ namespace
     RooRealVar m2("m2", "M_{#phi,2}", phiMassMin, phiMassMax, "GeV/c^{2}");
     RooDataHist data2D("data2D_bin", "data2D_bin", RooArgList(m1, m2), h2);
 
+    res.useVoigtian = globalFit.useVoigtian;
+
     RooRealVar mean("mean_bin", "m_{#phi}", globalFit.mean, 1.0170, 1.0215);
     RooRealVar gamma("gamma_bin", "#Gamma_{#phi}", globalFit.gamma, gPhiBWGammaMin, gPhiBWGammaMax);
+    RooRealVar sigma("sigma_bin", "#sigma_{#phi}",
+                     globalFit.useVoigtian ? globalFit.sigma : gPhiSigmaInit,
+                     gPhiSigmaMin, gPhiSigmaMax);
+
+    if (fixShape || globalFit.useVoigtian)
+      gamma.setConstant(true);
     if (fixShape)
     {
       mean.setConstant(true);
-      gamma.setConstant(true);
+      sigma.setConstant(true);
     }
 
-    RooBreitWigner sig1("sig1_bin", "BW(M1)", m1, mean, gamma);
-    RooBreitWigner sig2("sig2_bin", "BW(M2)", m2, mean, gamma);
+    std::unique_ptr<RooAbsPdf> sig1, sig2;
+    if (globalFit.useVoigtian)
+    {
+      sig1.reset(new RooVoigtian("sig1_bin", "Voigt(M1)", m1, mean, gamma, sigma));
+      sig2.reset(new RooVoigtian("sig2_bin", "Voigt(M2)", m2, mean, gamma, sigma));
+    }
+    else
+    {
+      sig1.reset(new RooBreitWigner("sig1_bin", "BW(M1)", m1, mean, gamma));
+      sig2.reset(new RooBreitWigner("sig2_bin", "BW(M2)", m2, mean, gamma));
+    }
 
     RooRealVar c1m1("m1_c1_bin", "m1_c1_bin", globalFit.c1m1, -1.0, 1.0);
     RooRealVar c2m1("m1_c2_bin", "m1_c2_bin", globalFit.c2m1, -1.0, 1.0);
@@ -414,9 +485,9 @@ namespace
     RooChebychev bkg1("bkg1_bin", "B(M1)", m1, coeffs1);
     RooChebychev bkg2("bkg2_bin", "B(M2)", m2, coeffs2);
 
-    RooProdPdf pdfSS("pdfSS_bin", "S(M1)S(M2)", RooArgSet(sig1, sig2));
-    RooProdPdf pdfSB("pdfSB_bin", "S(M1)B(M2)", RooArgSet(sig1, bkg2));
-    RooProdPdf pdfBS("pdfBS_bin", "B(M1)S(M2)", RooArgSet(bkg1, sig2));
+    RooProdPdf pdfSS("pdfSS_bin", "S(M1)S(M2)", RooArgSet(*sig1, *sig2));
+    RooProdPdf pdfSB("pdfSB_bin", "S(M1)B(M2)", RooArgSet(*sig1, bkg2));
+    RooProdPdf pdfBS("pdfBS_bin", "B(M1)S(M2)", RooArgSet(bkg1, *sig2));
     RooProdPdf pdfBB("pdfBB_bin", "B(M1)B(M2)", RooArgSet(bkg1, bkg2));
 
     const double gTot = std::max(1.0, globalFit.nSS + globalFit.nSB + globalFit.nBS + globalFit.nBB);
@@ -447,6 +518,8 @@ namespace
     res.nSBErr = nSB.getError();
     res.nBSErr = nBS.getError();
     res.nBBErr = nBB.getError();
+    res.sigma = globalFit.useVoigtian ? sigma.getVal() : 0.0;
+    res.sigmaErr = globalFit.useVoigtian ? sigma.getError() : 0.0;
     res.c1m1 = c1m1.getVal();
     res.c2m1 = c2m1.getVal();
     res.c3m1 = c3m1.getVal();
@@ -1059,7 +1132,7 @@ namespace
         if (n <= 0)
           continue;
         double x = full.GetXaxis()->GetBinCenter(i), y = full.GetYaxis()->GetBinCenter(j);
-        double s1 = BWPdf(x, 1., 1.039, r.mean, r.gamma), s2 = BWPdf(y, 1., 1.039, r.mean, r.gamma);
+        double s1 = PhiSigPdf(x, 1., 1.039, r), s2 = PhiSigPdf(y, 1., 1.039, r);
         double b1 = ChebPdf(x, 1., 1.039, r.c1m1, r.c2m1, r.c3m1, 3);
         double b2 = ChebPdf(y, 1., 1.039, r.c1m2, r.c2m2, r.c3m2, 3);
         std::array<double, 4> score{s1 * s2, s1 * b2, b1 * s2, b1 * b2};
@@ -1153,7 +1226,7 @@ namespace
 
     auto evalComp = [=](double m, int idx) -> double
     {
-      double s = dx * BWPdf(m, 1., 1.039, r.mean, r.gamma);
+      double s = dx * PhiSigPdf(m, 1., 1.039, r);
       double b = dx * ChebPdf(m, 1., 1.039, c1, c2, c3, 3);
       double y1 = r.nSS * s;
       double y2 = r.nSB * (first ? s : b);
@@ -1233,6 +1306,508 @@ namespace
       }
     }
   }
+
+  void RunClosureAnd2DValidation(
+      const TH2D &dataAll,
+      const std::vector<std::unique_ptr<TH2D>> &dataPlanes,
+      const Fit2DResult &common,
+      const std::vector<double> &edges,
+      TFile &out,
+      const TString &dir,
+      int nToys = 20,
+      ULong64_t seed = 12345,
+      double injMass = 2.690,
+      double injGamma = 0.0155,
+      double injSigma = 0.0127,
+      double injYield = 1200.0)
+  {
+    if (!common.ok)
+    {
+      std::cerr << "WARNING: common 2D fit failed; skipping closure tests.\n";
+      return;
+    }
+
+    const int nb = static_cast<int>(edges.size()) - 1;
+    const double mPhiMin = 1.0, mPhiMax = 1.039, m0 = 1.019461, drCut = 0.005;
+    const int nbm = dataAll.GetNbinsX();
+    TRandom3 rng(seed);
+
+    // -----------------------------------------------------------------------
+    // A. Precompute normalized 2D component PDFs per cell (from global fit)
+    // -----------------------------------------------------------------------
+    std::vector<std::vector<double>> pSS(nbm, std::vector<double>(nbm, 0.0));
+    std::vector<std::vector<double>> pSB(nbm, std::vector<double>(nbm, 0.0));
+    std::vector<std::vector<double>> pBS(nbm, std::vector<double>(nbm, 0.0));
+    std::vector<std::vector<double>> pBB(nbm, std::vector<double>(nbm, 0.0));
+    std::vector<std::vector<bool>> inDR(nbm, std::vector<bool>(nbm, false));
+    double sumPssDR = 0.0;
+    const double dm = (mPhiMax - mPhiMin) / nbm;
+    const double dA = dm * dm;
+
+    for (int i = 0; i < nbm; ++i)
+    {
+      double x = dataAll.GetXaxis()->GetBinCenter(i + 1);
+      double s1 = PhiSigPdf(x, mPhiMin, mPhiMax, common);
+      double b1 = ChebPdf(x, mPhiMin, mPhiMax, common.c1m1, common.c2m1, common.c3m1, common.chebOrder);
+      for (int j = 0; j < nbm; ++j)
+      {
+        double y = dataAll.GetYaxis()->GetBinCenter(j + 1);
+        double s2 = PhiSigPdf(y, mPhiMin, mPhiMax, common);
+        double b2 = ChebPdf(y, mPhiMin, mPhiMax, common.c1m2, common.c2m2, common.c3m2, common.chebOrder);
+        pSS[i][j] = s1 * s2 * dA;
+        pSB[i][j] = s1 * b2 * dA;
+        pBS[i][j] = b1 * s2 * dA;
+        pBB[i][j] = b1 * b2 * dA;
+        inDR[i][j] = (std::hypot(x - m0, y - m0) < drCut);
+        if (inDR[i][j])
+          sumPssDR += pSS[i][j];
+      }
+    }
+
+    // Smooth per-bin yields from data fits (for realistic toy background levels)
+    std::vector<double> bkgSS(nb, 0.0), bkgSB(nb, 0.0), bkgBS(nb, 0.0), bkgBB(nb, 0.0);
+    std::vector<double> mCenters(nb, 0.0);
+    for (int b = 0; b < nb; ++b)
+      mCenters[b] = 0.5 * (edges[b] + edges[b + 1]);
+
+    // Estimate smooth continuum in each bin via sideband fits of the 4 components
+    std::vector<std::unique_ptr<TGraph>> gComp(4);
+    for (int c = 0; c < 4; ++c)
+      gComp[c].reset(new TGraph());
+
+    for (int b = 0; b < nb; ++b)
+    {
+      auto r = Fit2DMassOneMPairBin(dataPlanes[b].get(), common, mPhiMin, mPhiMax, 3, 1);
+      if (!r.ok)
+        continue;
+      if (edges[b] < 2.75 - 1e-9 && edges[b + 1] > 2.63 + 1e-9)
+        continue;
+      gComp[0]->SetPoint(gComp[0]->GetN(), mCenters[b], r.nSS);
+      gComp[1]->SetPoint(gComp[1]->GetN(), mCenters[b], r.nSB);
+      gComp[2]->SetPoint(gComp[2]->GetN(), mCenters[b], r.nBS);
+      gComp[3]->SetPoint(gComp[3]->GetN(), mCenters[b], r.nBB);
+    }
+
+    auto cheb3Func = [](double *x, double *p)
+    {
+      double t = (x[0] - 2.66) / 0.24;
+      return p[0] + p[1] * t + p[2] * (2 * t * t - 1) + p[3] * (4 * t * t * t - 3 * t);
+    };
+
+    for (int c = 0; c < 4; ++c)
+    {
+      TF1 f(Form("toy_comp_%d", c), cheb3Func, 2.42, 2.90, 4);
+      if (gComp[c]->GetN() > 4)
+        gComp[c]->Fit(&f, "QN");
+      for (int b = 0; b < nb; ++b)
+      {
+        double val = std::max(0.0, f.Eval(mCenters[b]));
+        if (c == 0)
+          bkgSS[b] = val;
+        else if (c == 1)
+          bkgSB[b] = val;
+        else if (c == 2)
+          bkgBS[b] = val;
+        else
+          bkgBB[b] = val;
+      }
+    }
+
+    // Signal shape per M4K bin (normalized to injYield * inside-dR factor)
+    // injYield is the number of injected SS pairs inside DeltaR < 0.005 GeV/c^2
+    std::vector<double> sigSS(nb, 0.0);
+    double sigNorm = 0.0;
+    for (int b = 0; b < nb; ++b)
+    {
+      double bw = edges[b + 1] - edges[b];
+      double v = TMath::Voigt(mCenters[b] - injMass, injSigma, injGamma) * bw;
+      sigSS[b] = v;
+      sigNorm += v;
+    }
+    const double totalInjSS = (sumPssDR > 0.0) ? (injYield / sumPssDR) : 0.0;
+    for (int b = 0; b < nb; ++b)
+      sigSS[b] = (sigNorm > 0.0) ? totalInjSS * (sigSS[b] / sigNorm) : 0.0;
+
+    // -----------------------------------------------------------------------
+    // B. Helper to run ONE full end-to-end toy through the exact analysis chain
+    // -----------------------------------------------------------------------
+    struct ToyOut
+    {
+      bool ok = false;
+      double mass = 0, massErr = 0;
+      double gamma = 0, gammaErr = 0;
+      double yield = 0, yieldErr = 0;
+      double chi2ndf = 0;
+      std::unique_ptr<TH1D> hSS, hRes;
+      std::unique_ptr<TF1> fCont, fVoigt;
+    };
+
+    auto runOneToy = [&](bool injectSignal, int idx) -> ToyOut
+    {
+      ToyOut res;
+      TH2D toyAll(Form("toyAll_%d_%d", injectSignal, idx), "", nbm, mPhiMin, mPhiMax, nbm, mPhiMin, mPhiMax);
+      std::vector<std::unique_ptr<TH2D>> toyPlanes(nb), toySel(nb);
+      for (int b = 0; b < nb; ++b)
+      {
+        toyPlanes[b].reset(new TH2D(Form("tp_%d_%d_%d", injectSignal, idx, b), "", nbm, mPhiMin, mPhiMax, nbm, mPhiMin, mPhiMax));
+        toySel[b].reset(new TH2D(Form("ts_%d_%d_%d", injectSignal, idx, b), "", nbm, mPhiMin, mPhiMax, nbm, mPhiMin, mPhiMax));
+        double nss = bkgSS[b] + (injectSignal ? sigSS[b] : 0.0);
+        double nsb = bkgSB[b], nbs = bkgBS[b], nbb = bkgBB[b];
+        for (int i = 0; i < nbm; ++i)
+        {
+          for (int j = 0; j < nbm; ++j)
+          {
+            double mu = nss * pSS[i][j] + nsb * pSB[i][j] + nbs * pBS[i][j] + nbb * pBB[i][j];
+            double cnt = static_cast<double>(rng.Poisson(std::max(0.0, mu)));
+            if (cnt > 0.0)
+            {
+              toyPlanes[b]->SetBinContent(i + 1, j + 1, cnt);
+              toyAll.SetBinContent(i + 1, j + 1, toyAll.GetBinContent(i + 1, j + 1) + cnt);
+              if (inDR[i][j])
+                toySel[b]->SetBinContent(i + 1, j + 1, cnt);
+            }
+          }
+        }
+      }
+
+      auto gFit = FitFull2DMass(&toyAll, mPhiMin, mPhiMax, 3, "");
+      if (!gFit.ok)
+        return res;
+
+      res.hSS.reset(new TH1D(Form("toySS_%d_%d", injectSignal, idx), "", nb, edges.data()));
+      TGraphErrors side;
+      for (int b = 0; b < nb; ++b)
+      {
+        auto r = Fit2DMassOneMPairBin(toyPlanes[b].get(), gFit, mPhiMin, mPhiMax, 3, 1);
+        if (!r.ok)
+          continue;
+        Selected y;
+        try
+        {
+          y = selectedYields(*toyPlanes[b], *toySel[b], r);
+        }
+        catch (const std::runtime_error &)
+        {
+          continue;
+        }
+        res.hSS->SetBinContent(b + 1, y.ss);
+        res.hSS->SetBinError(b + 1, std::sqrt(std::max(1.0, y.varSS)));
+        if (!(edges[b] < 2.75 - 1e-9 && edges[b + 1] > 2.63 + 1e-9))
+        {
+          int k = side.GetN();
+          side.SetPoint(k, mCenters[b], y.ss);
+          side.SetPointError(k, 0.0, std::sqrt(std::max(1.0, y.varSS)));
+        }
+      }
+      if (side.GetN() <= 4)
+        return res;
+
+      res.fCont.reset(new TF1(Form("toyCont_%d_%d", injectSignal, idx), cheb3Func, 2.42, 2.90, 4));
+      auto cFit = side.Fit(res.fCont.get(), "ERMBQSN");
+      if (!cFit.Get() || !cFit->IsValid())
+        return res;
+
+      res.hRes.reset(static_cast<TH1D *>(res.hSS->Clone(Form("toyRes_%d_%d", injectSignal, idx))));
+      for (int b = 0; b < nb; ++b)
+        res.hRes->SetBinContent(b + 1, res.hSS->GetBinContent(b + 1) - res.fCont->Eval(mCenters[b]));
+
+      res.fVoigt.reset(new TF1(Form("toyVoigt_%d_%d", injectSignal, idx), [](double *x, double *p)
+                               { return p[0] * TMath::Voigt(x[0] - p[1], p[2], p[3]); }, 2.42, 2.90, 4));
+      res.fVoigt->SetParNames("Norm", "Mean", "Sigma", "Gamma");
+      res.fVoigt->SetParameter(0, injectSignal ? injYield : 0.0);
+      res.fVoigt->SetParLimits(0, -5000.0, 10000.0);
+      res.fVoigt->SetParameter(1, injMass);
+      if (injectSignal)
+        res.fVoigt->SetParLimits(1, 2.63, 2.75);
+      else
+        res.fVoigt->FixParameter(1, injMass);
+      res.fVoigt->FixParameter(2, injSigma);
+      res.fVoigt->SetParameter(3, injGamma);
+      if (injectSignal)
+        res.fVoigt->SetParLimits(3, 0.004, 0.080);
+      else
+        res.fVoigt->FixParameter(3, injGamma);
+
+      auto vFit = res.hRes->Fit(res.fVoigt.get(), "RQMS");
+      if (!vFit.Get() || !vFit->IsValid())
+        return res;
+
+      const double bw = edges[1] - edges[0];
+      res.yield = res.fVoigt->GetParameter(0) / bw;
+      res.yieldErr = res.fVoigt->GetParError(0) / bw;
+      res.mass = res.fVoigt->GetParameter(1);
+      res.massErr = res.fVoigt->GetParError(1);
+      res.gamma = res.fVoigt->GetParameter(3);
+      res.gammaErr = res.fVoigt->GetParError(3);
+      res.chi2ndf = res.fVoigt->GetNDF() > 0 ? res.fVoigt->GetChisquare() / res.fVoigt->GetNDF() : 0.0;
+      res.ok = true;
+      return res;
+    };
+
+    // -----------------------------------------------------------------------
+    // C. Run Background-Only & Signal-Injected Toys
+    // -----------------------------------------------------------------------
+    std::ofstream csv(dir + "/closure_summary.csv");
+    csv << "mode,toy,ok,mass,massErr,gamma,gammaErr,yield,yieldErr,chi2ndf\n";
+
+    TH1D hNullYield("hNullYield", ";Extracted yield (#it{N}_{sig});Toys", 20, -1000, 1000);
+    TH1D hInjYield("hInjYield", ";Recovered yield (#it{N}_{sig});Toys", 20, injYield - 1200, injYield + 1200);
+    TH1D hInjMass("hInjMass", ";Recovered mass (GeV/#it{c}^{2});Toys", 20, injMass - 0.025, injMass + 0.025);
+    TH1D hInjGamma("hInjGamma", ";Recovered width #Gamma (MeV/#it{c}^{2});Toys", 20, 0, 60);
+
+    ToyOut exNull, exInj;
+    for (int t = 0; t < nToys; ++t)
+    {
+      ToyOut oNull = runOneToy(false, t);
+      csv << "bkg_only," << t << "," << oNull.ok << "," << oNull.mass << "," << oNull.massErr << ","
+          << oNull.gamma << "," << oNull.gammaErr << "," << oNull.yield << "," << oNull.yieldErr << "," << oNull.chi2ndf << "\n";
+      if (oNull.ok)
+      {
+        hNullYield.Fill(oNull.yield);
+        if (!exNull.ok)
+          exNull = std::move(oNull);
+      }
+
+      ToyOut oInj = runOneToy(true, t);
+      csv << "sig_inj," << t << "," << oInj.ok << "," << oInj.mass << "," << oInj.massErr << ","
+          << oInj.gamma << "," << oInj.gammaErr << "," << oInj.yield << "," << oInj.yieldErr << "," << oInj.chi2ndf << "\n";
+      if (oInj.ok)
+      {
+        hInjYield.Fill(oInj.yield);
+        hInjMass.Fill(oInj.mass);
+        hInjGamma.Fill(oInj.gamma * 1000.0);
+        if (!exInj.ok)
+          exInj = std::move(oInj);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // D. Fig5: Background-only Closure Plot
+    // -----------------------------------------------------------------------
+    TCanvas c5("closure_bkg", "", 1150, 500);
+    c5.Divide(2, 1, 0.01, 0.01);
+    if (exNull.ok)
+    {
+      c5.cd(1);
+      gPad->SetMargin(0.16, 0.04, 0.14, 0.08);
+      exNull.hRes->SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Toy SS minus continuum");
+      exNull.hRes->SetMarkerStyle(24);
+      exNull.hRes->SetMarkerColor(kBlue + 1);
+      exNull.hRes->SetLineColor(kBlue + 1);
+      exNull.hRes->SetMinimum(-350);
+      exNull.hRes->SetMaximum(350);
+      exNull.hRes->Draw("E1");
+      TLine z0(2.42, 0, 2.90, 0);
+      z0.SetLineStyle(2);
+      z0.SetLineColor(kGray + 2);
+      z0.Draw("SAME");
+      exNull.fVoigt->SetLineColor(kRed + 1);
+      exNull.fVoigt->SetLineWidth(2);
+      exNull.fVoigt->Draw("SAME");
+      label(0.19, 0.85, "#bf{Background-only toy}", 0.048);
+      label(0.19, 0.77, Form("N_{fit} = %.0f #pm %.0f", exNull.yield, exNull.yieldErr), 0.042);
+    }
+    c5.cd(2);
+    gPad->SetMargin(0.16, 0.04, 0.14, 0.08);
+    hNullYield.SetLineColor(kBlue + 2);
+    hNullYield.SetFillColor(kAzure - 9);
+    hNullYield.Draw("HIST");
+    TLine zNull(0, 0, 0, 1.15 * std::max(1.0, hNullYield.GetMaximum()));
+    zNull.SetLineColor(kRed + 1);
+    zNull.SetLineStyle(2);
+    zNull.SetLineWidth(2);
+    zNull.Draw("SAME");
+    label(0.19, 0.85, Form("Mean = %.0f #pm %.0f", hNullYield.GetMean(), hNullYield.GetMeanError()), 0.044);
+    label(0.19, 0.78, Form("RMS = %.0f", hNullYield.GetRMS()), 0.044);
+    save(c5, out, dir, "Fig5_closure_background_only");
+
+    // -----------------------------------------------------------------------
+    // E. Fig6: Signal-injected Closure Plot (2 panels: Toy + Recovered Mass)
+    // -----------------------------------------------------------------------
+    TCanvas c6("closure_sig", "", 1150, 500);
+    c6.Divide(2, 1, 0.01, 0.01);
+    if (exInj.ok)
+    {
+      c6.cd(1);
+      gPad->SetMargin(0.16, 0.04, 0.14, 0.08);
+      exInj.hRes->SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Toy SS minus continuum");
+      exInj.hRes->SetMarkerStyle(24);
+      exInj.hRes->SetMarkerColor(kBlue + 1);
+      exInj.hRes->SetLineColor(kBlue + 1);
+      exInj.hRes->SetMinimum(-350);
+      exInj.hRes->SetMaximum(450);
+      exInj.hRes->Draw("E1");
+      exInj.fVoigt->SetLineColor(kRed + 1);
+      exInj.fVoigt->SetLineWidth(2);
+      exInj.fVoigt->Draw("SAME");
+      label(0.19, 0.85, "#bf{Signal-injected toy}", 0.048);
+      label(0.19, 0.77, Form("In: M=%.3f, #Gamma=%.1f MeV, N=%.0f", injMass, injGamma * 1000, injYield), 0.038);
+    }
+
+    c6.cd(2);
+    gPad->SetMargin(0.16, 0.04, 0.14, 0.08);
+    hInjMass.SetLineColor(kBlue + 2);
+    hInjMass.SetFillColor(kAzure - 9);
+    hInjMass.Draw("HIST");
+    TLine lM(injMass, 0, injMass, 1.15 * std::max(1.0, hInjMass.GetMaximum()));
+    lM.SetLineColor(kRed + 1);
+    lM.SetLineStyle(2);
+    lM.SetLineWidth(2);
+    lM.Draw("SAME");
+    label(0.19, 0.85, Form("Mean = %.4f GeV/#it{c}^{2}", hInjMass.GetMean()), 0.042);
+    save(c6, out, dir, "Fig6_closure_signal_injected");
+
+    // -----------------------------------------------------------------------
+    // F. Fig7: Eq. (1) Factorization Pull Map & M4K-binned 2D Shape Stability
+    // -----------------------------------------------------------------------
+    TH2D hPull("hPull2D", ";#it{m}_{1} (GeV/#it{c}^{2});#it{m}_{2} (GeV/#it{c}^{2});(Data - Fit) / #sqrt{Fit}", nbm, mPhiMin, mPhiMax, nbm, mPhiMin, mPhiMax);
+    double sumW = 0, sumX = 0, sumY = 0, sumXX = 0, sumYY = 0, sumXY = 0;
+    for (int i = 0; i < nbm; ++i)
+    {
+      double x = dataAll.GetXaxis()->GetBinCenter(i + 1);
+      for (int j = 0; j < nbm; ++j)
+      {
+        double y = dataAll.GetYaxis()->GetBinCenter(j + 1);
+        double mu = common.nSS * pSS[i][j] + common.nSB * pSB[i][j] + common.nBS * pBS[i][j] + common.nBB * pBB[i][j];
+        double n = dataAll.GetBinContent(i + 1, j + 1);
+        if (mu > 0)
+          hPull.SetBinContent(i + 1, j + 1, (n - mu) / std::sqrt(mu));
+        // Background-dominated sidebands: both candidates > 8 MeV from m_phi
+        if (std::abs(x - m0) > 0.008 && std::abs(y - m0) > 0.008)
+        {
+          sumW += n;
+          sumX += n * x;
+          sumY += n * y;
+          sumXX += n * x * x;
+          sumYY += n * y * y;
+          sumXY += n * x * y;
+        }
+      }
+    }
+    double rhoBkg = 0.0;
+    if (sumW > 0)
+    {
+      double mx = sumX / sumW, my = sumY / sumW;
+      double vx = sumXX / sumW - mx * mx, vy = sumYY / sumW - my * my;
+      if (vx > 0 && vy > 0)
+        rhoBkg = (sumXY / sumW - mx * my) / std::sqrt(vx * vy);
+    }
+
+    // Floating 2D shapes in 6 merged M4K intervals
+    const int nSlices = 6;
+    const int binsPerSlice = std::max(1, nb / nSlices);
+    TGraphErrors gMeanSlice, gGammaSlice;
+    for (int s = 0; s < nSlices; ++s)
+    {
+      int bLo = s * binsPerSlice;
+      int bHi = (s == nSlices - 1) ? nb : std::min(nb, (s + 1) * binsPerSlice);
+      if (bLo >= bHi)
+        continue;
+      std::unique_ptr<TH2D> hMerged(static_cast<TH2D *>(dataPlanes[bLo]->Clone(Form("slice_%d", s))));
+      for (int b = bLo + 1; b < bHi; ++b)
+        hMerged->Add(dataPlanes[b].get());
+      auto rs = Fit2DMassOneMPairBin(hMerged.get(), common, mPhiMin, mPhiMax, 3, 2);
+      if (!rs.ok)
+        continue;
+      double mc = 0.5 * (edges[bLo] + edges[bHi]);
+      double ex = 0.5 * (edges[bHi] - edges[bLo]);
+      int k = gMeanSlice.GetN();
+      gMeanSlice.SetPoint(k, mc, rs.mean * 1000.0);
+      gMeanSlice.SetPointError(k, ex, rs.meanErr * 1000.0);
+      gGammaSlice.SetPoint(k, mc, rs.gamma * 1000.0);
+      gGammaSlice.SetPointError(k, ex, rs.gammaErr * 1000.0);
+    }
+
+    TCanvas c7("validation_2d", "", 1500, 480);
+    c7.Divide(3, 1, 0.01, 0.01);
+    c7.cd(1);
+    gPad->SetMargin(0.15, 0.18, 0.15, 0.08);
+    hPull.SetMinimum(-5.0);
+    hPull.SetMaximum(5.0);
+    hPull.Draw("COLZ");
+    label(0.17, 0.93, Form("Eq. (1) Pulls | Bkg. #rho(m_{1},m_{2}) = %.4f", rhoBkg), 0.042);
+
+    c7.cd(2);
+    gPad->SetMargin(0.16, 0.04, 0.15, 0.08);
+    auto fM = gPad->DrawFrame(2.42, (common.mean - 0.001) * 1000.0, 2.90, (common.mean + 0.001) * 1000.0);
+    fM->SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Fitted #it{m}_{#phi} (MeV/#it{c}^{2})");
+    TLine lGm(2.42, common.mean * 1000.0, 2.90, common.mean * 1000.0);
+    lGm.SetLineColor(kRed + 1);
+    lGm.SetLineStyle(2);
+    lGm.SetLineWidth(2);
+    lGm.Draw("SAME");
+    gMeanSlice.SetMarkerStyle(20);
+    gMeanSlice.Draw("PE SAME");
+    label(0.19, 0.85, "Global fit (dashed) vs slices", 0.042);
+
+    c7.cd(3);
+    gPad->SetMargin(0.16, 0.04, 0.15, 0.08);
+    auto fG = gPad->DrawFrame(2.42, 1.0, 2.90, std::max(10.0, common.gamma * 1000.0 + 4.0));
+    fG->SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Fitted #Gamma_{#phi} (MeV/#it{c}^{2})");
+    TLine lGg(2.42, common.gamma * 1000.0, 2.90, common.gamma * 1000.0);
+    lGg.SetLineColor(kRed + 1);
+    lGg.SetLineStyle(2);
+    lGg.SetLineWidth(2);
+    lGg.Draw("SAME");
+    gGammaSlice.SetMarkerStyle(20);
+    gGammaSlice.Draw("PE SAME");
+    label(0.19, 0.85, "Global fit (dashed) vs slices", 0.042);
+    save(c7, out, dir, "Fig7_2D_validation");
+
+    out.cd();
+    hNullYield.Write();
+    hInjYield.Write();
+    hInjMass.Write();
+    hInjGamma.Write();
+    hPull.Write();
+    gMeanSlice.Write("gMeanSlice");
+    gGammaSlice.Write("gGammaSlice");
+  }
+
+  void canvas_style_3panel(TCanvas *c, double &pad1Size, double &pad2Size, double &pad3Size)
+  {
+    c->Divide(1, 3, 0.0, 0.0);
+
+    TPad *pad1 = (TPad *)c->GetPad(1);
+    TPad *pad2 = (TPad *)c->GetPad(2);
+    TPad *pad3 = (TPad *)c->GetPad(3);
+
+    // Relative pad heights
+    pad1Size = 0.46;
+    pad2Size = 0.24;
+    pad3Size = 0.30;
+
+    // Pad positions: (x1, y1, x2, y2)
+    pad1->SetPad(0.0, pad2Size + pad3Size, 1.0, 1.0);
+    pad2->SetPad(0.0, pad3Size, 1.0, pad2Size + pad3Size);
+    pad3->SetPad(0.0, 0.0, 1.0, pad3Size);
+
+    // Margins
+    pad1->SetRightMargin(0.04);
+    pad2->SetRightMargin(0.04);
+    pad3->SetRightMargin(0.04);
+
+    pad1->SetLeftMargin(0.14);
+    pad2->SetLeftMargin(0.14);
+    pad3->SetLeftMargin(0.14);
+
+    pad1->SetTopMargin(0.08);
+    pad2->SetTopMargin(0.00);
+    pad3->SetTopMargin(0.00);
+
+    pad1->SetBottomMargin(0.00);
+    pad2->SetBottomMargin(0.00);
+    pad3->SetBottomMargin(0.32);
+
+    // Ticks on all sides
+    pad1->SetTickx(1);
+    pad1->SetTicky(1);
+    pad2->SetTickx(1);
+    pad2->SetTicky(1);
+    pad3->SetTickx(1);
+    pad3->SetTicky(1);
+  }
+
 } // namespace
 
 std::vector<double> massEdges(int lo, int hi, int width)
@@ -1243,8 +1818,10 @@ std::vector<double> massEdges(int lo, int hi, int width)
   e.push_back(.001 * hi);
   return e;
 }
-void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/MassShift/AnalysisResults_26Shift.root", const char *output = "paper9", double ptMax = 200., int fitResidual = 1) // The voigtian resolution is fixed to 12.7 MeV. Change it if you change rebin
+
+void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/MassShift/AnalysisResults_26Shift.root", const char *output = "paper16", double ptMax = 200., int fitResidual = 1, int runClosure = 0, int nToys = 20, ULong64_t seed = 12345, bool useVoigtian = true)
 {
+  gUseVoigtian = useVoigtian;
   const auto start = std::chrono::steady_clock::now();
 
   TFile source(input);
@@ -1394,12 +1971,146 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
   hSigPur.Write();
   planes[peak]->Write("example2D");
 
+  // =========================================================================
+  // Closure plot: Data vs (SS + non-SS) inside DeltaM < 5 MeV/c^2
+  // Placed before c3 so ss and other still hold raw pair counts.
+  // =========================================================================
+  TH1D hDataSel("data_selected", "", nb, edges.data());
+  TH1D hSumComp("ss_plus_nonSS", "", nb, edges.data());
+  TH1D hDiff("closure_diff", "", nb, edges.data());
+  TH1D hRatio("closure_ratio", "", nb, edges.data());
+
+  for (int i = 0; i < nb; ++i)
+  {
+    const double dVal = selected[i]->Integral();
+    const double dErr = std::sqrt(std::max(0.0, dVal));
+    hDataSel.SetBinContent(i + 1, dVal);
+    hDataSel.SetBinError(i + 1, dErr);
+
+    if (!valid[i])
+      continue;
+
+    const double sVal = ss.GetBinContent(i + 1);
+    const double oVal = other.GetBinContent(i + 1);
+    const double sumVal = sVal + oVal;
+    const double sumErr = std::hypot(ss.GetBinError(i + 1), other.GetBinError(i + 1));
+
+    hSumComp.SetBinContent(i + 1, sumVal);
+    hSumComp.SetBinError(i + 1, sumErr);
+
+    hDiff.SetBinContent(i + 1, dVal - sumVal);
+    hDiff.SetBinError(i + 1, dErr);
+
+    if (dVal > 0.0)
+    {
+      hRatio.SetBinContent(i + 1, sumVal / dVal);
+      hRatio.SetBinError(i + 1, sumErr / dVal);
+    }
+  }
+
+  TCanvas cClosure("closure_sum", "", 850, 750);
+  cClosure.Divide(1, 2, 0.0, 0.0);
+
+  // Top pad: Data, SS, non-SS, and SS + non-SS
+  cClosure.cd(1);
+  gPad->SetPad(0.0, 0.30, 1.0, 1.0);
+  gPad->SetMargin(0.15, 0.04, 0.0, 0.07);
+  gPad->SetTicks(1, 1);
+
+  hDataSel.GetXaxis()->SetRangeUser(2.420, 2.890);
+  hDataSel.GetXaxis()->SetLabelSize(0.0);
+  hDataSel.GetYaxis()->SetLabelSize(0.052);
+  hDataSel.GetYaxis()->SetTitleSize(0.058);
+  hDataSel.GetYaxis()->SetTitleOffset(1.20);
+  hDataSel.GetYaxis()->CenterTitle(true);
+  hDataSel.SetTitle(Form(";;Pairs / (%d MeV/#it{c}^{2})", rebinFactor));
+  hDataSel.SetMinimum(0.0);
+  hDataSel.SetMaximum(1.30 * hDataSel.GetMaximum());
+  hDataSel.SetMarkerStyle(20);
+  hDataSel.SetMarkerSize(0.85);
+  hDataSel.SetMarkerColor(kBlack);
+  hDataSel.SetLineColor(kBlack);
+  hDataSel.Draw("E1");
+
+  hSumComp.SetLineColor(kRed + 1);
+  hSumComp.SetLineWidth(2);
+  hSumComp.Draw("HIST SAME");
+
+  auto hSSDraw = static_cast<TH1D *>(ss.Clone("ss_closure_draw"));
+  auto hOtherDraw = static_cast<TH1D *>(other.Clone("other_closure_draw"));
+  hSSDraw->SetMarkerStyle(24);
+  hSSDraw->SetMarkerSize(0.75);
+  hSSDraw->SetMarkerColor(kBlue + 1);
+  hSSDraw->SetLineColor(kBlue + 1);
+  hSSDraw->Draw("E1 SAME");
+
+  hOtherDraw->SetMarkerStyle(25);
+  hOtherDraw->SetMarkerSize(0.75);
+  hOtherDraw->SetMarkerColor(kGreen + 2);
+  hOtherDraw->SetLineColor(kGreen + 2);
+  hOtherDraw->Draw("E1 SAME");
+  hDataSel.Draw("E1 SAME");
+
+  TString ptLabel = ptMax == 200. ? "#it{p}_{T}^{#phi#phi} > 9 GeV/#it{c}" : Form("9 < #it{p}_{T}^{#phi#phi} < %.0f GeV/#it{c}", ptMax);
+  label(0.19, 0.85, "#bf{ALICE}", 0.055);
+  label(0.19, 0.77, ptLabel, 0.044);
+  label(0.19, 0.69, "#DeltaM < 5 MeV/#it{c}^{2}", 0.044);
+
+  auto lClosure = legend(0.58, 0.60, 0.92, 0.88);
+  lClosure->SetTextSize(0.042);
+  lClosure->AddEntry(&hDataSel, "Data", "pe");
+  lClosure->AddEntry(&hSumComp, "SS + non-SS", "l");
+  lClosure->AddEntry(hSSDraw, "True #phi#phi (SS)", "pe");
+  lClosure->AddEntry(hOtherDraw, "#phi B + BB (non-SS)", "pe");
+  lClosure->Draw();
+
+  // Bottom pad: Data - (SS + non-SS)
+  cClosure.cd(2);
+  gPad->SetPad(0.0, 0.0, 1.0, 0.30);
+  gPad->SetMargin(0.15, 0.04, 0.32, 0.0);
+  gPad->SetTicks(1, 1);
+
+  hDiff.GetXaxis()->SetRangeUser(2.420, 2.890);
+  hDiff.GetXaxis()->SetNdivisions(505);
+  hDiff.GetXaxis()->SetLabelSize(0.115);
+  hDiff.GetXaxis()->SetTitleSize(0.130);
+  hDiff.GetXaxis()->SetTitleOffset(1.05);
+  hDiff.GetXaxis()->CenterTitle(true);
+
+  hDiff.GetYaxis()->SetNdivisions(505);
+  hDiff.GetYaxis()->SetLabelSize(0.105);
+  hDiff.GetYaxis()->SetTitleSize(0.115);
+  hDiff.GetYaxis()->SetTitleOffset(0.52);
+  hDiff.GetYaxis()->CenterTitle(true);
+
+  hDiff.SetTitle(";#it{M}_{4K} (GeV/#it{c}^{2});Data #minus (SS+non-SS)");
+  hDiff.SetMinimum(-1.0);
+  hDiff.SetMaximum(1.0);
+  hDiff.SetMarkerStyle(20);
+  hDiff.SetMarkerSize(0.75);
+  hDiff.SetMarkerColor(kBlack);
+  hDiff.SetLineColor(kBlack);
+  hDiff.Draw("E1");
+
+  TLine lZero(2.420, 0.0, 2.890, 0.0);
+  lZero.SetLineColor(kRed + 1);
+  lZero.SetLineStyle(2);
+  lZero.SetLineWidth(2);
+  lZero.Draw("SAME");
+
+  save(cClosure, out, dir, "Fig_closure_SS_plus_nonSS");
+
+  out.cd();
+  hDataSel.Write();
+  hSumComp.Write();
+  hDiff.Write();
+  hRatio.Write();
+
   TGaxis::SetMaxDigits(3);
   gStyle->SetPalette(kRainbow);
 
   TCanvas c1("daughter", "", 950, 850);
   c1.Divide(2, 2, 0.001, 0.001);
-  TString ptLabel = ptMax == 200. ? "#it{p}_{T}^{#phi#phi} > 9 GeV/#it{c}" : Form("9 < #it{p}_{T}^{#phi#phi} < %.0f GeV/#it{c}", ptMax);
   auto figPlane = &all;
   const auto &figFit = common;
   if (!figFit.ok)
@@ -1782,7 +2493,7 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
         fRes->SetLineWidth(2);
         fRes->SetNpx(1000);
 
-        rFit = residual->Fit(fRes, "RQMS");
+        rFit = residual->Fit(fRes, "RQMS0");
         fRes->Draw("SAME");
 
         const int ndf = fRes->GetNDF();
@@ -1918,6 +2629,242 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     }
   }
   save(c3_nores, out, dir, "Fig3_component_spectra_no_residuals");
+
+  // =========================================================================
+  // 3-panel vertical plot:
+  //   Top:    SS and non-SS (scaled by 1/1.6) with Chebyshev-3 continua
+  //   Middle: SS residual + Voigtian fit (sigma fixed to 12.7 MeV/c^2)
+  //   Bottom: non-SS residual (unfitted)
+  // =========================================================================
+  if (std::any_of(valid.begin(), valid.end(), [](bool v)
+                  { return v; }))
+  {
+    const double nonSSScale = 1.0 / 1.6;
+
+    TCanvas c3v("composition_3panel", "", 800, 820);
+    double pad1Size = 0.0, pad2Size = 0.0, pad3Size = 0.0;
+    canvas_style_3panel(&c3v, pad1Size, pad2Size, pad3Size);
+
+    auto hSS3v = static_cast<TH1D *>(ss.Clone("ss_3panel"));
+    auto hNonSS3v = static_cast<TH1D *>(other.Clone("other_3panel"));
+    hNonSS3v->Scale(nonSSScale);
+
+    auto fSideSS = dynamic_cast<TF1 *>(out.Get("side_1"));
+    auto fSideNonSS = dynamic_cast<TF1 *>(out.Get("side_2"));
+    auto hResSS = dynamic_cast<TH1D *>(out.Get("residual_1"));
+    auto hResNonSS = dynamic_cast<TH1D *>(out.Get("residual_2"));
+    auto bResSS = dynamic_cast<TGraphErrors *>(out.Get("interpolationBand1"));
+    auto bResNonSS = dynamic_cast<TGraphErrors *>(out.Get("interpolationBand2"));
+
+    // ----------------
+    // Panel 1 (Top)
+    // ----------------
+    c3v.cd(1);
+
+    hSS3v->GetXaxis()->SetRangeUser(2.420, 2.890);
+    hSS3v->GetXaxis()->SetLabelSize(0.0);
+    hSS3v->GetXaxis()->SetTitleSize(0.0);
+    hSS3v->GetXaxis()->SetTickLength(0.03);
+
+    hSS3v->GetYaxis()->SetNdivisions(505);
+    hSS3v->GetYaxis()->SetTitle(Form("Fitted pairs / (%d MeV/#it{c}^{2})", rebinFactor));
+    hSS3v->GetYaxis()->CenterTitle(true);
+    hSS3v->GetYaxis()->SetTitleOffset(1.45 * pad1Size);
+    hSS3v->GetYaxis()->SetTitleSize(0.038 / pad1Size);
+    hSS3v->GetYaxis()->SetLabelSize(0.034 / pad1Size);
+    hSS3v->GetYaxis()->SetTickLength(0.02);
+
+    const double yMaxTop = std::max(hSS3v->GetMaximum(), hNonSS3v->GetMaximum());
+    const double yMinTop = std::min(hSS3v->GetMinimum(), hNonSS3v->GetMinimum());
+    hSS3v->SetMinimum(std::max(0.0, 0.80 * yMinTop));
+    hSS3v->SetMaximum(1.05 * yMaxTop);
+
+    hSS3v->SetMarkerStyle(24);
+    hSS3v->SetMarkerSize(0.85);
+    hSS3v->SetMarkerColor(kBlue + 1);
+    hSS3v->SetLineColor(kBlue + 1);
+    hSS3v->Draw("E1");
+
+    hNonSS3v->SetMarkerStyle(25);
+    hNonSS3v->SetMarkerSize(0.85);
+    hNonSS3v->SetMarkerColor(kBlack);
+    hNonSS3v->SetLineColor(kBlack);
+    hNonSS3v->Draw("E1 SAME");
+
+    auto drawScaledSeg = [&](TF1 *f, double x1, double x2, double scale, int nPts, Color_t col, Style_t lStyle, Width_t lWidth)
+    {
+      auto gr = new TGraph(nPts);
+      for (int k = 0; k < nPts; ++k)
+      {
+        const double x = x1 + (x2 - x1) * k / (nPts - 1);
+        gr->SetPoint(k, x, scale * f->Eval(x));
+      }
+      gr->SetLineColor(col);
+      gr->SetLineStyle(lStyle);
+      gr->SetLineWidth(lWidth);
+      gr->Draw("L SAME");
+      return gr;
+    };
+
+    TGraph *gContSolid = nullptr;
+    TGraph *gContDotted = nullptr;
+    if (fSideSS)
+    {
+      gContSolid = drawScaledSeg(fSideSS, 2.42, 2.63, 1.0, 150, kRed, 1, 2);
+      drawScaledSeg(fSideSS, 2.75, 2.90, 1.0, 120, kRed, 1, 2);
+      gContDotted = drawScaledSeg(fSideSS, 2.63, 2.75, 1.0, 80, kRed, 3, 3);
+    }
+    if (fSideNonSS)
+    {
+      drawScaledSeg(fSideNonSS, 2.42, 2.63, nonSSScale, 150, kRed, 1, 2);
+      drawScaledSeg(fSideNonSS, 2.75, 2.90, nonSSScale, 120, kRed, 1, 2);
+      drawScaledSeg(fSideNonSS, 2.63, 2.75, nonSSScale, 80, kRed, 3, 3);
+    }
+
+    hSS3v->Draw("E1 SAME");
+    hNonSS3v->Draw("E1 SAME");
+
+    label(0.18, 0.80, "#bf{ALICE}", 0.04 / pad1Size);
+    label(0.18, 0.69, ptLabel, 0.033 / pad1Size);
+    label(0.18, 0.58, "#DeltaM < 5 MeV/#it{c}^{2}", 0.033 / pad1Size);
+
+    auto lTop3v = legend(0.52, 0.56, 0.91, 0.88);
+    lTop3v->SetTextSize(0.030 / pad1Size);
+    lTop3v->SetMargin(0.18);
+    lTop3v->AddEntry(hSS3v, "True #phi#phi (SS)", "pe");
+    lTop3v->AddEntry(hNonSS3v, "#phi B + BB (non-SS) / 1.6", "pe");
+    if (gContSolid)
+      lTop3v->AddEntry(gContSolid, "Continuum: Chebyshev-3", "l");
+    if (gContDotted)
+      lTop3v->AddEntry(gContDotted, "Interpolation", "l");
+    lTop3v->Draw();
+
+    // ----------------
+    // Panel 2 (Middle): SS residual + Voigtian fit
+    // ----------------
+    c3v.cd(2);
+    if (hResSS)
+    {
+      auto hR1 = static_cast<TH1D *>(hResSS->Clone("resSS_3panel"));
+      hR1->GetXaxis()->SetRangeUser(2.420, 2.890);
+      hR1->GetXaxis()->SetLabelSize(0.0);
+      hR1->GetXaxis()->SetTitleSize(0.0);
+      hR1->GetXaxis()->SetTickLength(0.05);
+
+      hR1->GetYaxis()->SetNdivisions(505);
+      hR1->GetYaxis()->SetTitle("SS #minus cont.");
+      hR1->GetYaxis()->CenterTitle(true);
+      hR1->GetYaxis()->SetTitleOffset(1.65 * pad2Size);
+      hR1->GetYaxis()->SetTitleSize(0.035 / pad2Size);
+      hR1->GetYaxis()->SetLabelSize(0.032 / pad2Size);
+      hR1->GetYaxis()->SetTickLength(0.02);
+      hR1->SetMinimum(-270);
+      hR1->SetMaximum(510);
+      hR1->SetMarkerStyle(24);
+      hR1->SetMarkerSize(0.80);
+      hR1->SetMarkerColor(kBlue + 1);
+      hR1->SetLineColor(kBlue + 1);
+      hR1->Draw("E1");
+
+      if (bResSS)
+      {
+        auto b1 = static_cast<TGraphErrors *>(bResSS->Clone("bandSS_3panel"));
+        b1->SetFillColor(kAzure - 9);
+        b1->Draw("2 SAME");
+      }
+
+      auto zLine1 = new TLine(2.420, 0.0, 2.890, 0.0);
+      zLine1->SetLineColor(kGray + 2);
+      zLine1->SetLineStyle(2);
+      zLine1->Draw("SAME");
+
+      hR1->Draw("E1 SAME");
+
+      auto fVoigt3v = new TF1("fVoigt_3panel", [](double *x, double *p)
+                              { return p[0] * TMath::Voigt(x[0] - p[1], p[2], p[3]); }, 2.420, 2.900, 4);
+      fVoigt3v->SetParNames("Norm", "Mean", "Sigma", "Gamma");
+      fVoigt3v->SetParameter(0, std::max(1.0, hR1->GetMaximum() * 0.05));
+      fVoigt3v->SetParameter(1, 2.690);
+      fVoigt3v->SetParLimits(1, 2.630, 2.750);
+      fVoigt3v->FixParameter(2, 0.0127); // Fixed resolution: 12.7 MeV/c^2
+      fVoigt3v->SetParameter(3, 0.030);
+      fVoigt3v->SetParLimits(3, 0.008, 0.080);
+      fVoigt3v->SetLineColor(kGreen + 2);
+      fVoigt3v->SetLineWidth(2);
+      fVoigt3v->SetNpx(1000);
+
+      hR1->Fit(fVoigt3v, "RIEBMSQ");
+      fVoigt3v->Draw("SAME");
+
+      const int ndf = fVoigt3v->GetNDF();
+      const double chi2ndf = (ndf > 0) ? (fVoigt3v->GetChisquare() / ndf) : 0.0;
+      const double mFit = fVoigt3v->GetParameter(1);
+      const double mErr = fVoigt3v->GetParError(1);
+
+      auto lMid3v = legend(0.18, 0.80, 0.44, 0.96);
+      lMid3v->SetTextSize(0.027 / pad2Size);
+      lMid3v->SetMargin(0.14);
+      lMid3v->AddEntry(fVoigt3v, "Voigt", "l");
+      // lMid3v->AddEntry((TObject *)nullptr, Form("#chi^{2}/NDF = %.2f / %d", fVoigt3v->GetChisquare(), ndf), "");
+      // lMid3v->AddEntry((TObject *)nullptr, Form("#it{M} = %.4f #pm %.4f GeV/#it{c}^{2}", mFit, mErr), "");
+      lMid3v->Draw();
+
+      TLatex ltChiMass;
+      ltChiMass.SetTextFont(42);
+      ltChiMass.SetTextSize(0.027 / pad2Size);
+      ltChiMass.SetTextAlign(11);
+      ltChiMass.DrawLatexNDC(0.35, 0.86, Form("#chi^{2}/NDF = %.2f / %d", fVoigt3v->GetChisquare(), ndf));
+      ltChiMass.DrawLatexNDC(0.35, 0.70, Form("#it{M} = %.4f #pm %.4f GeV/#it{c}^{2}", mFit, mErr));
+    }
+
+    // ----------------
+    // Panel 3 (Bottom): non-SS residual (no fit)
+    // ----------------
+    c3v.cd(3);
+    if (hResNonSS)
+    {
+      auto hR2 = static_cast<TH1D *>(hResNonSS->Clone("resNonSS_3panel"));
+      hR2->GetXaxis()->SetRangeUser(2.420, 2.890);
+      hR2->GetXaxis()->SetNdivisions(505);
+      hR2->GetXaxis()->SetTitle("#it{M}_{4K} (GeV/#it{c}^{2})");
+      hR2->GetXaxis()->CenterTitle(true);
+      hR2->GetXaxis()->SetTitleSize(0.038 / pad3Size);
+      hR2->GetXaxis()->SetLabelSize(0.035 / pad3Size);
+      hR2->GetXaxis()->SetTitleOffset(1.05);
+      hR2->GetXaxis()->SetTickLength(0.04);
+
+      hR2->GetYaxis()->SetNdivisions(505);
+      hR2->GetYaxis()->SetTitle("non-SS #minus cont.");
+      hR2->GetYaxis()->CenterTitle(true);
+      hR2->GetYaxis()->SetTitleOffset(1.65 * pad3Size);
+      hR2->GetYaxis()->SetTitleSize(0.035 / pad3Size);
+      hR2->GetYaxis()->SetLabelSize(0.032 / pad3Size);
+      hR2->GetYaxis()->SetTickLength(0.02);
+      hR2->SetMinimum(-350);
+      hR2->SetMaximum(350);
+      hR2->SetMarkerStyle(25);
+      hR2->SetMarkerSize(0.80);
+      hR2->SetMarkerColor(kBlack);
+      hR2->SetLineColor(kBlack);
+      hR2->Draw("E1");
+
+      if (bResNonSS)
+      {
+        auto b2 = static_cast<TGraphErrors *>(bResNonSS->Clone("bandNonSS_3panel"));
+        b2->SetFillColor(kAzure - 9);
+        b2->Draw("2 SAME");
+      }
+
+      auto zLine2 = new TLine(2.420, 0.0, 2.890, 0.0);
+      zLine2->SetLineColor(kGray + 2);
+      zLine2->SetLineStyle(2);
+      zLine2->Draw("SAME");
+
+      hR2->Draw("E1 SAME");
+    }
+
+    save(c3v, out, dir, "Fig3_component_spectra_3panel");
+  }
 
   TGaxis::SetMaxDigits(3);
 
@@ -2105,14 +3052,14 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
       for (int ix = 0; ix < nGrid; ++ix)
       {
         const double m1 = mMin + (ix + 0.5) * dm;
-        const double s1 = BWPdf(m1, mMin, mMax, common.mean, common.gamma);
+        const double s1 = PhiSigPdf(m1, mMin, mMax, common);
         const double b1 = ChebPdf(m1, mMin, mMax, common.c1m1, common.c2m1, common.c3m1, common.chebOrder);
         for (int iy = 0; iy < nGrid; ++iy)
         {
           const double m2 = mMin + (iy + 0.5) * dm;
           if (std::hypot(m1 - m0, m2 - m0) >= rCut)
             continue;
-          const double s2 = BWPdf(m2, mMin, mMax, common.mean, common.gamma);
+          const double s2 = PhiSigPdf(m2, mMin, mMax, common);
           const double b2 = ChebPdf(m2, mMin, mMax, common.c1m2, common.c2m2, common.c3m2, common.chebOrder);
 
           intSS += common.nSS * s1 * s2 * dA;
@@ -2211,6 +3158,10 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
   // label(0.20, 0.75, "S = #phi_{1}#phi_{2}, B = #phi_{1}B_{2} + B_{1}#phi_{2} + B_{1}B_{2}", 0.040);
 
   save(c4, out, dir, "Fig4_sig_x_purity");
+  if (runClosure)
+  {
+    RunClosureAnd2DValidation(all, planes, common, edges, out, dir, nToys, seed);
+  }
   out.Close();
 
   const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();

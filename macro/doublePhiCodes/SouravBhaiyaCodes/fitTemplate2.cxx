@@ -689,7 +689,7 @@ void fitTemplate2(const char *resultsFilePath = "paper6/results.root", const cha
         latW->DrawLatex(0.20, 0.68, Form("#Gamma < %.1f MeV/#it{c}^{2} (90%% CL, mass profiled)", ulProf * 1000.0));
 
     cWidthScan->Update();
-    cWidthScan->SaveAs("../../../output/doublePhi/LocalTests/TetraquarkFit/New/AfterBkgSubtraction/UL.pdf");
+    // cWidthScan->SaveAs("../../../output/doublePhi/LocalTests/TetraquarkFit/New/AfterBkgSubtraction/UL.pdf");
 
     // // =========================================================================
     // // STEP 3: Background Subtraction, Signal Extraction & PLR (4-Panel Voigtian)

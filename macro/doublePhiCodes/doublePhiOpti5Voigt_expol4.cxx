@@ -33,6 +33,7 @@ void doublePhiOpti5Voigt_expol4()
     float maxPhiPhipT = 100.0; // 100.0
     const double FIT_MIN = 2.42;
     const double FIT_MAX = 2.90;
+    string variationName = "FitFunc_expol4";
 
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
@@ -375,12 +376,19 @@ void doublePhiOpti5Voigt_expol4()
     cout << "       LIKELIHOOD-RATIO RESULTS" << endl;
     cout << "==========================================" << endl;
 
-    cout << "S+B MinFcnValue = " << logL_SB << endl;
-    cout << "B-only MinFcnValue = " << logL_B << endl;
-    cout << "q0 = " << q0 << endl;
+    // cout << "S+B MinFcnValue = " << logL_SB << endl;
+    // cout << "B-only MinFcnValue = " << logL_B << endl;
+    // cout << "q0 = " << q0 << endl;
+    // cout << "Signal yield S = " << nSigCounts << " +/- " << nSigCountsErr << endl;
+    // cout << "Significance Z = " << significance << " sigma" << endl;
+    // cout << "p0 = " << pValue << endl;
+
+    cout << "Variation: " << variationName << endl;
+    cout << "Chi2/NDF = " << fitFunc->GetChisquare() << " / " << fitFunc->GetNDF() << endl;
+    cout << "Mass  = " << massFit << " +/- " << massErr << " GeV/c2" << endl;
+    cout << "Width = " << widthFit << " +/- " << widthErr << " GeV/c2" << endl;
     cout << "Signal yield S = " << nSigCounts << " +/- " << nSigCountsErr << endl;
     cout << "Significance Z = " << significance << " sigma" << endl;
-    cout << "p0 = " << pValue << endl;
     cout << "==========================================" << endl;
 
     //============================================================
@@ -442,8 +450,10 @@ void doublePhiOpti5Voigt_expol4()
     // latex->DrawLatex(0.55, 0.90, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX));
     latex->DrawLatex(0.35, 0.96, "Voigt + expol4 fit");
 
-    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expol4_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expol4_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/pTVariation/Fit_expol_%.1f-%.1f.pdf", minPhiPhipT, maxPhiPhipT));
+
+    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Systematics/Fit_%s.pdf", variationName.c_str()));
 
     //    //============================================================
     //     // Extract and Draw the 2D Correlation Matrix Heatmap

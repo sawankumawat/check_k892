@@ -1,0 +1,179 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm,top=12mm,bottom=13mm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,caption,float,lmodern,microtype}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\intextsep}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries Statistical hadronization expectation for a $\phi\phi$ state at 2.685 GeV/$c^2$ in pp collisions}
+\end{center}
+
+\section{Transverse-momentum spectra}
+The transverse-momentum distribution of the state $X$ is estimated using the ALICE $\phi(1020)$ INEL$>0$ and inclusive $\Omega^-+\bar\Omega^+$ (0--100\% FT0M) spectra in pp collisions at $\sqrt{s}=13.6$ TeV and $|y|<0.5$. The spectra, extending to 15 and 6.5 GeV/$c$, respectively, are fitted simultaneously with a L\'evy--Tsallis function:
+\begin{equation}
+\frac{1}{N_{\rm ev}}\frac{\mathrm d^2 N_i}{\mathrm dp_{\rm T}\,\mathrm dy}
+=C_i p_{\rm T}\left[1+\frac{\sqrt{p_{\rm T}^2+m_i^2}-m_i}{nT_{\rm LT}}\right]^{-n}.
+\label{eq:lt}
+\end{equation}
+The normalizations $C_i$ are independent, while $T_{\rm LT}$ and $n$ are common to both species. The bin-integrated fit to the digitized spectra gives
+\[
+ T_{\rm LT}=349.9\pm6.9~\mathrm{MeV},\qquad n=7.742\pm0.180,\qquad
+ \chi^2/\mathrm{NDF}=8.32/34.
+\]
+The parameter uncertainties are estimated from the graphical spectra.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{phi_omega_136_fit.pdf}
+\caption{Simultaneous L\'evy--Tsallis fit to the $\phi$ and $\Omega$ spectra. The dashed curves represent independent fits to each species.}
+\end{figure}
+
+The $X$ spectrum at $m_X=2.685$ GeV/$c^2$ is obtained by evaluating the common function at the mass of the state:
+\begin{equation}
+ F_X(p_{\rm T})=
+ \frac{p_{\rm T}[1+(\sqrt{p_{\rm T}^2+m_X^2}-m_X)/(nT_{\rm LT})]^{-n}}%
+ {\int_0^\infty q[1+(\sqrt{q^2+m_X^2}-m_X)/(nT_{\rm LT})]^{-n}\,\mathrm dq},
+ \quad
+ \frac{\mathrm d^2N_X}{\mathrm dp_{\rm T}\,\mathrm dy}
+ =\frac{\mathrm dN_X}{\mathrm dy}F_X(p_{\rm T}).
+ \label{eq:spectrum}
+\end{equation}
+The normalization follows Section~\ref{sec:thermal}; the spectral uncertainty includes the covariance of $T_{\rm LT}$ and $n$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{DoublePhiPredictedSpectrum_2685.pdf}
+\caption{Predicted $X$ spectra in the two SHM scenarios (left) and relative spectral uncertainty (right). The bands represent the 68\% intervals from the common spectral fit.}
+\end{figure}
+
+\clearpage
+\section{Acceptance times efficiency}
+The acceptance times efficiency of the decay $X\to\phi\phi\to K^+K^-K^+K^-$ is evaluated using simulated decays in the generated mass interval $2.680<M_{4K}^{\rm gen}<2.690$ GeV/$c^2$. The generated reference is defined within $|y_{4K}^{\rm gen}|<0.5$ and $p_{\rm T}^{\rm gen}<50$ GeV/$c$. The reconstructed selection includes the two-dimensional $\phi$ mass requirement
+\begin{equation}
+\Delta M_\phi=\sqrt{(m_{KK,1}-m_\phi)^2+(m_{KK,2}-m_\phi)^2}<5~\mathrm{MeV}/c^2 .
+\end{equation}
+For generated transverse-momentum bin $i$ and reconstructed bin $j$, the response and efficiency are
+\begin{equation}
+ R_{ij}=\frac{N_{ij}^{\rm rec}}{G_i},\qquad
+ (A\varepsilon)_i=\sum_j R_{ij},
+\end{equation}
+where $G_i$ is the generated yield and $N_{ij}^{\rm rec}$ is the matched reconstructed yield. The simulated events are weighted according to
+\begin{equation}
+ w_i=\frac{f_i}{G_i},\qquad f_i=\int_{p_{{\rm T},i}^{\rm min}}^{p_{{\rm T},i}^{\rm max}}
+ F_X(p_{\rm T})\,\mathrm dp_{\rm T}.
+\end{equation}
+The same weight is applied to generated and matched reconstructed decays, preserving the migration between momentum intervals.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{DoublePhiSpectralWeighting_2685.pdf}
+\caption{Generated and reconstructed $X$ spectra before and after L\'evy--Tsallis reweighting.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.54\textwidth]{DoublePhiEfficiency_2685.pdf}
+\caption{Acceptance times efficiency as a function of generated transverse momentum. The uncertainties are statistical.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Acceptance times efficiency in the generated $p_{\rm T}$ intervals. The final interval uses the simulated range up to 50 GeV/$c$.}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$p_{\rm T}$ (GeV/$c$)& Unweighted efficiency (\%) & Weighted efficiency (\%)\\
+\midrule
+9--10 & $11.45\pm0.35$ & $11.45\pm0.35$\\
+10--12 & $11.82\pm0.25$ & $11.82\pm0.25$\\
+12--100 & $9.29\pm0.05$ & $11.58\pm0.15$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+
+\section{Statistical hadronization model}\label{sec:thermal}
+The chemical freeze-out parameters are taken from the multiplicity-dependent $\gamma_s$-canonical statistical model of Vovchenko, D\"onigus and Stoecker~\cite{vov}:
+\begin{align}
+ T_{\rm ch}&=(176\pm1)-(2.6\pm0.2)\ln x\quad(\mathrm{MeV}),\\
+ \mathrm dV/\mathrm dy&=(2.4\pm0.2)x\quad(\mathrm{fm}^3),\\
+ \gamma_s&=1-(0.25\pm0.01)\exp[-x/(59\pm6)],
+\end{align}
+where $x=\langle\mathrm dN_{\rm ch}/\mathrm d\eta\rangle_{|\eta|<0.5}$ denotes the charged-particle multiplicity density. For INEL$>0$ pp collisions at 13.6 TeV, $x=7.10\pm0.20$~\cite{mult} gives $T_{\rm ch}=170.9$ MeV, $\mathrm dV/\mathrm dy=17.04$ fm$^3$ and $\gamma_s=0.7783$. The equilibrium scenario uses $\gamma_s=1$ with the same temperature and volume.
+
+For a neutral state with strangeness content $s\bar{s}s\bar{s}$, the primary yield in the Boltzmann approximation is
+\begin{equation}
+ \frac{\mathrm dN_X}{\mathrm dy}=\frac{2J+1}{2\pi^2(\hbar c)^3}
+ \frac{\mathrm dV}{\mathrm dy}m_X^2T_{\rm ch}K_2(m_X/T_{\rm ch})\gamma_s^4.
+\end{equation}
+For $J=2$, the resulting rapidity densities are $3.6928\times10^{-5}$ and $1.3553\times10^{-5}$ for $\gamma_s=1$ and $\gamma_s=0.7783$, respectively.
+
+\begin{table}[H]
+\centering
+\caption{Parameters used for the statistical hadronization calculation.}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Collision system & pp, $\sqrt{s}=13.6$ TeV, INEL$>0$\\
+Integrated luminosity & 28 pb$^{-1}$\\
+Estimated INEL$>0$ cross section & 65.8 mb\\
+Number of events & $1.8424\times10^{12}$\\
+Mass and spin of $X$ & 2.685 GeV/$c^2$, $J=2$\\
+Chemical freeze-out temperature & 170.9 MeV\\
+Volume per unit rapidity & 17.04 fm$^3$\\
+Strangeness occupancy & 1 or 0.7783\\
+Rapidity interval & $|y_X|<0.8$\\
+$\mathcal B(\phi\to K^+K^-)$ & 0.49\\
+\textbf{Assumed $\mathcal B(X\to\phi\phi)$} & \textbf{100\%}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Expected reconstructed yield}
+The expected reconstructed yield in momentum interval $j$ is obtained by folding the predicted production spectrum with the simulated response:
+\begin{equation}
+ N_{\rm rec}^{j}=\mathcal L_{\rm int}\sigma_{\rm INEL>0}
+ \frac{\mathrm dN_X}{\mathrm dy}\Delta y\,
+ \mathcal B(X\to\phi\phi)\mathcal B^2(\phi\to K^+K^-)\sum_i R_{ij} f_i .
+\end{equation}
+The $|y_X|<0.8$ estimate assumes the same efficiency as in the simulated interval $|y_{4K}|<0.5$. \textbf{A branching fraction of 100\% for $X\to\phi\phi$ is assumed.}
+The spectral uncertainty is evaluated by varying the fitted parameters jointly, recalculating $f_i$ and folding each variation with the response. The MC statistical uncertainty is included, with correlations retained between momentum intervals. The resulting 68\% intervals include spectral and MC statistical uncertainties at fixed thermal normalization.
+
+\clearpage
+\section{Comparison with data}
+\begin{table}[H]
+\centering
+\caption{Reconstructed signal yields in the three transverse-momentum intervals and for $p_{\rm T}>9$ GeV/$c$. SHM uncertainties include the spectral-fit and MC statistical contributions.}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$p_{\rm T}^{\rm rec}$ (GeV/$c$) & Effective eff. (\%) & Data (LHC26) & $\gamma_s=1$ & $\gamma_s=0.7783$\\
+\midrule
+9--10 & 11.49 & $333\pm89$ & $1010_{-51}^{+56}$ & $371_{-19}^{+20}$\\
+10--12 & 11.93 & $302\pm163$ & $878_{-46}^{+52}$ & $322_{-17}^{+19}$\\
+12--100 & 11.90 & $437\pm181$ & $522_{-37}^{+43}$ & $192_{-14}^{+16}$\\
+\midrule
+9--100 & 11.74 & $1072\pm259$ & $2411_{-122}^{+138}$ & $885_{-45}^{+51}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{SHM_Data_MCeff_2685.pdf}
+\caption{Comparison between the measured signal yields and the statistical hadronization expectations. The left panel shows the integrated counts and the right panel shows the counts divided by the momentum-bin width. Inner and outer SHM error bars denote MC statistical and combined uncertainties, respectively.}
+\end{figure}
+For $9<p_{\rm T}<100$ GeV/$c$, the predicted reconstructed yields are $2411_{-122}^{+138}$ and $885_{-45}^{+51}$ in the equilibrium and undersaturated scenarios, respectively, compared with the measured yield of $1072\pm259$. The finite-$\gamma_s$ scenario is closer to the measured integrated yield.
+
+\begin{thebibliography}{9}
+\bibitem{vov} V. Vovchenko, B. D\"onigus and H. Stoecker, Phys. Rev. C \textbf{100}, 054906 (2019), \href{https://arxiv.org/abs/1906.03145}{arXiv:1906.03145}.
+\bibitem{mult} ALICE Collaboration, charged-particle production in pp collisions at 13.6 TeV, \href{https://arxiv.org/abs/2602.10658v2}{arXiv:2602.10658v2}.
+\end{thebibliography}
+\end{document}

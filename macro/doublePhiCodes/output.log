@@ -1,0 +1,1098 @@
+
+Processing doublePhiOpti5VoigtGS.cxx...
+Number of bins in projection 0 (Invariant Mass): 800
+Min mass 2.4, Max mass 3.2
+ FCN=28.0741 FROM MINOS     STATUS=FAILURE       749 CALLS        3608 TOTAL
+                     EDM=5.0515e-07    STRATEGY= 1      ERR MATRIX NOT POS-DEF
+  EXT PARAMETER                APPROXIMATE        STEP         FIRST   
+  NO.   NAME      VALUE            ERROR          SIZE      DERIVATIVE 
+   1  p0          -2.31820e+02   3.26659e-02  -1.14237e-05   5.93991e-05
+   2  p1           4.91964e+01   1.18252e-02   1.12052e-06   7.76353e-05
+   3  p2           2.99794e+01   4.88742e-03   2.83218e-06   9.97388e-03
+   4  p3          -5.74580e+00   1.26718e-03   1.26718e-03  -5.25879e+00
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ FCN=42.5988 FROM MINOS     STATUS=FAILURE      1566 CALLS       11893 TOTAL
+                     EDM=6.60075e-07    STRATEGY= 1      ERR MATRIX NOT POS-DEF
+  EXT PARAMETER                APPROXIMATE        STEP         FIRST   
+  NO.   NAME      VALUE            ERROR          SIZE      DERIVATIVE 
+   1  SignalYield   9.59071e+00   2.86380e+00   2.75024e-05  -1.78726e-01
+   2  Mass         2.68992e+00   3.73393e-03  -4.84166e-06  -4.76810e-03
+   3  Resolution   1.27000e-02     fixed    
+   4  Width        1.56251e-02   1.32194e-02   1.70732e-03   2.77690e-05
+   5  p0          -2.30633e+02   2.85816e-02  -2.98431e-03  -3.21563e-01
+   6  p1           4.90845e+01   1.03547e-02   1.07141e-03  -8.75567e-01
+   7  p2           2.97403e+01   4.22793e-03   8.96895e-06  -2.33085e+00
+   8  p3          -5.70187e+00   1.14870e-03   1.14870e-03   2.67940e+00
+ FCN=21.282 FROM HESSE     STATUS=NOT POSDEF     50 CALLS         333 TOTAL
+                     EDM=8.58208e-08    STRATEGY= 1      ERR MATRIX NOT POS-DEF
+  EXT PARAMETER                APPROXIMATE        STEP         FIRST   
+  NO.   NAME      VALUE            ERROR          SIZE      DERIVATIVE 
+   1  SignalYield   9.57198e+00   2.94112e+00   3.73032e-07   1.90899e-01
+   2  Mass         2.68986e+00   3.79992e-03   9.72049e-06   2.77255e-04
+   3  Resolution   1.27000e-02     fixed    
+   4  Width        1.55523e-02   1.36042e-02   4.55297e-05  -3.79222e-04
+   5  p0          -2.31969e+02   2.85266e-02   5.53058e-05   2.57178e-02
+   6  p1           4.92954e+01   1.03873e-02   1.17529e-05   8.37040e-02
+   7  p2           2.99464e+01   4.27282e-03   7.13979e-06   2.44857e-01
+   8  p3          -5.73968e+00   1.15669e-03   1.36845e-06   5.16794e-01
+                               ERR DEF= 0.5
+
+==========================================
+       S + B LIKELIHOOD FIT
+==========================================
+Mass  = 2.68986 +/- 0.00379992 GeV/c2
+Width = 0.0155523 +/- 0.0136042 GeV/c2
+Signal yield S = 1196.5 +/- 367.64
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ TOO MANY FUNCTION CALLS. MINOS GIVES UP
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ NEW MINIMUM FOUND.  GO BACK TO MINIMIZATION STEP.
+ =================================================
+                                                  V
+                                                  V
+                                                  V
+                                               VVVVVVV
+                                                VVVVV
+                                                 VVV
+                                                  V
+
+ FCN=36.0221 FROM MINOS     STATUS=FAILURE       611 CALLS       25616 TOTAL
+                     EDM=1.988e-07    STRATEGY= 1      ERR MATRIX NOT POS-DEF
+  EXT PARAMETER                APPROXIMATE        STEP         FIRST   
+  NO.   NAME      VALUE            ERROR          SIZE      DERIVATIVE 
+   1  p0          -2.51738e+02   2.90728e-02   4.83803e-04  -3.63502e-03
+   2  p1           5.15117e+01   1.05675e-02  -1.33881e-04  -9.89159e-03
+   3  p2           3.36746e+01   4.33942e-03  -2.07833e-05  -2.70999e-02
+   4  p3          -6.42620e+00   1.16536e-03   1.16536e-03   2.35331e-01
+                               ERR DEF= 0.5
+
+==========================================
+       LIKELIHOOD-RATIO RESULTS
+==========================================
+S+B MinFcnValue = 21.282
+B-only MinFcnValue = 36.0221
+q0 = 29.4804
+Signal yield S = 1196.5 +/- 367.64
+Significance Z = 5.42958 sigma
+p0 = 2.82433e-08
+==========================================
+
+====================================================
+ GROSS-VITELLS LOOK-ELSEWHERE EFFECT
+====================================================
+[GV PATCH v2] Mass scan: 2.42 to 2.9 GeV/c^2, step = 0.008 GeV/c^2
+Number of background-only toys = 150
+Reference thresholds c0 = 1, 2, 4
+Signal resolution fixed to 0.0127 GeV/c^2
+Signal width profiled in [0.008, 0.080] GeV/c^2
+[GV] Observed scan point 1/61 at m=2.42 GeV/c^2
+[GV] Observed scan point 11/61 at m=2.5 GeV/c^2
+[GV] Observed scan point 21/61 at m=2.58 GeV/c^2
+[GV] Observed scan point 31/61 at m=2.66 GeV/c^2
+[GV] Observed scan point 41/61 at m=2.74 GeV/c^2
+[GV] Observed scan point 51/61 at m=2.82 GeV/c^2
+[GV] Observed scan point 61/61 at m=2.9 GeV/c^2
+
+[GV] Observed maximum q = 9.93578 at mass = 2.708 GeV/c^2
+[GV] Local significance from mass scan = 3.15211 sigma
+[GV] Local p-value = 0.000810485
+[GV] B-only fit retry for toy0, first status = 1
+[GV] Background-only fit failed for toy0 (ROOT status=1)
+     MinFcnValue=30.5427, EDM=2.21052e-06, CovMatrixStatus=2
+[GV] Warning: toy 0 scan failed and is excluded.
+[GV] B-only fit retry for toy1, first status = 1
+[GV] Background-only fit failed for toy1 (ROOT status=1)
+     MinFcnValue=34.7112, EDM=1.79427e-06, CovMatrixStatus=2
+[GV] Warning: toy 1 scan failed and is excluded.
+[GV] B-only fit retry for toy2, first status = 1
+[GV] Background-only fit failed for toy2 (ROOT status=1)
+     MinFcnValue=30.4888, EDM=3.46703e-08, CovMatrixStatus=2
+[GV] Warning: toy 2 scan failed and is excluded.
+[GV] B-only fit retry for toy3, first status = 1
+[GV] Background-only fit failed for toy3 (ROOT status=1)
+     MinFcnValue=25.7279, EDM=8.6954e-07, CovMatrixStatus=2
+[GV] Warning: toy 3 scan failed and is excluded.
+[GV] B-only fit retry for toy4, first status = 1
+[GV] Background-only fit failed for toy4 (ROOT status=1)
+     MinFcnValue=23.9536, EDM=5.16176e-07, CovMatrixStatus=2
+[GV] Warning: toy 4 scan failed and is excluded.
+[GV] B-only fit retry for toy5, first status = 1
+[GV] Background-only fit failed for toy5 (ROOT status=1)
+     MinFcnValue=35.2011, EDM=1.56926e-06, CovMatrixStatus=2
+[GV] Warning: toy 5 scan failed and is excluded.
+[GV] B-only fit retry for toy6, first status = 1
+[GV] Background-only fit failed for toy6 (ROOT status=1)
+     MinFcnValue=29.3063, EDM=6.3798e-07, CovMatrixStatus=2
+[GV] Warning: toy 6 scan failed and is excluded.
+[GV] B-only fit retry for toy7, first status = 1
+[GV] Background-only fit failed for toy7 (ROOT status=1)
+     MinFcnValue=29.8841, EDM=1.7992e-07, CovMatrixStatus=2
+[GV] Warning: toy 7 scan failed and is excluded.
+[GV] B-only fit retry for toy8, first status = 1
+[GV] Background-only fit failed for toy8 (ROOT status=1)
+     MinFcnValue=28.7523, EDM=1.31589e-06, CovMatrixStatus=2
+[GV] Warning: toy 8 scan failed and is excluded.
+[GV] B-only fit retry for toy9, first status = 1
+[GV] Background-only fit failed for toy9 (ROOT status=1)
+     MinFcnValue=24.2828, EDM=2.56704e-09, CovMatrixStatus=2
+[GV] Warning: toy 9 scan failed and is excluded.
+[GV] B-only fit retry for toy10, first status = 1
+[GV] Background-only fit failed for toy10 (ROOT status=1)
+     MinFcnValue=28.0144, EDM=2.64067e-07, CovMatrixStatus=2
+[GV] Warning: toy 10 scan failed and is excluded.
+[GV] B-only fit retry for toy11, first status = 1
+[GV] Background-only fit failed for toy11 (ROOT status=1)
+     MinFcnValue=34.0851, EDM=2.08579e-06, CovMatrixStatus=2
+[GV] Warning: toy 11 scan failed and is excluded.
+[GV] B-only fit retry for toy12, first status = 1
+[GV] Background-only fit failed for toy12 (ROOT status=1)
+     MinFcnValue=24.0427, EDM=6.57058e-08, CovMatrixStatus=2
+[GV] Warning: toy 12 scan failed and is excluded.
+[GV] B-only fit retry for toy13, first status = 1
+[GV] Background-only fit failed for toy13 (ROOT status=1)
+     MinFcnValue=28.6269, EDM=2.02778e-09, CovMatrixStatus=2
+[GV] Warning: toy 13 scan failed and is excluded.
+[GV] B-only fit retry for toy14, first status = 1
+[GV] Background-only fit failed for toy14 (ROOT status=1)
+     MinFcnValue=33.445, EDM=2.90604e-07, CovMatrixStatus=2
+[GV] Warning: toy 14 scan failed and is excluded.
+[GV] B-only fit retry for toy15, first status = 1
+[GV] Background-only fit failed for toy15 (ROOT status=1)
+     MinFcnValue=33.4138, EDM=2.58687e-06, CovMatrixStatus=2
+[GV] Warning: toy 15 scan failed and is excluded.
+[GV] B-only fit retry for toy16, first status = 1
+[GV] Background-only fit failed for toy16 (ROOT status=1)
+     MinFcnValue=25.6275, EDM=1.0701e-06, CovMatrixStatus=2
+[GV] Warning: toy 16 scan failed and is excluded.
+[GV] B-only fit retry for toy17, first status = 1
+[GV] Background-only fit failed for toy17 (ROOT status=1)
+     MinFcnValue=24.6631, EDM=4.10927e-06, CovMatrixStatus=2
+[GV] Warning: toy 17 scan failed and is excluded.
+[GV] B-only fit retry for toy18, first status = 1
+[GV] Background-only fit failed for toy18 (ROOT status=1)
+     MinFcnValue=21.2697, EDM=7.28476e-07, CovMatrixStatus=2
+[GV] Warning: toy 18 scan failed and is excluded.
+[GV] B-only fit retry for toy19, first status = 1
+[GV] Background-only fit failed for toy19 (ROOT status=1)
+     MinFcnValue=27.461, EDM=2.25636e-08, CovMatrixStatus=2
+[GV] Warning: toy 19 scan failed and is excluded.
+[GV] B-only fit retry for toy20, first status = 1
+[GV] Background-only fit failed for toy20 (ROOT status=1)
+     MinFcnValue=23.6014, EDM=2.93507e-07, CovMatrixStatus=2
+[GV] Warning: toy 20 scan failed and is excluded.
+[GV] B-only fit retry for toy21, first status = 1
+[GV] Background-only fit failed for toy21 (ROOT status=1)
+     MinFcnValue=28.6887, EDM=3.57896e-06, CovMatrixStatus=2
+[GV] Warning: toy 21 scan failed and is excluded.
+[GV] B-only fit retry for toy22, first status = 1
+[GV] Background-only fit failed for toy22 (ROOT status=1)
+     MinFcnValue=35.6182, EDM=3.4783e-07, CovMatrixStatus=2
+[GV] Warning: toy 22 scan failed and is excluded.
+[GV] B-only fit retry for toy23, first status = 1
+[GV] Background-only fit failed for toy23 (ROOT status=1)
+     MinFcnValue=34.8263, EDM=1.67804e-06, CovMatrixStatus=2
+[GV] Warning: toy 23 scan failed and is excluded.
+[GV] B-only fit retry for toy24, first status = 1
+[GV] Background-only fit failed for toy24 (ROOT status=1)
+     MinFcnValue=21.8981, EDM=8.4629e-08, CovMatrixStatus=2
+[GV] Warning: toy 24 scan failed and is excluded.
+[GV] B-only fit retry for toy25, first status = 1
+[GV] Background-only fit failed for toy25 (ROOT status=1)
+     MinFcnValue=37.9114, EDM=6.03218e-08, CovMatrixStatus=2
+[GV] Warning: toy 25 scan failed and is excluded.
+[GV] B-only fit retry for toy26, first status = 1
+[GV] Background-only fit failed for toy26 (ROOT status=1)
+     MinFcnValue=35.8383, EDM=2.87224e-06, CovMatrixStatus=2
+[GV] Warning: toy 26 scan failed and is excluded.
+[GV] B-only fit retry for toy27, first status = 1
+[GV] Background-only fit failed for toy27 (ROOT status=1)
+     MinFcnValue=25.2207, EDM=1.20358e-06, CovMatrixStatus=2
+[GV] Warning: toy 27 scan failed and is excluded.
+[GV] B-only fit retry for toy28, first status = 1
+[GV] Background-only fit failed for toy28 (ROOT status=1)
+     MinFcnValue=28.6722, EDM=6.42612e-06, CovMatrixStatus=2
+[GV] Warning: toy 28 scan failed and is excluded.
+[GV] B-only fit retry for toy29, first status = 1
+[GV] Background-only fit failed for toy29 (ROOT status=1)
+     MinFcnValue=31.4302, EDM=1.16868e-07, CovMatrixStatus=2
+[GV] Warning: toy 29 scan failed and is excluded.
+[GV] B-only fit retry for toy30, first status = 1
+[GV] Background-only fit failed for toy30 (ROOT status=1)
+     MinFcnValue=23.4742, EDM=5.56222e-08, CovMatrixStatus=2
+[GV] Warning: toy 30 scan failed and is excluded.
+[GV] B-only fit retry for toy31, first status = 1
+[GV] Background-only fit failed for toy31 (ROOT status=1)
+     MinFcnValue=24.0539, EDM=1.8219e-08, CovMatrixStatus=2
+[GV] Warning: toy 31 scan failed and is excluded.
+[GV] B-only fit retry for toy32, first status = 1
+[GV] Background-only fit failed for toy32 (ROOT status=1)
+     MinFcnValue=37.5482, EDM=1.79979e-06, CovMatrixStatus=2
+[GV] Warning: toy 32 scan failed and is excluded.
+[GV] B-only fit retry for toy33, first status = 1
+[GV] Background-only fit failed for toy33 (ROOT status=1)
+     MinFcnValue=33.0289, EDM=3.29535e-07, CovMatrixStatus=2
+[GV] Warning: toy 33 scan failed and is excluded.
+[GV] B-only fit retry for toy34, first status = 1
+[GV] Background-only fit failed for toy34 (ROOT status=1)
+     MinFcnValue=32.0546, EDM=1.11361e-07, CovMatrixStatus=2
+[GV] Warning: toy 34 scan failed and is excluded.
+[GV] B-only fit retry for toy35, first status = 1
+[GV] Background-only fit failed for toy35 (ROOT status=1)
+     MinFcnValue=35.7177, EDM=1.32204e-06, CovMatrixStatus=2
+[GV] Warning: toy 35 scan failed and is excluded.
+[GV] B-only fit retry for toy36, first status = 1
+[GV] Background-only fit failed for toy36 (ROOT status=1)
+     MinFcnValue=21.1958, EDM=7.11633e-06, CovMatrixStatus=2
+[GV] Warning: toy 36 scan failed and is excluded.
+[GV] B-only fit retry for toy37, first status = 1
+[GV] Background-only fit failed for toy37 (ROOT status=1)
+     MinFcnValue=30.8184, EDM=1.32793e-06, CovMatrixStatus=2
+[GV] Warning: toy 37 scan failed and is excluded.
+[GV] B-only fit retry for toy38, first status = 1
+[GV] Background-only fit failed for toy38 (ROOT status=1)
+     MinFcnValue=34.8346, EDM=9.12677e-07, CovMatrixStatus=2
+[GV] Warning: toy 38 scan failed and is excluded.
+[GV] B-only fit retry for toy39, first status = 1
+[GV] Background-only fit failed for toy39 (ROOT status=1)
+     MinFcnValue=27.2491, EDM=1.0529e-06, CovMatrixStatus=2
+[GV] Warning: toy 39 scan failed and is excluded.
+[GV] B-only fit retry for toy40, first status = 1
+[GV] Background-only fit failed for toy40 (ROOT status=1)
+     MinFcnValue=28.6914, EDM=9.31895e-06, CovMatrixStatus=2
+[GV] Warning: toy 40 scan failed and is excluded.
+[GV] B-only fit retry for toy41, first status = 1
+[GV] Background-only fit failed for toy41 (ROOT status=1)
+     MinFcnValue=24.7504, EDM=1.10602e-06, CovMatrixStatus=2
+[GV] Warning: toy 41 scan failed and is excluded.
+[GV] B-only fit retry for toy42, first status = 1
+[GV] Background-only fit failed for toy42 (ROOT status=1)
+     MinFcnValue=34.9998, EDM=1.28739e-06, CovMatrixStatus=2
+[GV] Warning: toy 42 scan failed and is excluded.
+[GV] B-only fit retry for toy43, first status = 1
+[GV] Background-only fit failed for toy43 (ROOT status=1)
+     MinFcnValue=28.473, EDM=2.67823e-07, CovMatrixStatus=2
+[GV] Warning: toy 43 scan failed and is excluded.
+[GV] B-only fit retry for toy44, first status = 1
+[GV] Background-only fit failed for toy44 (ROOT status=1)
+     MinFcnValue=27.6036, EDM=3.73376e-08, CovMatrixStatus=2
+[GV] Warning: toy 44 scan failed and is excluded.
+[GV] B-only fit retry for toy45, first status = 1
+[GV] Background-only fit failed for toy45 (ROOT status=1)
+     MinFcnValue=24.3, EDM=2.77089e-08, CovMatrixStatus=2
+[GV] Warning: toy 45 scan failed and is excluded.
+[GV] B-only fit retry for toy46, first status = 1
+[GV] Background-only fit failed for toy46 (ROOT status=1)
+     MinFcnValue=33.0095, EDM=2.17469e-07, CovMatrixStatus=2
+[GV] Warning: toy 46 scan failed and is excluded.
+[GV] B-only fit retry for toy47, first status = 1
+[GV] Background-only fit failed for toy47 (ROOT status=1)
+     MinFcnValue=27.1082, EDM=1.07064e-07, CovMatrixStatus=2
+[GV] Warning: toy 47 scan failed and is excluded.
+[GV] B-only fit retry for toy48, first status = 1
+[GV] Background-only fit failed for toy48 (ROOT status=1)
+     MinFcnValue=19.1645, EDM=2.72674e-07, CovMatrixStatus=2
+[GV] Warning: toy 48 scan failed and is excluded.
+[GV] B-only fit retry for toy49, first status = 1
+[GV] Background-only fit failed for toy49 (ROOT status=1)
+     MinFcnValue=36.8052, EDM=4.4509e-06, CovMatrixStatus=2
+[GV] Warning: toy 49 scan failed and is excluded.
+[GV] B-only fit retry for toy50, first status = 1
+[GV] Background-only fit failed for toy50 (ROOT status=1)
+     MinFcnValue=30.757, EDM=1.61091e-06, CovMatrixStatus=2
+[GV] Warning: toy 50 scan failed and is excluded.
+[GV] B-only fit retry for toy51, first status = 1
+[GV] Background-only fit failed for toy51 (ROOT status=1)
+     MinFcnValue=27.6671, EDM=2.49987e-07, CovMatrixStatus=2
+[GV] Warning: toy 51 scan failed and is excluded.
+[GV] B-only fit retry for toy52, first status = 1
+[GV] Background-only fit failed for toy52 (ROOT status=1)
+     MinFcnValue=30.3459, EDM=1.02423e-09, CovMatrixStatus=2
+[GV] Warning: toy 52 scan failed and is excluded.
+[GV] B-only fit retry for toy53, first status = 1
+[GV] Background-only fit failed for toy53 (ROOT status=1)
+     MinFcnValue=29.282, EDM=1.48376e-08, CovMatrixStatus=2
+[GV] Warning: toy 53 scan failed and is excluded.
+[GV] B-only fit retry for toy54, first status = 1
+[GV] Background-only fit failed for toy54 (ROOT status=1)
+     MinFcnValue=33.8865, EDM=1.03976e-06, CovMatrixStatus=2
+[GV] Warning: toy 54 scan failed and is excluded.
+[GV] B-only fit retry for toy55, first status = 1
+[GV] Background-only fit failed for toy55 (ROOT status=1)
+     MinFcnValue=31.876, EDM=1.99219e-07, CovMatrixStatus=2
+[GV] Warning: toy 55 scan failed and is excluded.
+[GV] B-only fit retry for toy56, first status = 1
+[GV] Background-only fit failed for toy56 (ROOT status=1)
+     MinFcnValue=36.7058, EDM=8.23833e-07, CovMatrixStatus=2
+[GV] Warning: toy 56 scan failed and is excluded.
+[GV] B-only fit retry for toy57, first status = 1
+[GV] Background-only fit failed for toy57 (ROOT status=1)
+     MinFcnValue=30.691, EDM=1.45548e-06, CovMatrixStatus=2
+[GV] Warning: toy 57 scan failed and is excluded.
+[GV] B-only fit retry for toy58, first status = 1
+[GV] Background-only fit failed for toy58 (ROOT status=1)
+     MinFcnValue=34.1615, EDM=6.92315e-08, CovMatrixStatus=2
+[GV] Warning: toy 58 scan failed and is excluded.
+[GV] B-only fit retry for toy59, first status = 1
+[GV] Background-only fit failed for toy59 (ROOT status=1)
+     MinFcnValue=22.5086, EDM=4.24357e-06, CovMatrixStatus=2
+[GV] Warning: toy 59 scan failed and is excluded.
+[GV] B-only fit retry for toy60, first status = 1
+[GV] Background-only fit failed for toy60 (ROOT status=1)
+     MinFcnValue=25.3869, EDM=4.2606e-06, CovMatrixStatus=2
+[GV] Warning: toy 60 scan failed and is excluded.
+[GV] B-only fit retry for toy61, first status = 1
+[GV] Background-only fit failed for toy61 (ROOT status=1)
+     MinFcnValue=30.0281, EDM=1.21967e-06, CovMatrixStatus=2
+[GV] Warning: toy 61 scan failed and is excluded.
+[GV] B-only fit retry for toy62, first status = 1
+[GV] Background-only fit failed for toy62 (ROOT status=1)
+     MinFcnValue=29.517, EDM=5.20572e-08, CovMatrixStatus=2
+[GV] Warning: toy 62 scan failed and is excluded.
+[GV] B-only fit retry for toy63, first status = 1
+[GV] Background-only fit failed for toy63 (ROOT status=1)
+     MinFcnValue=26.7577, EDM=4.43553e-08, CovMatrixStatus=2
+[GV] Warning: toy 63 scan failed and is excluded.
+[GV] B-only fit retry for toy64, first status = 1
+[GV] Background-only fit failed for toy64 (ROOT status=1)
+     MinFcnValue=38.6873, EDM=7.30052e-06, CovMatrixStatus=2
+[GV] Warning: toy 64 scan failed and is excluded.
+[GV] B-only fit retry for toy65, first status = 1
+[GV] Background-only fit failed for toy65 (ROOT status=1)
+     MinFcnValue=36.6813, EDM=8.29331e-07, CovMatrixStatus=2
+[GV] Warning: toy 65 scan failed and is excluded.
+[GV] B-only fit retry for toy66, first status = 1
+[GV] Background-only fit failed for toy66 (ROOT status=1)
+     MinFcnValue=24.2779, EDM=8.85305e-08, CovMatrixStatus=2
+[GV] Warning: toy 66 scan failed and is excluded.
+[GV] B-only fit retry for toy67, first status = 1
+[GV] Background-only fit failed for toy67 (ROOT status=1)
+     MinFcnValue=28.5912, EDM=4.11251e-06, CovMatrixStatus=2
+[GV] Warning: toy 67 scan failed and is excluded.
+[GV] B-only fit retry for toy68, first status = 1
+[GV] Background-only fit failed for toy68 (ROOT status=1)
+     MinFcnValue=22.8571, EDM=7.17232e-07, CovMatrixStatus=2
+[GV] Warning: toy 68 scan failed and is excluded.
+[GV] B-only fit retry for toy69, first status = 1
+[GV] Background-only fit failed for toy69 (ROOT status=1)
+     MinFcnValue=20.0336, EDM=3.95788e-07, CovMatrixStatus=2
+[GV] Warning: toy 69 scan failed and is excluded.
+[GV] B-only fit retry for toy70, first status = 1
+[GV] Background-only fit failed for toy70 (ROOT status=1)
+     MinFcnValue=24.123, EDM=8.01541e-08, CovMatrixStatus=2
+[GV] Warning: toy 70 scan failed and is excluded.
+[GV] B-only fit retry for toy71, first status = 1
+[GV] Background-only fit failed for toy71 (ROOT status=1)
+     MinFcnValue=24.4794, EDM=3.8259e-07, CovMatrixStatus=2
+[GV] Warning: toy 71 scan failed and is excluded.
+[GV] B-only fit retry for toy72, first status = 1
+[GV] Background-only fit failed for toy72 (ROOT status=1)
+     MinFcnValue=28.4151, EDM=2.01534e-06, CovMatrixStatus=2
+[GV] Warning: toy 72 scan failed and is excluded.
+[GV] B-only fit retry for toy73, first status = 1
+[GV] Background-only fit failed for toy73 (ROOT status=1)
+     MinFcnValue=28.2969, EDM=1.13474e-06, CovMatrixStatus=2
+[GV] Warning: toy 73 scan failed and is excluded.
+[GV] B-only fit retry for toy74, first status = 1
+[GV] Background-only fit failed for toy74 (ROOT status=1)
+     MinFcnValue=39.3021, EDM=5.68564e-06, CovMatrixStatus=2
+[GV] Warning: toy 74 scan failed and is excluded.
+[GV] B-only fit retry for toy75, first status = 1
+[GV] Background-only fit failed for toy75 (ROOT status=1)
+     MinFcnValue=31.5647, EDM=2.28052e-07, CovMatrixStatus=2
+[GV] Warning: toy 75 scan failed and is excluded.
+[GV] B-only fit retry for toy76, first status = 1
+[GV] Background-only fit failed for toy76 (ROOT status=1)
+     MinFcnValue=35.7126, EDM=2.4547e-07, CovMatrixStatus=2
+[GV] Warning: toy 76 scan failed and is excluded.
+[GV] B-only fit retry for toy77, first status = 1
+[GV] Background-only fit failed for toy77 (ROOT status=1)
+     MinFcnValue=32.3108, EDM=1.97888e-07, CovMatrixStatus=2
+[GV] Warning: toy 77 scan failed and is excluded.
+[GV] B-only fit retry for toy78, first status = 1
+[GV] Background-only fit failed for toy78 (ROOT status=1)
+     MinFcnValue=29.4832, EDM=2.95908e-07, CovMatrixStatus=2
+[GV] Warning: toy 78 scan failed and is excluded.
+[GV] B-only fit retry for toy79, first status = 1
+[GV] Background-only fit failed for toy79 (ROOT status=1)
+     MinFcnValue=27.9104, EDM=1.69397e-06, CovMatrixStatus=2
+[GV] Warning: toy 79 scan failed and is excluded.
+[GV] B-only fit retry for toy80, first status = 1
+[GV] Background-only fit failed for toy80 (ROOT status=1)
+     MinFcnValue=30.4798, EDM=4.45558e-07, CovMatrixStatus=2
+[GV] Warning: toy 80 scan failed and is excluded.
+[GV] B-only fit retry for toy81, first status = 1
+[GV] Background-only fit failed for toy81 (ROOT status=1)
+     MinFcnValue=29.9377, EDM=6.96601e-08, CovMatrixStatus=2
+[GV] Warning: toy 81 scan failed and is excluded.
+[GV] B-only fit retry for toy82, first status = 1
+[GV] Background-only fit failed for toy82 (ROOT status=1)
+     MinFcnValue=26.0297, EDM=2.08329e-08, CovMatrixStatus=2
+[GV] Warning: toy 82 scan failed and is excluded.
+[GV] B-only fit retry for toy83, first status = 1
+[GV] Background-only fit failed for toy83 (ROOT status=1)
+     MinFcnValue=34.3922, EDM=1.79532e-06, CovMatrixStatus=2
+[GV] Warning: toy 83 scan failed and is excluded.
+[GV] B-only fit retry for toy84, first status = 1
+[GV] Background-only fit failed for toy84 (ROOT status=1)
+     MinFcnValue=31.9924, EDM=4.06457e-07, CovMatrixStatus=2
+[GV] Warning: toy 84 scan failed and is excluded.
+[GV] B-only fit retry for toy85, first status = 1
+[GV] Background-only fit failed for toy85 (ROOT status=1)
+     MinFcnValue=28.4838, EDM=1.29421e-07, CovMatrixStatus=2
+[GV] Warning: toy 85 scan failed and is excluded.
+[GV] B-only fit retry for toy86, first status = 1
+[GV] Background-only fit failed for toy86 (ROOT status=1)
+     MinFcnValue=23.5775, EDM=8.01314e-08, CovMatrixStatus=2
+[GV] Warning: toy 86 scan failed and is excluded.
+[GV] B-only fit retry for toy87, first status = 1
+[GV] Background-only fit failed for toy87 (ROOT status=1)
+     MinFcnValue=22.5246, EDM=9.11919e-08, CovMatrixStatus=2
+[GV] Warning: toy 87 scan failed and is excluded.
+[GV] B-only fit retry for toy88, first status = 1
+[GV] Background-only fit failed for toy88 (ROOT status=1)
+     MinFcnValue=26.013, EDM=5.50977e-06, CovMatrixStatus=2
+[GV] Warning: toy 88 scan failed and is excluded.
+[GV] B-only fit retry for toy89, first status = 1
+[GV] Background-only fit failed for toy89 (ROOT status=1)
+     MinFcnValue=23.9608, EDM=1.5927e-06, CovMatrixStatus=2
+[GV] Warning: toy 89 scan failed and is excluded.
+[GV] B-only fit retry for toy90, first status = 1
+[GV] Background-only fit failed for toy90 (ROOT status=1)
+     MinFcnValue=27.3649, EDM=1.33731e-06, CovMatrixStatus=2
+[GV] Warning: toy 90 scan failed and is excluded.
+[GV] B-only fit retry for toy91, first status = 1
+[GV] Background-only fit failed for toy91 (ROOT status=1)
+     MinFcnValue=26.8114, EDM=5.02401e-09, CovMatrixStatus=2
+[GV] Warning: toy 91 scan failed and is excluded.
+[GV] B-only fit retry for toy92, first status = 1
+[GV] Background-only fit failed for toy92 (ROOT status=1)
+     MinFcnValue=29.4811, EDM=3.53939e-07, CovMatrixStatus=2
+[GV] Warning: toy 92 scan failed and is excluded.
+[GV] B-only fit retry for toy93, first status = 1
+[GV] Background-only fit failed for toy93 (ROOT status=1)
+     MinFcnValue=22.9175, EDM=3.19455e-08, CovMatrixStatus=2
+[GV] Warning: toy 93 scan failed and is excluded.
+[GV] B-only fit retry for toy94, first status = 1
+[GV] Background-only fit failed for toy94 (ROOT status=1)
+     MinFcnValue=27.571, EDM=2.88647e-06, CovMatrixStatus=2
+[GV] Warning: toy 94 scan failed and is excluded.
+[GV] B-only fit retry for toy95, first status = 1
+[GV] Background-only fit failed for toy95 (ROOT status=1)
+     MinFcnValue=30.5443, EDM=3.29662e-06, CovMatrixStatus=2
+[GV] Warning: toy 95 scan failed and is excluded.
+[GV] B-only fit retry for toy96, first status = 1
+[GV] Background-only fit failed for toy96 (ROOT status=1)
+     MinFcnValue=21.1508, EDM=2.19644e-07, CovMatrixStatus=2
+[GV] Warning: toy 96 scan failed and is excluded.
+[GV] B-only fit retry for toy97, first status = 1
+[GV] Background-only fit failed for toy97 (ROOT status=1)
+     MinFcnValue=25.4409, EDM=1.07552e-06, CovMatrixStatus=2
+[GV] Warning: toy 97 scan failed and is excluded.
+[GV] B-only fit retry for toy98, first status = 1
+[GV] Background-only fit failed for toy98 (ROOT status=1)
+     MinFcnValue=32.1155, EDM=1.26807e-06, CovMatrixStatus=2
+[GV] Warning: toy 98 scan failed and is excluded.
+[GV] B-only fit retry for toy99, first status = 1
+[GV] Background-only fit failed for toy99 (ROOT status=1)
+     MinFcnValue=26.9739, EDM=1.27946e-07, CovMatrixStatus=2
+[GV] Warning: toy 99 scan failed and is excluded.
+[GV] B-only fit retry for toy100, first status = 1
+[GV] Background-only fit failed for toy100 (ROOT status=1)
+     MinFcnValue=32.0662, EDM=1.12885e-07, CovMatrixStatus=2
+[GV] Warning: toy 100 scan failed and is excluded.
+[GV] B-only fit retry for toy101, first status = 1
+[GV] Background-only fit failed for toy101 (ROOT status=1)
+     MinFcnValue=29.2058, EDM=8.1972e-06, CovMatrixStatus=2
+[GV] Warning: toy 101 scan failed and is excluded.
+[GV] B-only fit retry for toy102, first status = 1
+[GV] Background-only fit failed for toy102 (ROOT status=1)
+     MinFcnValue=42.3942, EDM=1.80197e-07, CovMatrixStatus=2
+[GV] Warning: toy 102 scan failed and is excluded.
+[GV] B-only fit retry for toy103, first status = 1
+[GV] Background-only fit failed for toy103 (ROOT status=1)
+     MinFcnValue=24.0051, EDM=1.08925e-06, CovMatrixStatus=2
+[GV] Warning: toy 103 scan failed and is excluded.
+[GV] B-only fit retry for toy104, first status = 1
+[GV] Background-only fit failed for toy104 (ROOT status=1)
+     MinFcnValue=34.5299, EDM=5.12819e-07, CovMatrixStatus=2
+[GV] Warning: toy 104 scan failed and is excluded.
+[GV] B-only fit retry for toy105, first status = 1
+[GV] Background-only fit failed for toy105 (ROOT status=1)
+     MinFcnValue=34.7172, EDM=2.28442e-06, CovMatrixStatus=2
+[GV] Warning: toy 105 scan failed and is excluded.
+[GV] B-only fit retry for toy106, first status = 1
+[GV] Background-only fit failed for toy106 (ROOT status=1)
+     MinFcnValue=28.7847, EDM=5.57898e-08, CovMatrixStatus=2
+[GV] Warning: toy 106 scan failed and is excluded.
+[GV] B-only fit retry for toy107, first status = 1
+[GV] Background-only fit failed for toy107 (ROOT status=1)
+     MinFcnValue=34.4207, EDM=9.56385e-07, CovMatrixStatus=2
+[GV] Warning: toy 107 scan failed and is excluded.
+[GV] B-only fit retry for toy108, first status = 1
+[GV] Background-only fit failed for toy108 (ROOT status=1)
+     MinFcnValue=20.066, EDM=3.70752e-07, CovMatrixStatus=2
+[GV] Warning: toy 108 scan failed and is excluded.
+[GV] B-only fit retry for toy109, first status = 1
+[GV] Background-only fit failed for toy109 (ROOT status=1)
+     MinFcnValue=28.3765, EDM=3.42152e-07, CovMatrixStatus=2
+[GV] Warning: toy 109 scan failed and is excluded.
+[GV] B-only fit retry for toy110, first status = 1
+[GV] Background-only fit failed for toy110 (ROOT status=1)
+     MinFcnValue=31.9668, EDM=3.74793e-07, CovMatrixStatus=2
+[GV] Warning: toy 110 scan failed and is excluded.
+[GV] B-only fit retry for toy111, first status = 1
+[GV] Background-only fit failed for toy111 (ROOT status=1)
+     MinFcnValue=26.8077, EDM=1.15397e-07, CovMatrixStatus=2
+[GV] Warning: toy 111 scan failed and is excluded.
+[GV] B-only fit retry for toy112, first status = 1
+[GV] Background-only fit failed for toy112 (ROOT status=1)
+     MinFcnValue=42.6517, EDM=2.26855e-08, CovMatrixStatus=2
+[GV] Warning: toy 112 scan failed and is excluded.
+[GV] B-only fit retry for toy113, first status = 1
+[GV] Background-only fit failed for toy113 (ROOT status=1)
+     MinFcnValue=33.4242, EDM=1.7482e-06, CovMatrixStatus=2
+[GV] Warning: toy 113 scan failed and is excluded.
+[GV] B-only fit retry for toy114, first status = 1
+[GV] Background-only fit failed for toy114 (ROOT status=1)
+     MinFcnValue=37.6748, EDM=3.8935e-06, CovMatrixStatus=2
+[GV] Warning: toy 114 scan failed and is excluded.
+[GV] B-only fit retry for toy115, first status = 1
+[GV] Background-only fit failed for toy115 (ROOT status=1)
+     MinFcnValue=33.8335, EDM=1.10093e-06, CovMatrixStatus=2
+[GV] Warning: toy 115 scan failed and is excluded.
+[GV] B-only fit retry for toy116, first status = 1
+[GV] Background-only fit failed for toy116 (ROOT status=1)
+     MinFcnValue=22.8464, EDM=1.44186e-07, CovMatrixStatus=2
+[GV] Warning: toy 116 scan failed and is excluded.
+[GV] B-only fit retry for toy117, first status = 1
+[GV] Background-only fit failed for toy117 (ROOT status=1)
+     MinFcnValue=29.3398, EDM=2.38911e-06, CovMatrixStatus=2
+[GV] Warning: toy 117 scan failed and is excluded.
+[GV] B-only fit retry for toy118, first status = 1
+[GV] Background-only fit failed for toy118 (ROOT status=1)
+     MinFcnValue=28.6043, EDM=1.09707e-08, CovMatrixStatus=2
+[GV] Warning: toy 118 scan failed and is excluded.
+[GV] B-only fit retry for toy119, first status = 1
+[GV] Background-only fit failed for toy119 (ROOT status=1)
+     MinFcnValue=30.409, EDM=3.28226e-07, CovMatrixStatus=2
+[GV] Warning: toy 119 scan failed and is excluded.
+[GV] B-only fit retry for toy120, first status = 1
+[GV] Background-only fit failed for toy120 (ROOT status=1)
+     MinFcnValue=30.278, EDM=4.58127e-09, CovMatrixStatus=2
+[GV] Warning: toy 120 scan failed and is excluded.
+[GV] B-only fit retry for toy121, first status = 1
+[GV] Background-only fit failed for toy121 (ROOT status=1)
+     MinFcnValue=37.0226, EDM=1.7412e-07, CovMatrixStatus=2
+[GV] Warning: toy 121 scan failed and is excluded.
+[GV] B-only fit retry for toy122, first status = 1
+[GV] Background-only fit failed for toy122 (ROOT status=1)
+     MinFcnValue=32.7137, EDM=1.77441e-06, CovMatrixStatus=2
+[GV] Warning: toy 122 scan failed and is excluded.
+[GV] B-only fit retry for toy123, first status = 1
+[GV] Background-only fit failed for toy123 (ROOT status=1)
+     MinFcnValue=31.9544, EDM=4.54125e-08, CovMatrixStatus=2
+[GV] Warning: toy 123 scan failed and is excluded.
+[GV] B-only fit retry for toy124, first status = 1
+[GV] Background-only fit failed for toy124 (ROOT status=1)
+     MinFcnValue=30.54, EDM=1.11905e-06, CovMatrixStatus=2
+[GV] Warning: toy 124 scan failed and is excluded.
+[GV] B-only fit retry for toy125, first status = 1
+[GV] Background-only fit failed for toy125 (ROOT status=1)
+     MinFcnValue=27.3813, EDM=5.34595e-07, CovMatrixStatus=2
+[GV] Warning: toy 125 scan failed and is excluded.
+[GV] B-only fit retry for toy126, first status = 1
+[GV] Background-only fit failed for toy126 (ROOT status=1)
+     MinFcnValue=27.3445, EDM=2.62634e-07, CovMatrixStatus=2
+[GV] Warning: toy 126 scan failed and is excluded.
+[GV] B-only fit retry for toy127, first status = 1
+[GV] Background-only fit failed for toy127 (ROOT status=1)
+     MinFcnValue=21.6592, EDM=1.07643e-06, CovMatrixStatus=2
+[GV] Warning: toy 127 scan failed and is excluded.
+[GV] B-only fit retry for toy128, first status = 1
+[GV] Background-only fit failed for toy128 (ROOT status=1)
+     MinFcnValue=39.0426, EDM=8.30648e-07, CovMatrixStatus=2
+[GV] Warning: toy 128 scan failed and is excluded.
+[GV] B-only fit retry for toy129, first status = 1
+[GV] Background-only fit failed for toy129 (ROOT status=1)
+     MinFcnValue=31.87, EDM=2.90579e-06, CovMatrixStatus=2
+[GV] Warning: toy 129 scan failed and is excluded.
+[GV] B-only fit retry for toy130, first status = 1
+[GV] Background-only fit failed for toy130 (ROOT status=1)
+     MinFcnValue=40.8324, EDM=6.27018e-07, CovMatrixStatus=2
+[GV] Warning: toy 130 scan failed and is excluded.
+[GV] B-only fit retry for toy131, first status = 1
+[GV] Background-only fit failed for toy131 (ROOT status=1)
+     MinFcnValue=28.7992, EDM=1.68204e-06, CovMatrixStatus=2
+[GV] Warning: toy 131 scan failed and is excluded.
+[GV] B-only fit retry for toy132, first status = 1
+[GV] Background-only fit failed for toy132 (ROOT status=1)
+     MinFcnValue=29.7825, EDM=8.4113e-07, CovMatrixStatus=2
+[GV] Warning: toy 132 scan failed and is excluded.
+[GV] B-only fit retry for toy133, first status = 1
+[GV] Background-only fit failed for toy133 (ROOT status=1)
+     MinFcnValue=36.08, EDM=5.50531e-08, CovMatrixStatus=2
+[GV] Warning: toy 133 scan failed and is excluded.
+[GV] B-only fit retry for toy134, first status = 1
+[GV] Background-only fit failed for toy134 (ROOT status=1)
+     MinFcnValue=24.6586, EDM=2.50694e-07, CovMatrixStatus=2
+[GV] Warning: toy 134 scan failed and is excluded.
+[GV] B-only fit retry for toy135, first status = 1
+[GV] Background-only fit failed for toy135 (ROOT status=1)
+     MinFcnValue=18.4595, EDM=5.10928e-07, CovMatrixStatus=2
+[GV] Warning: toy 135 scan failed and is excluded.
+[GV] B-only fit retry for toy136, first status = 1
+[GV] Background-only fit failed for toy136 (ROOT status=1)
+     MinFcnValue=31.4683, EDM=1.2673e-06, CovMatrixStatus=2
+[GV] Warning: toy 136 scan failed and is excluded.
+[GV] B-only fit retry for toy137, first status = 1
+[GV] Background-only fit failed for toy137 (ROOT status=1)
+     MinFcnValue=32.2497, EDM=1.22414e-06, CovMatrixStatus=2
+[GV] Warning: toy 137 scan failed and is excluded.
+[GV] B-only fit retry for toy138, first status = 1
+[GV] Background-only fit failed for toy138 (ROOT status=1)
+     MinFcnValue=29.6067, EDM=1.45531e-06, CovMatrixStatus=2
+[GV] Warning: toy 138 scan failed and is excluded.
+[GV] B-only fit retry for toy139, first status = 1
+[GV] Background-only fit failed for toy139 (ROOT status=1)
+     MinFcnValue=40.4363, EDM=2.52443e-08, CovMatrixStatus=2
+[GV] Warning: toy 139 scan failed and is excluded.
+[GV] B-only fit retry for toy140, first status = 1
+[GV] Background-only fit failed for toy140 (ROOT status=1)
+     MinFcnValue=34.9987, EDM=6.91067e-06, CovMatrixStatus=2
+[GV] Warning: toy 140 scan failed and is excluded.
+[GV] B-only fit retry for toy141, first status = 1
+[GV] Background-only fit failed for toy141 (ROOT status=1)
+     MinFcnValue=37.6893, EDM=2.27601e-06, CovMatrixStatus=2
+[GV] Warning: toy 141 scan failed and is excluded.
+[GV] B-only fit retry for toy142, first status = 1
+[GV] Background-only fit failed for toy142 (ROOT status=1)
+     MinFcnValue=30.7265, EDM=5.3866e-07, CovMatrixStatus=2
+[GV] Warning: toy 142 scan failed and is excluded.
+[GV] B-only fit retry for toy143, first status = 1
+[GV] Background-only fit failed for toy143 (ROOT status=1)
+     MinFcnValue=39.7593, EDM=5.96481e-08, CovMatrixStatus=2
+[GV] Warning: toy 143 scan failed and is excluded.
+[GV] B-only fit retry for toy144, first status = 1
+[GV] Background-only fit failed for toy144 (ROOT status=1)
+     MinFcnValue=38.3273, EDM=6.97278e-07, CovMatrixStatus=2
+[GV] Warning: toy 144 scan failed and is excluded.
+[GV] B-only fit retry for toy145, first status = 1
+[GV] Background-only fit failed for toy145 (ROOT status=1)
+     MinFcnValue=27.3715, EDM=1.75373e-06, CovMatrixStatus=2
+[GV] Warning: toy 145 scan failed and is excluded.
+[GV] B-only fit retry for toy146, first status = 1
+[GV] Background-only fit failed for toy146 (ROOT status=1)
+     MinFcnValue=20.5615, EDM=3.65042e-06, CovMatrixStatus=2
+[GV] Warning: toy 146 scan failed and is excluded.
+[GV] B-only fit retry for toy147, first status = 1
+[GV] Background-only fit failed for toy147 (ROOT status=1)
+     MinFcnValue=33.2992, EDM=1.36113e-06, CovMatrixStatus=2
+[GV] Warning: toy 147 scan failed and is excluded.
+[GV] B-only fit retry for toy148, first status = 1
+[GV] Background-only fit failed for toy148 (ROOT status=1)
+     MinFcnValue=27.8324, EDM=2.27857e-08, CovMatrixStatus=2
+[GV] Warning: toy 148 scan failed and is excluded.
+[GV] B-only fit retry for toy149, first status = 1
+[GV] Background-only fit failed for toy149 (ROOT status=1)
+     MinFcnValue=27.68, EDM=3.13855e-06, CovMatrixStatus=2
+[GV] Warning: toy 149 scan failed and is excluded.
+[GV] Too few successful toys (0). No reliable result can be reported.
+Signal in +-3sigma is 9.26549
+bkg p0 -231.969 p1 49.2954 p2 29.9464 p3 -5.73968

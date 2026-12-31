@@ -891,6 +891,11 @@ void doublePhiOpti5VoigtGS()
     // hUnlike->GetAxis(7)->SetRange(lownKaonTOF, highnKaonTOF);
     // hUnlike->GetAxis(8)->SetRange(lowCombinedPID4Kaon, highCombinedPID4Kaon);
 
+    TAxis *massAxis = hUnlike->GetAxis(0);
+    int lowMassBin = massAxis->FindBin(FIT_MIN + 0.000001);
+    int highMassBin = massAxis->FindBin(FIT_MAX - 0.000001);
+    massAxis->SetRange(lowMassBin, highMassBin);
+
     TH1D *hInvMass = hUnlike->Projection(0, "E");
     SetHistoQA(hInvMass);
     hInvMass->Rebin(rebinFactor);

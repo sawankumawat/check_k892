@@ -94,6 +94,11 @@ void doublePhiOpti5Voigt_4panelpT()
         hUnlike->GetAxis(1)->SetRange(lowpT, highpT);
         hUnlike->GetAxis(6)->SetRange(lowDeltaM, highDeltaM);
 
+         TAxis *massAxis = hUnlike->GetAxis(0);
+    int lowMassBin = massAxis->FindBin(FIT_MIN + 0.000001);
+    int highMassBin = massAxis->FindBin(FIT_MAX - 0.000001);
+    massAxis->SetRange(lowMassBin, highMassBin);
+
         TH1D *hInvMass = hUnlike->Projection(0, "E");
         hInvMass->SetName(Form("hInvMass_%zu", ip));
         SetHistoQA(hInvMass);

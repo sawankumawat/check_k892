@@ -1,6 +1,5 @@
 #include <iostream>
 #include "../src/style.h"
-#include "GlobalSignificance.cxx"
 
 TFile *OpenFile(const string &path);
 template <typename T>
@@ -28,14 +27,14 @@ void doublePhiOpti5Voigt()
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
     TString savepath = "/home/sawan/Storage/check_k892/output/doublePhi/LocalTests/TetraquarkFit/New";
-    int rebinFactor = 6;
+    int rebinFactor = 8;
     float minPhiPhipT = 9.0;
     float maxPhiPhipT = 100.0; // 100.0
     const double FIT_MIN = 2.42;
-    const double FIT_MAX = 2.96;
+    const double FIT_MAX = 2.90;
     double deltaMCut = 0.005;
     bool is2025 = false;
-    string variationName = "FitRangeVar_2p50to2p96";
+    string variationName = "Default";
 
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
@@ -105,10 +104,14 @@ void doublePhiOpti5Voigt()
     // hUnlike->GetAxis(7)->SetRange(lownKaonTOF, highnKaonTOF);
     // hUnlike->GetAxis(8)->SetRange(lowCombinedPID4Kaon, highCombinedPID4Kaon);
 
+    TAxis *massAxis = hUnlike->GetAxis(0);
+    int lowMassBin = massAxis->FindBin(FIT_MIN + 0.000001);
+    int highMassBin = massAxis->FindBin(FIT_MAX - 0.000001);
+    massAxis->SetRange(lowMassBin, highMassBin);
+
     TH1D *hInvMass = hUnlike->Projection(0, "E");
     SetHistoQA(hInvMass);
     hInvMass->Rebin(rebinFactor);
-    hInvMass->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
     hInvMass->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
     hInvMass->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hInvMass->GetBinWidth(1) * 1000));
     hInvMass->GetXaxis()->SetNdivisions(505);
@@ -120,7 +123,6 @@ void doublePhiOpti5Voigt()
     TH1D *hInvMassBkg = hUnlikeClone->Projection(0, "E");
     SetHistoQA(hInvMassBkg);
     hInvMassBkg->Rebin(rebinFactor);
-    hInvMassBkg->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
 
     TH1D *hBkg = (TH1D *)hInvMass->Clone("hBkg");
     hBkg->Reset();
@@ -153,7 +155,7 @@ void doublePhiOpti5Voigt()
     // hInvMass->GetYaxis()->SetRangeUser(5.9e3, 13.5e3); // 6 < pT < 7
     // hInvMass->GetYaxis()->SetRangeUser(2.8e3, 6.3e3); // 7 < pT < 8
     // hInvMass->GetYaxis()->SetRangeUser(80, 780); // 2025
-    hInvMass->GetYaxis()->SetRangeUser(hInvMass->GetMinimum() * 0.9, hInvMass->GetMaximum() * 1.1);
+    hInvMass->GetYaxis()->SetRangeUser(hInvMass->GetMinimum() * 0.89, hInvMass->GetMaximum() * 1.05);
     hInvMass->Draw("pe");
 
     TLatex *latex = new TLatex();
@@ -210,12 +212,9 @@ void doublePhiOpti5Voigt()
         delete hRawPhiPhi;
     }
 
-    double resolution = (totalWeight > 0)
-                            ? weightedResolution / totalWeight
-                            : 0.0;
+    double resolution = (totalWeight > 0) ? weightedResolution / totalWeight : 0.0;
 
-    cout << "Weighted resolution for pT > 9 GeV/c: "
-         << resolution << " GeV/c^2" << endl;
+    cout << "Weighted resolution for pT > 9 GeV/c: " << resolution << " GeV/c^2" << endl;
 
     // double resolution = 0.0127; // Obtained from the above commented code for pT>9 GeV/c
     // // double resolution = 0.0133; // for pT>10 GeV/c
@@ -247,16 +246,14 @@ void doublePhiOpti5Voigt()
     fInitialCombinedFit->SetParameter(0, 100.0);      // Signal yield
     fInitialCombinedFit->SetParameter(1, 2.70);       // Mass
     fInitialCombinedFit->FixParameter(2, resolution); // Gaussian Width (Detector Resolution)
-    fInitialCombinedFit->SetParameter(3, 0.015);      // Lorentzian Width (Resonance Width)
-
+    fInitialCombinedFit->SetParameter(3, 0.012);      // Lorentzian Width (Resonance Width)
     fInitialCombinedFit->SetParameter(4, fitBkg->GetParameter(0));
     fInitialCombinedFit->SetParameter(5, fitBkg->GetParameter(1));
     fInitialCombinedFit->SetParameter(6, fitBkg->GetParameter(2));
     fInitialCombinedFit->SetParameter(7, fitBkg->GetParameter(3));
-
     fInitialCombinedFit->SetParLimits(0, 0.0, 1.0e4);
     fInitialCombinedFit->SetParLimits(1, 2.65, 2.75);
-    fInitialCombinedFit->SetParLimits(3, 0.008, 0.08);
+    fInitialCombinedFit->SetParLimits(3, 0.00, 0.05);
     fInitialCombinedFit->SetLineStyle(2);
     fInitialCombinedFit->SetLineColor(kMagenta);
     hInvMass->Fit(fInitialCombinedFit, "REBMS");
@@ -271,7 +268,7 @@ void doublePhiOpti5Voigt()
     fitFunc->SetParameter(0, fInitialCombinedFit->GetParameter(0)); // Signal yield
     fitFunc->SetParameter(1, fInitialCombinedFit->GetParameter(1)); // Mass
     fitFunc->FixParameter(2, resolution);                           // Gaussian Width (detector Resolution)
-    fitFunc->SetParameter(3, 0.015);                                // Lorentzian Width (Resonance Width)
+    fitFunc->SetParameter(3, 0.012);                                // Lorentzian Width (Resonance Width)
 
     fitFunc->SetParameter(4, fInitialCombinedFit->GetParameter(4));
     fitFunc->SetParameter(5, fInitialCombinedFit->GetParameter(5));
@@ -279,9 +276,8 @@ void doublePhiOpti5Voigt()
     fitFunc->SetParameter(7, fInitialCombinedFit->GetParameter(7));
 
     // fitFunc->SetParLimits(0, 0.0, 1.0e4);
-    fitFunc->SetParLimits(1, 2.65, 2.75);
-    fitFunc->SetParLimits(3, 0.008, 0.08);
-    // fitFunc->SetParLimits(3, 0.00, 0.10);
+    // fitFunc->SetParLimits(1, 2.65, 2.75);
+    // fitFunc->SetParLimits(3, 0.008, 0.08);
     // fitFunc->SetParLimits(3, 0.0018, 0.0292); // Limited in the width from 2026 data
     // fitFunc->FixParameter(3, 0.0155); // Fixing value to the obtained from 2026 fit
 
@@ -420,7 +416,7 @@ void doublePhiOpti5Voigt()
     latex->DrawLatex(0.2, 0.31, Form("N_{sig} = %.1f #pm %.1f", nSigCounts, nSigCountsErr));
     latex->DrawLatex(0.2, 0.27, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
     latex->DrawLatex(0.2, 0.23, Form("p-value = %.3e", pValue));
-    latex->DrawLatex(0.2, 0.19, Form("Significance (Z) = %.2f #sigma", significance));
+    latex->DrawLatex(0.2, 0.19, Form("Local Significance = %.2f #sigma", significance));
     (is2025) ? latex->DrawLatex(0.22, 0.85, "LHC25aiam_pass1_skimmed") : latex->DrawLatex(0.22, 0.85, "LHC26_pass1_skimmed");
 
     // latex->DrawLatex(0.2, 0.27, Form("#Chi^{2}/NDF = %.2f / %d", fitFunc->GetChisquare(), fitFunc->GetNDF()));
@@ -428,8 +424,8 @@ void doublePhiOpti5Voigt()
 
     latex->SetTextFont(22);
     latex->SetTextSize(0.035);
-    latex->DrawLatex(0.55, 0.90, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX));
-    latex->DrawLatex(0.35, 0.96, "Voigt + expol3 fit");
+    // latex->DrawLatex(0.55, 0.90, Form("Fit range: [%.2f, %.2f] GeV/#it{c}^{2}", FIT_MIN, FIT_MAX));
+    // latex->DrawLatex(0.35, 0.96, "Voigt + expol3 fit");
 
     TString year = (is2025) ? "25" : "26";
 
@@ -437,7 +433,10 @@ void doublePhiOpti5Voigt()
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/DeltaMPhi/Fit%s_%.2f-%.2f_pT%.0f_deltaM%.0f_rebin%d.png", year.Data(), FIT_MIN, FIT_MAX, minPhiPhipT, deltaMCut * 1000, rebinFactor));
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/FitSquareCut_NoLimits_%s_%.2f-%.2f_pT%.0f_deltaM%.0f_rebin%d.pdf", year.Data(), FIT_MIN, FIT_MAX, minPhiPhipT, deltaMCut * 1000, rebinFactor));
     // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expol_NoTrigger_%.2f-%.2f.pdf", FIT_MIN, FIT_MAX));
-    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Systematics/Fit_%s.pdf", variationName.c_str()));
+
+    // cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Systematics/Fit_%s.pdf", variationName.c_str()));
+    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_%s.pdf", variationName.c_str()));
+    cInvMass->SaveAs(Form("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_%s.png", variationName.c_str()));
 
     // //============================================================
     // // 2-Panel Plot: Voigt (fixed 12.7 MeV) + expol3 & Local p0 scan

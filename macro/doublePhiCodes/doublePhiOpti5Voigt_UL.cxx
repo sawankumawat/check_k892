@@ -106,6 +106,11 @@ void doublePhiOpti5Voigt_UL()
     // hUnlike->GetAxis(7)->SetRange(lownKaonTOF, highnKaonTOF);
     // hUnlike->GetAxis(8)->SetRange(lowCombinedPID4Kaon, highCombinedPID4Kaon);
 
+    TAxis *massAxis = hUnlike->GetAxis(0);
+    int lowMassBin = massAxis->FindBin(FIT_MIN + 0.000001);
+    int highMassBin = massAxis->FindBin(FIT_MAX - 0.000001);
+    massAxis->SetRange(lowMassBin, highMassBin);
+
     TH1D *hInvMass = hUnlike->Projection(0, "E");
     SetHistoQA(hInvMass);
     hInvMass->Rebin(rebinFactor);
@@ -825,9 +830,9 @@ void doublePhiOpti5Voigt_UL()
             prevPars[p] = fitFunc->GetParameter(p);
         bool hasPrev = false;
 
-        TString label = (mode == 0) ? "M&W fixed"
-                      : (mode == 1) ? "M fixed, W free"
-                                    : "M&W free";
+        TString label = (mode == 0)   ? "M&W fixed"
+                        : (mode == 1) ? "M fixed, W free"
+                                      : "M&W free";
         cout << "Running yield profile (" << label << ", "
              << yieldGrid.size() << " points)..." << endl;
 
@@ -922,8 +927,8 @@ void doublePhiOpti5Voigt_UL()
     };
 
     std::vector<YieldScanPoint> yFixedBoth = runYieldScan(0); // M fixed, W fixed
-    std::vector<YieldScanPoint> yFixedM    = runYieldScan(1); // M fixed, W free
-    std::vector<YieldScanPoint> yFreeBoth  = runYieldScan(2); // M free,  W free
+    std::vector<YieldScanPoint> yFixedM = runYieldScan(1);    // M fixed, W free
+    std::vector<YieldScanPoint> yFreeBoth = runYieldScan(2);  // M free,  W free
 
     auto makeYieldGraph = [](const std::vector<YieldScanPoint> &pts) -> TGraph *
     {
@@ -937,11 +942,11 @@ void doublePhiOpti5Voigt_UL()
     };
 
     TGraph *gYFixedBoth = makeYieldGraph(yFixedBoth);
-    TGraph *gYFixedM    = makeYieldGraph(yFixedM);
-    TGraph *gYFreeBoth  = makeYieldGraph(yFreeBoth);
+    TGraph *gYFixedM = makeYieldGraph(yFixedM);
+    TGraph *gYFreeBoth = makeYieldGraph(yFreeBoth);
 
     double q0Yield = std::max(0.0, 2.0 * (logL_B - logL_SB));
-    double wald    = (std::isfinite(nErr) && nErr > 0.0) ? (nHat / nErr) : 0.0;
+    double wald = (std::isfinite(nErr) && nErr > 0.0) ? (nHat / nErr) : 0.0;
 
     cout << endl;
     cout << "==========================================" << endl;

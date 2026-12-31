@@ -1819,7 +1819,7 @@ std::vector<double> massEdges(int lo, int hi, int width)
   return e;
 }
 
-void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/MassShift/AnalysisResults_26Shift.root", const char *output = "paper16", double ptMax = 200., int fitResidual = 1, int runClosure = 0, int nToys = 20, ULong64_t seed = 12345, bool useVoigtian = true)
+void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root", const char *output = "plots1", double ptMax = 200., int fitResidual = 1, int runClosure = 0, int nToys = 20, ULong64_t seed = 12345, bool useVoigtian = true)
 {
   gUseVoigtian = useVoigtian;
   const auto start = std::chrono::steady_clock::now();
@@ -3088,7 +3088,7 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     }
 
     auto fDR = gPad->DrawFrame(0.0, 0.0, 19.5, 1.25 * yMaxDR);
-    fDR->SetTitle(";#Delta#it{R} cut radius (MeV/#it{c}^{2});Significance #times Purity");
+    fDR->SetTitle(";#Delta#it{M} (MeV/#it{c}^{2});Significance #times Purity");
     fDR->GetXaxis()->SetLabelSize(labelSz2);
     fDR->GetXaxis()->SetTitleSize(titleSz2);
     fDR->GetXaxis()->SetTitleOffset(1.10);
@@ -3119,7 +3119,7 @@ void DoublePhiSpectra(const char *input = "/home/sawan/alice/practice/OutputDoub
     auto legDR = legend(0.42, 0.22, 0.92, 0.36);
     legDR->SetTextSize(0.04);
     legDR->AddEntry(gSigPurDR, "#frac{S}{#sqrt{S+B}} #times #frac{S}{S+B}", "l");
-    legDR->AddEntry(cutLine, Form("Max around #Delta#it{R} = %.1f MeV/#it{c}^{2}", xMaxDR), "l");
+    legDR->AddEntry(cutLine, Form("Maximum: #Delta#it{M} = %.1f MeV/#it{c}^{2}", xMaxDR), "l");
     legDR->Draw();
 
     out.cd();

@@ -79,7 +79,7 @@ struct GlobalChi2
     double fRes;
 };
 
-void doublePhiSimultaneousFit_SharedMassWidth_voigt()
+void doublePhiSimultaneousFit_voigt()
 {
     gStyle->SetOptFit(0);
     gStyle->SetOptStat(0);
@@ -88,7 +88,7 @@ void doublePhiSimultaneousFit_SharedMassWidth_voigt()
     vector<string> periodLabels = {"LHC26(af+ai)", "LHC26ac", "LHC26(ad+ae+ag)"};
     int nPeriods = periods.size();
 
-    int rebinFactor = 8;
+    int rebinFactor = 12;
     const double minPhiPhipT = 9.0;
     const double maxPhiPhipT = 100.0;
     const double FIT_MIN = 2.42;
@@ -129,6 +129,11 @@ void doublePhiSimultaneousFit_SharedMassWidth_voigt()
 
         hUnlike->GetAxis(1)->SetRange(lowpT, highpT);
         hUnlike->GetAxis(6)->SetRange(lowDeltaM, highDeltaM);
+
+        TAxis *massAxis = hUnlike->GetAxis(0);
+        int lowMassBin = massAxis->FindBin(FIT_MIN + 1e-7);
+        int highMassBin = massAxis->FindBin(FIT_MAX - 1e-7);
+        massAxis->SetRange(lowMassBin, highMassBin);
 
         TH1D *hInvMass = hUnlike->Projection(0, "E");
         hInvMass->SetName(Form("hInvMass_%s", periods[i].c_str()));
@@ -177,11 +182,11 @@ void doublePhiSimultaneousFit_SharedMassWidth_voigt()
         fitIndivSB->SetParNames("SignalYield", "Mass", "Resolution", "Width", "p0", "p1", "p2", "p3");
 
         fitIndivSB->SetParameter(0, 100.0);
-        fitIndivSB->SetParLimits(0, 0.0, 1.0e4);
+        // fitIndivSB->SetParLimits(0, 0.0, 1.0e4);
         fitIndivSB->FixParameter(1, INIT_MASS);
         fitIndivSB->FixParameter(2, FIXED_RES);
         fitIndivSB->SetParameter(3, 0.012);
-        fitIndivSB->SetParLimits(3, 0.008, 0.080);
+        // fitIndivSB->SetParLimits(3, 0.008, 0.060);
 
         for (int p = 0; p < 4; ++p)
         {

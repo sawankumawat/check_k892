@@ -3,7 +3,6 @@
 #include <utility>
 #include <algorithm>
 #include "../src/style.h"
-#include "GlobalSignificance.cxx"
 
 TFile *OpenFile(const string &path);
 template <typename T>
@@ -35,18 +34,26 @@ void doublePhiOpti5Voigt_4panelfit()
     const double minPhiPhipT = 9.0;
     const double maxPhiPhipT = 100.0;
 
+    // std::vector<std::pair<double, double>> fitRanges = {
+    //     {2.42, 2.90},
+    //     {2.42, 2.82},
+    //     {2.50, 2.90},
+    //     {2.50, 2.82}
+    // };
+
     std::vector<std::pair<double, double>> fitRanges = {
         {2.42, 2.90},
-        {2.42, 2.82},
-        {2.50, 2.90},
-        {2.50, 2.82}
-    };
+        {2.43, 2.91},
+        {2.44, 2.92},
+        {2.45, 2.93}};
 
     TFile *fInput = OpenFile("/home/sawan/alice/practice/OutputDoublePhi/New/processopti5/AnalysisResults_opti5_PID2003_coarseBins.root");
-    if (!fInput) return;
+    if (!fInput)
+        return;
 
     THnSparseF *hUnlike = GetHisto<THnSparseF>(fInput, "doublephimeson/SEMassDoublePhi");
-    if (!hUnlike) return;
+    if (!hUnlike)
+        return;
     THnSparseF *hUnlikeCloneRes = (THnSparseF *)hUnlike->Clone("hUnlikeCloneRes");
 
     // Fixed pT > 9 GeV/c and DeltaM < 0.005 GeV/c^2 cuts
@@ -58,49 +65,42 @@ void doublePhiOpti5Voigt_4panelfit()
     hUnlike->GetAxis(1)->SetRange(lowpT, highpT);
     hUnlike->GetAxis(6)->SetRange(lowDeltaM, highDeltaM);
 
-    TH1D *hInvMassBase = hUnlike->Projection(0, "E");
-    hInvMassBase->SetName("hInvMassBase");
-    SetHistoQA(hInvMassBase);
-    hInvMassBase->Rebin(rebinFactor);
-    hInvMassBase->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
-    hInvMassBase->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hInvMassBase->GetBinWidth(1) * 1000));
-    hInvMassBase->GetXaxis()->SetNdivisions(505);
-    hInvMassBase->GetYaxis()->SetTitleOffset(1.45);
-    hInvMassBase->SetTitle("");
+    // // Weighted detector resolution for fixed pT > 9 GeV/c
+    // TFile *fileRes = OpenFile("massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
+    // if (!fileRes)
+    //     return;
+    // TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
 
-    // Weighted detector resolution for fixed pT > 9 GeV/c
-    TFile *fileRes = OpenFile("massresol_LHC26pp_apass1_cent0-100_pythia8_seed42_graphs.root");
-    if (!fileRes) return;
-    TGraphAsymmErrors *gResVspT = (TGraphAsymmErrors *)fileRes->Get("graph_res_pre_PhiPhi");
+    // int lowDeltaMBkg = hUnlikeCloneRes->GetAxis(6)->FindBin(0.005 + 0.00001);
+    // int highDeltaMBkg = hUnlikeCloneRes->GetAxis(6)->FindBin(100.0 - 0.00001);
+    // hUnlikeCloneRes->GetAxis(6)->SetRange(lowDeltaMBkg, highDeltaMBkg);
+    // TAxis *ptAxis = hUnlikeCloneRes->GetAxis(1);
 
-    int lowDeltaMBkg = hUnlikeCloneRes->GetAxis(6)->FindBin(0.005 + 0.00001);
-    int highDeltaMBkg = hUnlikeCloneRes->GetAxis(6)->FindBin(100.0 - 0.00001);
-    hUnlikeCloneRes->GetAxis(6)->SetRange(lowDeltaMBkg, highDeltaMBkg);
-    TAxis *ptAxis = hUnlikeCloneRes->GetAxis(1);
+    // double weightedResolution = 0.0;
+    // double totalWeight = 0.0;
+    // for (int i = 0; i < gResVspT->GetN(); ++i)
+    // {
+    //     double pT = 0., res = 0.;
+    //     gResVspT->GetPoint(i, pT, res);
+    //     int ptBin = ptAxis->FindBin(pT);
+    //     double lowpt = ptAxis->GetBinLowEdge(ptBin);
+    //     double highpt = ptAxis->GetBinUpEdge(ptBin);
 
-    double weightedResolution = 0.0;
-    double totalWeight = 0.0;
-    for (int i = 0; i < gResVspT->GetN(); ++i)
-    {
-        double pT = 0., res = 0.;
-        gResVspT->GetPoint(i, pT, res);
-        int ptBin = ptAxis->FindBin(pT);
-        double lowpt = ptAxis->GetBinLowEdge(ptBin);
-        double highpt = ptAxis->GetBinUpEdge(ptBin);
+    //     if (highpt <= minPhiPhipT || lowpt >= maxPhiPhipT)
+    //         continue;
 
-        if (highpt <= minPhiPhipT || lowpt >= maxPhiPhipT) continue;
+    //     hUnlikeCloneRes->GetAxis(1)->SetRange(ptBin, ptBin);
+    //     TH1D *hRawPhiPhi = hUnlikeCloneRes->Projection(0, "E");
+    //     double weight = hRawPhiPhi->GetEntries();
+    //     weightedResolution += res * weight;
+    //     totalWeight += weight;
+    //     delete hRawPhiPhi;
+    // }
 
-        hUnlikeCloneRes->GetAxis(1)->SetRange(ptBin, ptBin);
-        TH1D *hRawPhiPhi = hUnlikeCloneRes->Projection(0, "E");
-        double weight = hRawPhiPhi->GetEntries();
-        weightedResolution += res * weight;
-        totalWeight += weight;
-        delete hRawPhiPhi;
-    }
+    // double resolution = weightedResolution / totalWeight;
+    // cout << "Fixed pT > " << minPhiPhipT << " GeV/c | Weighted resolution = " << resolution << " GeV/c^2" << endl;
 
-    double resolution = (totalWeight > 0) ? weightedResolution / totalWeight : 0.0127;
-    cout << "Fixed pT > " << minPhiPhipT << " GeV/c | Weighted resolution = "
-         << resolution << " GeV/c^2" << endl;
+    double resolution = 0.0127; // Obtained from the above commented code for pT>9 GeV/c
 
     // 4-panel canvas
     TCanvas *cAll = new TCanvas("cAll", "4-Panel Fit Range Variation (pT > 9 GeV/c)", 1400, 1200);
@@ -111,8 +111,22 @@ void doublePhiOpti5Voigt_4panelfit()
         double FIT_MIN = fitRanges[ir].first;
         double FIT_MAX = fitRanges[ir].second;
 
-        TH1D *hInvMass = (TH1D *)hInvMassBase->Clone(Form("hInvMass_%zu", ir));
-        hInvMass->GetXaxis()->SetRangeUser(FIT_MIN, FIT_MAX);
+        TAxis *massAxis = hUnlike->GetAxis(0);
+        TAxis *massAxisCloneRes = hUnlikeCloneRes->GetAxis(0);
+        int lowMassBin = massAxis->FindBin(FIT_MIN + 0.000001);
+        int highMassBin = massAxis->FindBin(FIT_MAX - 0.000001);
+        massAxis->SetRange(lowMassBin, highMassBin);
+        massAxisCloneRes->SetRange(lowMassBin, highMassBin);
+
+        TH1D *hInvMass = hUnlike->Projection(0, "E");
+        hInvMass->SetName(Form("hInvMass_%zu", ir));
+        SetHistoQA(hInvMass);
+        hInvMass->Rebin(rebinFactor);
+        hInvMass->GetXaxis()->SetTitle("#it{M}_{#phi#phi} (GeV/#it{c}^{2})");
+        hInvMass->GetYaxis()->SetTitle(Form("Counts/%.1f MeV/#it{c}^{2}", hInvMass->GetBinWidth(1) * 1000));
+        hInvMass->GetXaxis()->SetNdivisions(505);
+        hInvMass->GetYaxis()->SetTitleOffset(1.45);
+        hInvMass->SetTitle("");
 
         // Sideband histogram for initial background parameters
         TH1D *hBkg = (TH1D *)hInvMass->Clone(Form("hBkg_%zu", ir));
@@ -120,7 +134,8 @@ void doublePhiOpti5Voigt_4panelfit()
         for (int i = 1; i <= hInvMass->GetNbinsX(); ++i)
         {
             double x = hInvMass->GetBinCenter(i);
-            if (x >= 2.65 && x <= 2.75) continue;
+            if (x >= 2.65 && x <= 2.75)
+                continue;
             hBkg->SetBinContent(i, hInvMass->GetBinContent(i));
             hBkg->SetBinError(i, hInvMass->GetBinError(i));
         }
@@ -143,7 +158,7 @@ void doublePhiOpti5Voigt_4panelfit()
         fInitialCombinedFit->SetParameter(7, fitBkg->GetParameter(3));
         fInitialCombinedFit->SetParLimits(0, 0.0, 1.0e4);
         fInitialCombinedFit->SetParLimits(1, 2.65, 2.75);
-        fInitialCombinedFit->SetParLimits(3, 0.008, 0.08);
+        fInitialCombinedFit->SetParLimits(3, 0.00, 0.05);
         hInvMass->Fit(fInitialCombinedFit, "REBMSQ0");
 
         // Likelihood fit (S + B)
@@ -157,9 +172,9 @@ void doublePhiOpti5Voigt_4panelfit()
         fitFunc->SetParameter(5, fInitialCombinedFit->GetParameter(5));
         fitFunc->SetParameter(6, fInitialCombinedFit->GetParameter(6));
         fitFunc->SetParameter(7, fInitialCombinedFit->GetParameter(7));
-        fitFunc->SetParLimits(0, 0.0, 1.0e4);
-        fitFunc->SetParLimits(1, 2.65, 2.75);
-        fitFunc->SetParLimits(3, 0.008, 0.08);
+        // fitFunc->SetParLimits(0, 0.0, 1.0e4);
+        // fitFunc->SetParLimits(1, 2.65, 2.75);
+        // fitFunc->SetParLimits(3, 0.008, 0.08);
 
         TFitResultPtr fitResultSB = hInvMass->Fit(fitFunc, "LIRMSQ0");
         if (fitResultSB.Get() == nullptr)
@@ -276,7 +291,7 @@ void doublePhiOpti5Voigt_4panelfit()
     }
 
     cAll->Update();
-    // cAll->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/Fit_expol_4panel_fitRanges_pTgt9.pdf");
+    cAll->SaveAs("../../output/doublePhi/LocalTests/TetraquarkFit/New/PhiPhiFitRangeVariations.pdf");
 }
 
 //==============End of the main code==================

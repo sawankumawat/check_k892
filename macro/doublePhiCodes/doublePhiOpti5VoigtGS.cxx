@@ -7,6 +7,10 @@
 #include <TLine.h>
 #include <TSystem.h>
 #include <Math/MinimizerOptions.h>
+#include <TCanvas.h>
+#include <TLegend.h>
+#include <TLatex.h>
+#include <TGraphErrors.h>
 #include "../src/style.h"
 
 TFile *OpenFile(const string &path);
@@ -156,7 +160,7 @@ GVScanResult RunGVMassScan(TH1D *h, double resolution,
         fSB->SetParLimits(0, 0.0, 1.0e7);
         fSB->FixParameter(1, massHyp);
         fSB->FixParameter(2, resolution);
-        fSB->SetParLimits(3, 0.008, 0.080);
+        fSB->SetParLimits(3, 0.0, 0.100);
 
         TFitResultPtr rSB = h->Fit(fSB, "LRQ0S");
         int sbStatus = rSB.Get() ? int(rSB) : -999;
@@ -230,8 +234,6 @@ double SignificanceFromP(double p)
     return TMath::NormQuantile(1.0 - p);
 }
 
-// Main Gross-Vitells routine. Toys are generated from the fitted
-// background-only model and scanned using exactly the same test statistic.
 void RunGrossVitells(TH1D *hData, double resolution,
                      TF1 *fittedBackground,
                      double scanMin = 2.42, double scanMax = 2.90,
@@ -263,7 +265,7 @@ void RunGrossVitells(TH1D *hData, double resolution,
     std::cout << "Number of background-only toys = " << nToys << "\n";
     std::cout << "Reference thresholds c0 = 1, 2, 4\n";
     std::cout << "Signal resolution fixed to " << resolution << " GeV/c^2\n";
-    std::cout << "Signal width profiled in [0.008, 0.080] GeV/c^2\n";
+    std::cout << "Signal width profiled in [0.0, 0.100] GeV/c^2\n";
 
     // Observed-data mass scan
     GVScanResult observed = RunGVMassScan(
@@ -294,8 +296,14 @@ void RunGrossVitells(TH1D *hData, double resolution,
     std::vector<int> allUpAtC0_1;
     std::vector<double> toyQMaxima;
 
-    TH1D *hNUpC0_1 = new TH1D("hGV_NUp_c01", "Upcrossings per background-only toy;N_{up}(c_{0}=1);Toys", 21, -0.5, 20.5);
-    TH1D *hToyQMax = new TH1D("hGV_ToyQMax", "Background-only toy maximum;max q(m);Toys", 60, 0.0, 30.0);
+    TH1D *hNUpC0_1 = new TH1D(
+        "hGV_NUp_c01",
+        "Upcrossings per background-only toy;Number of upward crossings N_{up}(c_{0} = 1);Number of background-only toys",
+        21, -0.5, 20.5);
+    TH1D *hToyQMax = new TH1D(
+        "hGV_ToyQMax",
+        "Background-only toy maximum test statistic;Maximum test statistic q_{max} = max_{m}[2(NLL_{B} - NLL_{S+B}(m))];Number of background-only toys",
+        60, 0.0, 30.0);
 
     // Use a clone to preserve the original histogram and its binning.
     TH1D *hToy = (TH1D *)hData->Clone("hGV_toy_template");
@@ -310,8 +318,6 @@ void RunGrossVitells(TH1D *hData, double resolution,
     {
         hToy->Reset("ICES");
 
-        // Generate Poisson fluctuations around the fitted background-only
-        // expectation, using the same bin-content convention as the fits.
         for (int ib = 1; ib <= hToy->GetNbinsX(); ++ib)
         {
             const double x = hToy->GetBinCenter(ib);
@@ -320,8 +326,6 @@ void RunGrossVitells(TH1D *hData, double resolution,
 
             const double xLow = hToy->GetXaxis()->GetBinLowEdge(ib);
             const double xHigh = hToy->GetXaxis()->GetBinUpEdge(ib);
-            // The fits use ROOT's "I" option, so generate the expected
-            // bin count from the integral of the fitted function in that bin.
             double expected = fToyB->Integral(xLow, xHigh);
             if (!std::isfinite(expected) || expected < 0.0)
                 expected = 0.0;
@@ -379,9 +383,12 @@ void RunGrossVitells(TH1D *hData, double resolution,
     }
 
     // Results versus c0
-    TGraph *gMeanUp = new TGraph();
+    TGraphErrors *gMeanUp = new TGraphErrors();
     TGraph *gGlobalZ = new TGraph();
     TGraph *gGlobalP = new TGraph();
+
+    std::vector<double> meanUpVec(nC0, 0.0), meanUpErrVec(nC0, 0.0);
+    std::vector<double> pGlobalVec(nC0, 0.0), zGlobalVec(nC0, 0.0);
 
     std::cout << "\n----------------------------------------------------\n";
     std::cout << " Gross-Vitells results\n";
@@ -414,7 +421,13 @@ void RunGrossVitells(TH1D *hData, double resolution,
 
         const double zGlobal = SignificanceFromP(pGlobal);
 
+        meanUpVec[ic] = meanUp;
+        meanUpErrVec[ic] = meanUpErr;
+        pGlobalVec[ic] = pGlobal;
+        zGlobalVec[ic] = zGlobal;
+
         gMeanUp->SetPoint(ic, c0Values[ic], meanUp);
+        gMeanUp->SetPointError(ic, 0.0, meanUpErr);
         gGlobalP->SetPoint(ic, c0Values[ic], pGlobal);
         gGlobalZ->SetPoint(ic, c0Values[ic], zGlobal);
 
@@ -430,7 +443,14 @@ void RunGrossVitells(TH1D *hData, double resolution,
     std::cout << "Do not quote a result if the estimates vary strongly with c0.\n";
     std::cout << "====================================================\n";
 
+    TLatex info;
+    info.SetNDC();
+    info.SetTextFont(42);
+    info.SetTextSize(0.032);
+
+    // -----------------------------------------------------------------
     // Plot 1: observed q(m) scan
+    // -----------------------------------------------------------------
     TGraph *gObservedQ = new TGraph();
     int observedPoint = 0;
     for (size_t i = 0; i < observed.masses.size(); ++i)
@@ -440,69 +460,337 @@ void RunGrossVitells(TH1D *hData, double resolution,
         gObservedQ->SetPoint(observedPoint++, observed.masses[i], observed.qValues[i]);
     }
 
-    TCanvas *cGVScan = new TCanvas("cGVScan", "Gross-Vitells observed scan", 900, 650);
-    gObservedQ->SetTitle(";M_{#phi#phi} (GeV/#it{c}^{2});q(m)");
+    TCanvas *cGVScan = new TCanvas("cGVScan", "Gross-Vitells observed scan", 950, 680);
+    cGVScan->SetLeftMargin(0.14);
+    cGVScan->SetRightMargin(0.04);
+    cGVScan->SetTopMargin(0.08);
+    cGVScan->SetBottomMargin(0.13);
+
+    gObservedQ->SetTitle("Observed profile likelihood-ratio scan;#it{M}_{#phi#phi} hypothesis (GeV/#it{c}^{2});Test statistic q(m) = 2 [NLL_{B} - NLL_{S+B}(m)]");
     gObservedQ->SetLineWidth(2);
     gObservedQ->SetLineColor(kBlue + 1);
     gObservedQ->SetMarkerStyle(20);
-    gObservedQ->SetMarkerSize(0.45);
-    gObservedQ->Draw("AL");
+    gObservedQ->SetMarkerColor(kBlue + 1);
+    gObservedQ->SetMarkerSize(0.5);
+    gObservedQ->GetXaxis()->SetTitleSize(0.042);
+    gObservedQ->GetYaxis()->SetTitleSize(0.040);
+    gObservedQ->GetXaxis()->SetTitleOffset(1.2);
+    gObservedQ->GetYaxis()->SetTitleOffset(1.3);
+    gObservedQ->SetMinimum(0.0);
+    gObservedQ->SetMaximum(std::max(qObserved * 1.38, 6.0));
+    gObservedQ->Draw("ALP");
+
     TLine *lineC1 = new TLine(scanMin, 1.0, scanMax, 1.0);
     lineC1->SetLineStyle(2);
+    lineC1->SetLineWidth(2);
     lineC1->SetLineColor(kGreen + 2);
     lineC1->Draw("same");
+
     TLine *lineC2 = new TLine(scanMin, 2.0, scanMax, 2.0);
     lineC2->SetLineStyle(2);
+    lineC2->SetLineWidth(2);
     lineC2->SetLineColor(kOrange + 7);
     lineC2->Draw("same");
+
     TLine *lineC4 = new TLine(scanMin, 4.0, scanMax, 4.0);
     lineC4->SetLineStyle(2);
+    lineC4->SetLineWidth(2);
     lineC4->SetLineColor(kMagenta + 1);
     lineC4->Draw("same");
-    TLine *lineQMax = new TLine(observed.massAtMax, 0.0,
-                                observed.massAtMax, qObserved);
+
+    TLine *lineQMax = new TLine(observed.massAtMax, 0.0, observed.massAtMax, qObserved);
     lineQMax->SetLineStyle(3);
     lineQMax->SetLineColor(kRed + 1);
     lineQMax->SetLineWidth(2);
     lineQMax->Draw("same");
+
+    TLegend *legScan = new TLegend(0.17, 0.68, 0.50, 0.89);
+    legScan->SetBorderSize(0);
+    legScan->SetFillStyle(0);
+    legScan->SetTextFont(42);
+    legScan->SetTextSize(0.030);
+    legScan->AddEntry(gObservedQ, "Observed q(m) scan", "lp");
+    legScan->AddEntry(lineQMax, Form("q_{max} = %.2f at %.4f GeV/#it{c}^{2}", qObserved, observed.massAtMax), "l");
+    legScan->AddEntry(lineC1, "Threshold c_{0} = 1", "l");
+    legScan->AddEntry(lineC2, "Threshold c_{0} = 2", "l");
+    legScan->AddEntry(lineC4, "Threshold c_{0} = 4", "l");
+    legScan->Draw();
+
+    info.DrawLatex(0.57, 0.85, Form("Scan: [%.2f, %.2f] GeV/#it{c}^{2}, step = %.3f", scanMin, scanMax, scanStep));
+    info.DrawLatex(0.57, 0.80, Form("Resolution #sigma_{res} = %.1f MeV/#it{c}^{2} (fixed)", resolution * 1000.0));
+    info.DrawLatex(0.57, 0.75, "Width #Gamma #in [8, 80] MeV/#it{c}^{2} (profiled)");
+    info.DrawLatex(0.57, 0.70, Form("Z_{local} = #sqrt{q_{max}} = %.2f #sigma, p_{local} = %.2e", zLocal, pLocal));
+
     cGVScan->SaveAs(outputDir + "/GV_Observed_q_vs_Mass.png");
     cGVScan->SaveAs(outputDir + "/GV_Observed_q_vs_Mass.pdf");
 
+    // -----------------------------------------------------------------
     // Plot 2: upcrossing-count distribution at c0=1
-    TCanvas *cUp = new TCanvas("cGVUpcrossings", "Upcrossings", 800, 600);
+    // -----------------------------------------------------------------
+    TCanvas *cUp = new TCanvas("cGVUpcrossings", "Upcrossings", 880, 640);
+    cUp->SetLeftMargin(0.13);
+    cUp->SetRightMargin(0.04);
+    cUp->SetTopMargin(0.09);
+    cUp->SetBottomMargin(0.13);
+
     hNUpC0_1->SetLineColor(kBlue + 1);
+    hNUpC0_1->SetFillColorAlpha(kBlue - 9, 0.35);
     hNUpC0_1->SetLineWidth(2);
+    hNUpC0_1->GetXaxis()->SetTitleSize(0.042);
+    hNUpC0_1->GetYaxis()->SetTitleSize(0.042);
+    hNUpC0_1->GetXaxis()->SetTitleOffset(1.2);
+    hNUpC0_1->GetYaxis()->SetTitleOffset(1.3);
+    hNUpC0_1->SetMaximum(hNUpC0_1->GetMaximum() * 1.28);
     hNUpC0_1->Draw("hist");
+
+    double maxUpY = hNUpC0_1->GetMaximum();
+    TLine *lineMeanUp = new TLine(meanUpVec[0], 0.0, meanUpVec[0], maxUpY * 0.85);
+    lineMeanUp->SetLineColor(kRed + 1);
+    lineMeanUp->SetLineStyle(2);
+    lineMeanUp->SetLineWidth(2);
+    lineMeanUp->Draw("same");
+
+    TLegend *legUp = new TLegend(0.50, 0.72, 0.93, 0.88);
+    legUp->SetBorderSize(0);
+    legUp->SetFillStyle(0);
+    legUp->SetTextFont(42);
+    legUp->SetTextSize(0.032);
+    legUp->AddEntry(hNUpC0_1, "Background-only toys", "lf");
+    legUp->AddEntry(lineMeanUp, Form("#LTN_{up}(c_{0}=1)#GT = %.2f #pm %.2f", meanUpVec[0], meanUpErrVec[0]), "l");
+    legUp->Draw();
+
+    info.DrawLatex(0.52, 0.65, Form("Successful toys: %d / %d", successfulToys, nToys));
+    info.DrawLatex(0.52, 0.60, Form("Sample RMS: %.2f", hNUpC0_1->GetRMS()));
+    info.DrawLatex(0.52, 0.55, Form("Scan: [%.2f, %.2f] GeV/#it{c}^{2}", scanMin, scanMax));
+
     cUp->SaveAs(outputDir + "/GV_Upcrossings_c0_1.png");
     cUp->SaveAs(outputDir + "/GV_Upcrossings_c0_1.pdf");
 
+    // -----------------------------------------------------------------
     // Plot 3: toy maximum-q distribution
-    TCanvas *cQMax = new TCanvas("cGVToyQMax", "Toy maximum q", 800, 600);
+    // -----------------------------------------------------------------
+    TCanvas *cQMax = new TCanvas("cGVToyQMax", "Toy maximum q", 880, 640);
+    cQMax->SetLeftMargin(0.13);
+    cQMax->SetRightMargin(0.04);
+    cQMax->SetTopMargin(0.09);
+    cQMax->SetBottomMargin(0.13);
+
     hToyQMax->SetLineColor(kBlue + 1);
+    hToyQMax->SetFillColorAlpha(kBlue - 9, 0.35);
     hToyQMax->SetLineWidth(2);
+    hToyQMax->GetXaxis()->SetTitleSize(0.036);
+    hToyQMax->GetYaxis()->SetTitleSize(0.042);
+    hToyQMax->GetXaxis()->SetTitleOffset(1.3);
+    hToyQMax->GetYaxis()->SetTitleOffset(1.3);
+    hToyQMax->SetMaximum(hToyQMax->GetMaximum() * 1.28);
     hToyQMax->Draw("hist");
+
+    TLegend *legQMax = new TLegend(0.49, 0.72, 0.93, 0.88);
+    legQMax->SetBorderSize(0);
+    legQMax->SetFillStyle(0);
+    legQMax->SetTextFont(42);
+    legQMax->SetTextSize(0.031);
+    legQMax->AddEntry(hToyQMax, "Background-only toy q_{max}", "lf");
+
+    TLine *lineObsQMax = nullptr;
+    if (qObserved >= hToyQMax->GetXaxis()->GetXmin() &&
+        qObserved <= hToyQMax->GetXaxis()->GetXmax())
+    {
+        lineObsQMax = new TLine(qObserved, 0.0, qObserved, hToyQMax->GetMaximum() * 0.85);
+        lineObsQMax->SetLineColor(kRed + 1);
+        lineObsQMax->SetLineStyle(2);
+        lineObsQMax->SetLineWidth(2);
+        lineObsQMax->Draw("same");
+        legQMax->AddEntry(lineObsQMax, Form("Observed q_{max} = %.2f (Z_{local} = %.2f#sigma)", qObserved, zLocal), "l");
+    }
+    legQMax->Draw();
+
+    info.DrawLatex(0.51, 0.65, Form("Successful toys: %d / %d", successfulToys, nToys));
+    info.DrawLatex(0.51, 0.60, Form("Toy mean q_{max}: %.2f, RMS: %.2f", hToyQMax->GetMean(), hToyQMax->GetRMS()));
+    if (!lineObsQMax)
+        info.DrawLatex(0.51, 0.55, Form("Observed q_{max} = %.2f (off-scale)", qObserved));
+
     cQMax->SaveAs(outputDir + "/GV_Toy_Maximum_q.png");
     cQMax->SaveAs(outputDir + "/GV_Toy_Maximum_q.pdf");
 
+    // -----------------------------------------------------------------
     // Plot 4: mean upcrossings versus c0
-    TCanvas *cMeanUp = new TCanvas("cGVMeanUp", "Mean upcrossings", 800, 600);
-    gMeanUp->SetTitle(";Reference threshold c_{0};#LT N_{up}(c_{0}) #GT");
+    // -----------------------------------------------------------------
+    TCanvas *cMeanUp = new TCanvas("cGVMeanUp", "Mean upcrossings", 880, 640);
+    cMeanUp->SetLeftMargin(0.14);
+    cMeanUp->SetRightMargin(0.04);
+    cMeanUp->SetTopMargin(0.09);
+    cMeanUp->SetBottomMargin(0.13);
+
+    gMeanUp->SetTitle("Mean number of upcrossings vs reference threshold;Reference threshold c_{0} for q(m);Mean upcrossings #LTN_{up}(c_{0})#GT");
     gMeanUp->SetMarkerStyle(20);
     gMeanUp->SetMarkerSize(1.2);
+    gMeanUp->SetMarkerColor(kBlue + 1);
+    gMeanUp->SetLineColor(kBlue + 1);
     gMeanUp->SetLineWidth(2);
-    gMeanUp->Draw("APL");
+    gMeanUp->GetXaxis()->SetTitleSize(0.042);
+    gMeanUp->GetYaxis()->SetTitleSize(0.042);
+    gMeanUp->GetXaxis()->SetTitleOffset(1.2);
+    gMeanUp->GetYaxis()->SetTitleOffset(1.3);
+    gMeanUp->GetXaxis()->SetLimits(0.5, 4.5);
+    gMeanUp->SetMinimum(0.0);
+    gMeanUp->SetMaximum(std::max(meanUpVec[0] * 1.45, 1.0));
+    gMeanUp->Draw("APLE");
+
+    TLegend *legMeanUp = new TLegend(0.50, 0.78, 0.93, 0.88);
+    legMeanUp->SetBorderSize(0);
+    legMeanUp->SetFillStyle(0);
+    legMeanUp->SetTextFont(42);
+    legMeanUp->SetTextSize(0.032);
+    legMeanUp->AddEntry(gMeanUp, Form("#LTN_{up}(c_{0})#GT (%d toys)", successfulToys), "lpe");
+    legMeanUp->Draw();
+
+    info.DrawLatex(0.52, 0.71, Form("c_{0} = 1: %.2f #pm %.2f", meanUpVec[0], meanUpErrVec[0]));
+    info.DrawLatex(0.52, 0.66, Form("c_{0} = 2: %.2f #pm %.2f", meanUpVec[1], meanUpErrVec[1]));
+    info.DrawLatex(0.52, 0.61, Form("c_{0} = 4: %.2f #pm %.2f", meanUpVec[2], meanUpErrVec[2]));
+
     cMeanUp->SaveAs(outputDir + "/GV_MeanUpcrossings_vs_c0.png");
     cMeanUp->SaveAs(outputDir + "/GV_MeanUpcrossings_vs_c0.pdf");
 
+    // -----------------------------------------------------------------
     // Plot 5: global significance stability versus c0
-    TCanvas *cGlobalZ = new TCanvas("cGVGlobalZ", "Global significance", 800, 600);
-    gGlobalZ->SetTitle(";Reference threshold c_{0};Z_{global} (#sigma)");
+    // -----------------------------------------------------------------
+    TCanvas *cGlobalZ = new TCanvas("cGVGlobalZ", "Global significance", 880, 640);
+    cGlobalZ->SetLeftMargin(0.14);
+    cGlobalZ->SetRightMargin(0.04);
+    cGlobalZ->SetTopMargin(0.09);
+    cGlobalZ->SetBottomMargin(0.13);
+
+    gGlobalZ->SetTitle("Gross-Vitells global significance stability;Reference threshold c_{0} for q(m);Global significance Z_{global} (#sigma)");
     gGlobalZ->SetMarkerStyle(20);
     gGlobalZ->SetMarkerSize(1.2);
+    gGlobalZ->SetMarkerColor(kBlue + 1);
+    gGlobalZ->SetLineColor(kBlue + 1);
     gGlobalZ->SetLineWidth(2);
+    gGlobalZ->GetXaxis()->SetTitleSize(0.042);
+    gGlobalZ->GetYaxis()->SetTitleSize(0.042);
+    gGlobalZ->GetXaxis()->SetTitleOffset(1.2);
+    gGlobalZ->GetYaxis()->SetTitleOffset(1.3);
+    gGlobalZ->GetXaxis()->SetLimits(0.5, 4.5);
+
+    double zMin = 0.0;
+    double zMax = std::max(zLocal * 1.65, 1.0);
+    gGlobalZ->SetMinimum(zMin);
+    gGlobalZ->SetMaximum(zMax);
     gGlobalZ->Draw("APL");
+
+    TLine *lineZLoc = new TLine(0.5, zLocal, 4.5, zLocal);
+    lineZLoc->SetLineColor(kRed + 1);
+    lineZLoc->SetLineStyle(2);
+    lineZLoc->SetLineWidth(2);
+    lineZLoc->Draw("same");
+
+    TLegend *legZ = new TLegend(0.17, 0.72, 0.56, 0.88);
+    legZ->SetBorderSize(0);
+    legZ->SetFillStyle(0);
+    legZ->SetTextFont(42);
+    legZ->SetTextSize(0.032);
+    legZ->AddEntry(gGlobalZ, "Z_{global}(c_{0}) (Gross-Vitells)", "lp");
+    legZ->AddEntry(lineZLoc, Form("Z_{local} = %.2f #sigma", zLocal), "l");
+    legZ->Draw();
+
+    info.DrawLatex(0.56, 0.84, Form("Observed q_{max} = %.2f", qObserved));
+    info.DrawLatex(0.56, 0.79, Form("Toys: %d / %d", successfulToys, nToys));
+    info.DrawLatex(0.56, 0.73, Form("c_{0} = 1: Z = %.2f#sigma (p = %.2e)", zGlobalVec[0], pGlobalVec[0]));
+    info.DrawLatex(0.56, 0.68, Form("c_{0} = 2: Z = %.2f#sigma (p = %.2e)", zGlobalVec[1], pGlobalVec[1]));
+    info.DrawLatex(0.56, 0.63, Form("c_{0} = 4: Z = %.2f#sigma (p = %.2e)", zGlobalVec[2], pGlobalVec[2]));
+
     cGlobalZ->SaveAs(outputDir + "/GV_GlobalSignificance_vs_c0.png");
     cGlobalZ->SaveAs(outputDir + "/GV_GlobalSignificance_vs_c0.pdf");
+
+    // -----------------------------------------------------------------
+    // Plot 6: Combined 2-panel summary (Left: Plot 1, Right: Plot 4)
+    // -----------------------------------------------------------------
+    TCanvas *cGVSummary = new TCanvas("cGVSummary", "Gross-Vitells Summary (2-panel)", 1500, 650);
+    cGVSummary->Divide(2, 1, 0.005, 0.005);
+
+    // ---- Left panel: Observed q(m) scan (Plot 1) ----
+    cGVSummary->cd(1);
+    gPad->SetLeftMargin(0.15);
+    gPad->SetRightMargin(0.04);
+    gPad->SetTopMargin(0.09);
+    gPad->SetBottomMargin(0.13);
+
+    TGraph *gObsQClone = (TGraph *)gObservedQ->Clone("gObservedQ_panel");
+    gObsQClone->GetXaxis()->SetTitleSize(0.044);
+    gObsQClone->GetYaxis()->SetTitleSize(0.042);
+    gObsQClone->GetXaxis()->SetTitleOffset(1.2);
+    gObsQClone->GetYaxis()->SetTitleOffset(1.35);
+    gObsQClone->SetMinimum(0.0);
+    gObsQClone->SetMaximum(std::max(qObserved * 1.40, 6.0));
+    gObsQClone->Draw("ALP");
+
+    lineC1->Draw("same");
+    lineC2->Draw("same");
+    lineC4->Draw("same");
+    lineQMax->Draw("same");
+
+    TLegend *legScanP = new TLegend(0.17, 0.67, 0.44, 0.89);
+    legScanP->SetBorderSize(0);
+    legScanP->SetFillStyle(0);
+    legScanP->SetTextFont(42);
+    legScanP->SetTextSize(0.031);
+    legScanP->AddEntry(gObsQClone, "Observed q(m) scan", "lp");
+    legScanP->AddEntry(lineQMax, Form("q_{max} = %.2f at %.4f GeV/#it{c}^{2}", qObserved, observed.massAtMax), "l");
+    legScanP->AddEntry(lineC1, "Threshold c_{0} = 1", "l");
+    legScanP->AddEntry(lineC2, "Threshold c_{0} = 2", "l");
+    legScanP->AddEntry(lineC4, "Threshold c_{0} = 4", "l");
+    legScanP->Draw();
+
+    TLatex infoL;
+    infoL.SetNDC();
+    infoL.SetTextFont(42);
+    infoL.SetTextSize(0.030);
+    infoL.DrawLatex(0.61, 0.85, Form("Scan: [%.2f, %.2f] GeV/#it{c}^{2}", scanMin, scanMax));
+    infoL.DrawLatex(0.61, 0.80, Form("Step = %.3f GeV/#it{c}^{2}", scanStep));
+    infoL.DrawLatex(0.61, 0.75, Form("#sigma_{res} = %.1f MeV/#it{c}^{2} (fixed)", resolution * 1000.0));
+    infoL.DrawLatex(0.61, 0.70, Form("Z_{local} = %.2f #sigma (p = %.2e)", zLocal, pLocal));
+
+    // ---- Right panel: Mean upcrossings vs c0 + formula + Z_global (Plot 4) ----
+    cGVSummary->cd(2);
+    gPad->SetLeftMargin(0.15);
+    gPad->SetRightMargin(0.04);
+    gPad->SetTopMargin(0.09);
+    gPad->SetBottomMargin(0.13);
+
+    TGraphErrors *gMeanUpClone = (TGraphErrors *)gMeanUp->Clone("gMeanUp_panel");
+    gMeanUpClone->GetXaxis()->SetTitleSize(0.044);
+    gMeanUpClone->GetYaxis()->SetTitleSize(0.042);
+    gMeanUpClone->GetXaxis()->SetTitleOffset(1.2);
+    gMeanUpClone->GetYaxis()->SetTitleOffset(1.35);
+    gMeanUpClone->GetXaxis()->SetLimits(0.5, 4.5);
+    gMeanUpClone->SetMinimum(0.0);
+    gMeanUpClone->SetMaximum(std::max(meanUpVec[0] * 1.85, 1.0));
+    gMeanUpClone->Draw("APLE");
+
+    TLegend *legMeanUpP = new TLegend(0.17, 0.81, 0.43, 0.89);
+    legMeanUpP->SetBorderSize(0);
+    legMeanUpP->SetFillStyle(0);
+    legMeanUpP->SetTextFont(42);
+    legMeanUpP->SetTextSize(0.031);
+    legMeanUpP->AddEntry(gMeanUpClone, "N_{up}(c_{0})#GT", "lpe");
+    legMeanUpP->Draw();
+
+    TLatex infoR;
+    infoR.SetNDC();
+    infoR.SetTextFont(42);
+    infoR.SetTextSize(0.031);
+    infoR.DrawLatex(0.45, 0.83, "p_{global} = p_{local} + #LTN_{up}(c_{0})#GT e^{-(q_{max} - c_{0})/2}");
+    infoR.DrawLatex(0.45, 0.77, "Z_{global} = #Phi^{-1}(1 - p_{global})");
+
+    infoR.SetTextSize(0.030);
+    infoR.DrawLatex(0.45, 0.69, Form("c_{0} = 1: #LTN_{up}#GT = %.2f #pm %.2f,  Z_{global} = %.2f #sigma", meanUpVec[0], meanUpErrVec[0], zGlobalVec[0]));
+    infoR.DrawLatex(0.45, 0.63, Form("c_{0} = 2: #LTN_{up}#GT = %.2f #pm %.2f,  Z_{global} = %.2f #sigma", meanUpVec[1], meanUpErrVec[1], zGlobalVec[1]));
+    infoR.DrawLatex(0.45, 0.57, Form("c_{0} = 4: #LTN_{up}#GT = %.2f #pm %.2f,  Z_{global} = %.2f #sigma", meanUpVec[2], meanUpErrVec[2], zGlobalVec[2]));
+    infoR.DrawLatex(0.45, 0.50, Form("Observed q_{max} = %.2f,  Z_{local} = %.2f #sigma", qObserved, zLocal));
+
+    cGVSummary->SaveAs(outputDir + "/GV_Summary_2Panel.png");
+    cGVSummary->SaveAs(outputDir + "/GV_Summary_2Panel.pdf");
 
     // Save numerical objects for later inspection
     TFile *fOut = TFile::Open(outputDir + "/GrossVitellsResults.root", "RECREATE");
@@ -807,7 +1095,7 @@ void doublePhiOpti5VoigtGS()
 
     fitFunc->SetParLimits(0, 0.0, 1.0e6);
     fitFunc->SetParLimits(1, 2.65, 2.75);
-    fitFunc->SetParLimits(3, 0.008, 0.08);
+    fitFunc->SetParLimits(3, 0.0, 0.10);
     // fitFunc->SetParLimits(3, 0.008, 0.18);
     // fitFunc->SetParLimits(3, 0.0018, 0.0292); // Limited in the width from 2026 data
     // fitFunc->FixParameter(3, 0.0155); // Fixing value to the obtained from 2026 fit
@@ -900,7 +1188,7 @@ void doublePhiOpti5VoigtGS()
     //============================================================
     // IMPORTANT: use exactly the same mass interval as the B-only fit above.
     // fitResultB is the already-converged background-only likelihood fit.
-    RunGrossVitells(hInvMass, resolution, fitBOnly, FIT_MIN, FIT_MAX, 0.008, 1500, 12345, "GrossVitells_phiPhi", fitResultB->MinFcnValue());
+    RunGrossVitells(hInvMass, resolution, fitBOnly, FIT_MIN, FIT_MAX, 0.008, 150, 12345, "GrossVitells_phiPhi", fitResultB->MinFcnValue());
 
     //============================================================
     // Draw S+B fit

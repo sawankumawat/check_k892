@@ -29,18 +29,26 @@ void systematics()
     std::vector<double> deltaMVars = {
         2.69044, // SquareDeltaMCut_5MeV
         2.68417, // DeltaM_4MeV
-        2.69005  // DeltaM_6MeV
+        2.69005, // DeltaM_6MeV
+        2.69062  // DeltaM_8MeV
     };
 
     std::vector<double> fitRangeVars = {
         2.68951, // FitRangeVar_2p5to2p9
-        2.68948  // FitRangeVar_2p42to2p82
+        2.68948, // FitRangeVar_2p42to2p82
+        2.69045  // FitRangeVar_2p50to2p96
+
     };
 
     std::vector<double> fitFuncVars = {
         2.68865, // FitFunc_Cheby3
         2.68851, // FitFunc_pol3
         2.68972  // FitFunc_expol4
+    };
+
+    std::vector<double> rebinVars = {
+        2.69058, // Rebin6
+        2.69008  // Rebin8
     };
 
     // Single uncorrelated variation (GeV/c^2)
@@ -51,9 +59,10 @@ void systematics()
     double rms2 = calcRMSDeviation(defaultMass, fitRangeVars);
     double rms3 = calcRMSDeviation(defaultMass, fitFuncVars);
     double var4 = std::fabs(defaultMass - ptRangeVar);
+    double rms5 = calcRMSDeviation(defaultMass, rebinVars);
 
-    // Total systematic uncertainty (quadrature sum)
-    double totalSys = std::sqrt(rms1 * rms1 + rms2 * rms2 + rms3 * rms3 + var4 * var4);
+        // Total systematic uncertainty (quadrature sum)
+        double totalSys = std::sqrt(rms1 * rms1 + rms2 * rms2 + rms3 * rms3 + var4 * var4 + rms5 * rms5);
 
     // Convert to percentage relative to default mass
     std::vector<double> sysAbs = {rms1, rms2, rms3, var4};
@@ -61,14 +70,16 @@ void systematics()
         (rms1 / defaultMass) * 100.0,
         (rms2 / defaultMass) * 100.0,
         (rms3 / defaultMass) * 100.0,
-        (var4 / defaultMass) * 100.0};
+        (var4 / defaultMass) * 100.0,
+        (rms5 / defaultMass) * 100};
     double totalPct = (totalSys / defaultMass) * 100.0;
 
     std::vector<const char *> labels = {
         "#DeltaM Cut",
         "Fit Range",
         "Fit Function",
-        "p_{T} Range"};
+        "p_{T} Range",
+        "Rebin"};
 
     // Print summary table
     std::cout << "-------------------------------------------------------------\n";
@@ -92,9 +103,9 @@ void systematics()
 
     TH1F *hSys = new TH1F("hSys",
                           "Systematic Uncertainty Contributions to Mass;Systematic Variation Source;Relative Systematic Uncertainty (%)",
-                          4, 0, 4);
+                          5, 0, 5);
 
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 5; ++i)
     {
         hSys->SetBinContent(i + 1, sysPct[i]);
         hSys->GetXaxis()->SetBinLabel(i + 1, labels[i]);
@@ -121,7 +132,7 @@ void systematics()
     TLatex tex;
     tex.SetTextAlign(21);
     tex.SetTextSize(0.035);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 5; ++i)
     {
         tex.DrawLatex(i + 0.5, sysPct[i] + 0.004, Form("%.4f%%", sysPct[i]));
     }
@@ -131,11 +142,10 @@ void systematics()
     leg->SetFillStyle(0);
     leg->SetTextFont(42);
     leg->SetTextSize(0.035);
-    // leg->SetNColumns(2);    
+    // leg->SetNColumns(2);
     leg->AddEntry(lineTotal, Form("Total Systematic (%.4f%%)", totalPct), "l");
     leg->AddEntry((TObject *)0, Form("#bf{Mass} = %.2f #pm %.2f (stat.) #pm %.2f (syst.) MeV/c^{2}", defaultMass * 1000.0, 3.79989, totalSys * 1000.0), "");
     leg->Draw();
-
 
     // c1->SaveAs("mass_systematic_uncertainty_pct.pdf");
     // c1->SaveAs("mass_systematic_uncertainty_pct.png");
